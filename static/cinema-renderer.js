@@ -7,7 +7,7 @@ function shader(type,src){let s=gl.createShader(type);gl.shaderSource(s,src);gl.
 const p=gl.createProgram(),vs=shader(gl.VERTEX_SHADER,vert),fs=shader(gl.FRAGMENT_SHADER,frag);gl.attachShader(p,vs);gl.attachShader(p,fs);gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error('Shader link');gl.useProgram(p);gl.deleteShader(vs);gl.deleteShader(fs);
 const attrs=['aPosition','aNormal','aColor'].map(n=>gl.getAttribLocation(p,n)),u=Object.fromEntries(['uAngle','uTilt','uAspect','uBob','uScale'].map(n=>[n,gl.getUniformLocation(p,n)])),buffer=gl.createBuffer();let count=0,frame=0,angle=.35,tilt=[0,-.12],target=[0,-.12],isPaused=false,visible=!document.hidden,active=true,scene=0,last=0,inView=true,quality=1,slowFrames=0;gl.enable(gl.DEPTH_TEST);gl.clearColor(0,0,0,0);
 const palettes=[[.94,.90,.76],[.70,.48,.88],[.97,.70,.49],[.48,.77,.66],[.55,.72,.89],[.91,.76,.52]];
-function geometry(i){const data=[];const color=palettes[i];const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+function geometry(i){const data=[];const color=palettes[i%palettes.length];const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
 const sub=(a,b)=>a.map((x,k)=>x-b[k]);const unit=a=>{const d=Math.hypot(...a)||1;return a.map(x=>x/d)};
 function surface(fn,col,nu=48,nv=32){
  const grid=Array.from({length:nv+1},(_,v)=>Array.from({length:nu+1},(_,u)=>{const a=u/nu*Math.PI*2,b=v/nv*Math.PI,e=.0008;
@@ -23,6 +23,13 @@ if(i===2){for(let n=0;n<3;n++){let x=(n-1)*.58,y=(n-1)*.11,z=n*.17;box(x,y,z,.51
 if(i===3){sphere(0,0,0,1,1,.32,color);sphere(0,0,.27,.85,.85,.08,[.95,.93,.81]);box(0,.26,.37,.045,.30,.02,[.12,.31,.28]);box(.20,0,.38,.25,.045,.02,[.12,.31,.28]);for(let n=0;n<12;n++){let a=n*Math.PI/6;sphere(.72*Math.sin(a),.72*Math.cos(a),.35,.035,.035,.025,[.12,.31,.28])}}
 if(i===4){for(let n=0;n<3;n++){let x=(n-1)*.73,y=n===1?.1:-.15,z=n===1?.15:-.05;sphere(x,y+.45,z,.28,.30,.28,color);sphere(x,y-.18,z,.36,.46,.24,n===1?[.90,.92,.82]:color)}}
 if(i===5){box(0,0,0,.95,.65,.30,color);box(.96,.05,0,.28,.34,.18,[.93,.85,.66]);sphere(-.12,.02,.32,.40,.40,.10,[.43,.44,.38]);sphere(-.12,.02,.42,.26,.26,.13,[.30,.36,.33]);sphere(-.19,.12,.52,.07,.07,.03,[.92,.91,.82]);}
+// Each game has its own sculpted prop instead of an oversized emoji.
+if(i===6){for(let n=0;n<3;n++){let x=(n-1)*.48,y=(n-1)*.10,z=n*.13;box(x,y,z,.44,.67,.065,[.94,.85,.69]);box(x,y,z+.075,.37,.57,.025,[.59,.41,.77]);for(let k=0;k<5;k++){let a=k*2*Math.PI/5;sphere(x+.14*Math.cos(a),y+.14*Math.sin(a),z+.11,.078,.078,.025,[.98,.89,.72])}}}
+if(i===7){for(let n=0;n<3;n++){let x=(n-1)*.72;box(x,0,0,.33,.39,.25,[.70+n*.07,.49+n*.09,.80]);for(let k=0;k<3;k++)box(x,-.16+k*.15,.26,.21,.035,.018,[.97,.93,.83]);}}
+if(i===8){for(let n=0;n<3;n++){let x=(n-1)*.75;box(x,0,0,.34,.34,.28,[.75,.64+n*.07,.89]);for(let k=0;k<=n;k++)sphere(x+(k-n/2)*.14,0,.29,.053,.053,.028,[.98,.90,.72])}}
+if(i===9){sphere(-.35,.04,0,.55,.56,.51,[.97,.46,.13]);sphere(.55,-.16,.10,.42,.46,.37,[.79,.18,.17]);box(-.35,.58,0,.045,.14,.045,[.30,.21,.11]);sphere(-.19,.65,0,.23,.075,.09,[.39,.57,.18]);}
+if(i===10){for(let n=0;n<4;n++){let x=n%2*.86-.43,y=Math.floor(n/2)*.86-.43;box(x,y,0,.35,.35,.20,n%2?[.73,.54,.87]:[.98,.80,.58]);sphere(x+.33,y,.01,.15,.15,.16,n%2?[.73,.54,.87]:[.98,.80,.58]);}}
+if(i===11){for(let n=0;n<3;n++){let x=(n-1)*.54,z=n*.13;box(x,0,z,.43,.59,.065,[.95,.82,.67]);box(x,0,z+.075,.35,.45,.025,[.76,.57,.46]);sphere(x,.14,z+.12,.14,.15,.035,[.98,.82,.63]);sphere(x,-.18,z+.12,.22,.19,.035,[.41,.49,.36]);}}
 return new Float32Array(data)}
 const meshCache=new Map();
 function setScene(i){scene=i;let data=meshCache.get(i);if(!data){data=geometry(i);if(meshCache.size>=2)meshCache.delete(meshCache.keys().next().value);meshCache.set(i,data)}count=data.length/9;gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW);attrs.forEach((a,n)=>{gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,3,gl.FLOAT,false,36,n*12)});draw(0);schedule()}

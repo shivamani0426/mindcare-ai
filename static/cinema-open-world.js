@@ -3,14 +3,17 @@ const root=document.documentElement,body=document.body,main=document.querySelect
 const desktop=matchMedia('(min-width:900px)'),reduced=matchMedia('(prefers-reduced-motion:reduce)');
 const enabled=()=>root.classList.contains('mc-cinema')&&desktop.matches&&!body.matches('.simple-view,.high-contrast,.large-text');
 let nav=null,groups=[],selected=0,original=new Map(),counter=null;
+const inertBefore=new Map();
 const query=s=>[...main.querySelectorAll(s)];
 const group=(label,selectors)=>({label,nodes:selectors.flatMap(query)});
-function show(el,visible){if(!original.has(el))original.set(el,el.hasAttribute('data-open-inactive'));el.toggleAttribute('data-open-inactive',!visible)}
-function restore(){for(const [el,value] of original)el.toggleAttribute('data-open-inactive',value);original.clear();nav?.remove();nav=null;counter=null;groups=[];delete body.dataset.openWorld;delete body.dataset.openScene}
+function show(el,visible){if(!original.has(el)){original.set(el,el.hasAttribute('data-open-inactive'));inertBefore.set(el,el.hasAttribute('inert'))}el.toggleAttribute('data-open-inactive',!visible);if(!visible){el.setAttribute('inert','');}else if(!inertBefore.get(el)){el.removeAttribute('inert')}}
+function restore(){for(const [el,value] of original){el.toggleAttribute('data-open-inactive',value);el.toggleAttribute('inert',inertBefore.get(el))}original.clear();inertBefore.clear();if(body.dataset.cinemaRoute==='dashboard')body.dataset.cinemaPalette=body.classList.contains('mc-app-caregiver')?'4':'0';nav?.remove();nav=null;counter=null;groups=[];delete body.dataset.openWorld;delete body.dataset.openScene}
 function select(i,focus=false){
  if(!groups.length)return;selected=(i+groups.length)%groups.length;
  groups.forEach((g,n)=>g.nodes.forEach(el=>show(el,n===selected)));
  body.dataset.openScene=String(selected);
+ const route=body.dataset.cinemaRoute;if(route==='dashboard'&&body.classList.contains('mc-app-patient'))body.dataset.cinemaPalette=String([0,3,0,1,3,2][selected]);
+ document.dispatchEvent(new CustomEvent('mindcare:open-scene',{detail:{route,index:selected}}));
  [...nav.querySelectorAll('[data-open-select]')].forEach((btn,n)=>{btn.setAttribute('aria-pressed',String(n===selected));if(focus&&n===selected)btn.focus()});
  counter.textContent=String(selected+1).padStart(2,'0')+' / '+String(groups.length).padStart(2,'0');
  if(!reduced.matches&&!body.classList.contains('reduced-motion')&&root.dataset.cinemaMotion!=='off')groups[selected].nodes.forEach(el=>el.animate?.([{opacity:.65,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:300,easing:'ease-out'}));

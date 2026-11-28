@@ -75,6 +75,7 @@ with tempfile.TemporaryDirectory(prefix="mc-cinema-") as tmp:
             for i in range(6):
                 page.locator(f"[data-open-select='{i}']").click()
                 expect(page.locator(".catalog-card:visible")).to_have_count(1)
+                expect(page.locator(".catalog-card:visible .catalog-sculpture canvas")).to_have_attribute("data-rendered","true")
             page.locator("[data-open-select='0']").click()
             if screenshot_dir:
                 page.screenshot(path=str(Path(screenshot_dir) / "game-showcase.png"), full_page=True)
@@ -101,6 +102,8 @@ with tempfile.TemporaryDirectory(prefix="mc-cinema-") as tmp:
                 expect(page.locator("[data-quick-support-panel]")).to_be_visible()
             page.locator("[data-open-select='2']").click()
             expect(page.locator(".patient-checkin")).to_be_visible()
+            expect(page.locator(".welcome-banner")).to_be_hidden()
+            expect(page.locator(".patient-checkin .focus-sculpture")).to_have_count(1)
             assert page.locator(".patient-checkin").evaluate("(el)=>getComputedStyle(el).boxShadow === 'none'")
             if screenshot_dir:
                 page.screenshot(path=str(Path(screenshot_dir) / "patient-wellbeing.png"), full_page=True)

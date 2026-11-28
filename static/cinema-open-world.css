@@ -74,3 +74,24 @@ html.mc-cinema body[data-open-world="games"] .catalog-art{grid-column:2;grid-row
 html.mc-cinema body[data-open-world] :is(.patient-top-tiles,.dashboard-side,.caregiver-middle-grid) :is(.panel,.connection-card){color:#f7f3e7}
 html.mc-cinema body[data-open-world] :is(.patient-top-tiles,.dashboard-side,.caregiver-middle-grid) :is(.panel,.connection-card) :is(h2,h3,p,.muted){color:inherit}
 }
+
+/* Final stage composition: retain action affordances, not legacy decorative shells. */
+@media(min-width:900px){
+html.mc-cinema body[data-open-world] #main [data-open-inactive]{display:none!important;visibility:hidden!important}
+html.mc-cinema body[data-open-world="dashboard"] .caregiver-v2,html.mc-cinema body[data-open-world="dashboard"] .caregiver-detail-v2{max-width:none;margin:0}
+html.mc-cinema body[data-open-world="dashboard"] .welcome-banner,html.mc-cinema body[data-open-world="dashboard"] .caregiver-hero{margin:0;min-height:clamp(320px,49vh,570px)}
+html.mc-cinema body[data-open-world="dashboard"] .patient-quick{min-height:0!important;text-align:left!important}
+html.mc-cinema body[data-open-world="dashboard"] .patient-quick .quick-help-icon{font-size:26px;margin:0}
+html.mc-cinema body[data-open-world="dashboard"] .patient-mode-shortcut{padding-block:8px;margin:0}
+html.mc-cinema body[data-open-world="dashboard"] :is(.patient-today,.patient-checkin,.dashboard-main,.routine-panel,.call-contact-panel){position:relative;min-height:clamp(340px,52vh,590px);max-width:none!important;padding-right:48%!important;isolation:isolate}
+html.mc-cinema body[data-open-world="dashboard"] .focus-sculpture{position:absolute!important;width:46%;right:0;top:0;bottom:0}
+html.mc-cinema body[data-open-world="dashboard"] .focus-sculpture::before{height:14%;bottom:7%}
+html.mc-cinema body[data-open-world="games"] .catalog-art .catalog-sculpture{display:grid;width:100%;height:100%;right:0;top:0;bottom:0}
+html.mc-cinema body[data-open-world="games"] .catalog-art{position:relative;min-height:clamp(340px,54vh,620px)}
+html.mc-cinema body[data-open-world="games"] .catalog-art:has(.catalog-sculpture[data-render="webgl"])>span{visibility:hidden}
+html.mc-cinema body[data-open-world="games"] .catalog-art .catalog-sculpture canvas{width:100%;height:100%}
+html.mc-cinema body[data-open-world="games"] .catalog-art .catalog-sculpture .interior-fallback{font-size:150px}
+html.mc-cinema body[data-open-world="games"] .catalog-card{min-height:clamp(340px,54vh,620px)}
+html.mc-cinema body[data-open-world] .site-footer{padding:16px 0}
+html.mc-cinema body[data-open-world] .site-footer .footer-inner{padding-block:0}
+}
