@@ -20,6 +20,9 @@
   <script src="{{ url_for('static', filename='voice.js') }}" defer></script>
   {% if me %}<script src="{{ url_for('static', filename='calls.js') }}" defer></script>{% endif %}
   {% block head %}{% endblock %}
+  <script src="{{ url_for('static', filename='cinema-preference.js') }}"></script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='cinema-desktop.css') }}">
+  <script defer src="{{ url_for('static', filename='cinema-scene.js') }}"></script>
   <link rel="stylesheet" href="{{ url_for('static', filename='accessibility.css') }}">
 </head>
 <body class="{% block body_class %}{% endblock %} {{ ('mc-app-shell mc-app-patient' if me.role == 'patient' else 'mc-app-shell mc-app-caregiver') if me else '' }} {{ 'large-text' if patient_prefs and patient_prefs.large_text else '' }} {{ 'high-contrast' if patient_prefs and patient_prefs.high_contrast else '' }} {{ 'reduced-motion' if patient_prefs and patient_prefs.reduced_motion else '' }} {{ 'simple-view' if simple_view else '' }}" data-patient="{{ '1' if me and me.role == 'patient' else '0' }}">
