@@ -3,7 +3,7 @@ import {makeRenderer} from './cinema-renderer.js';
 const world=document.querySelector('[data-cinema-world]');if(!world)return;
 const stage=world.querySelector('.cinema-stage'),canvas=world.querySelector('canvas'),fallback=world.querySelector('[data-cinema-fallback]');
 const scenes=[
-['EVERY MEMORY MATTERS','A little care.','A brighter day.','Cognitive support, daily care and family connection — all in one place.','Get started','✳'],
+['EVERY MEMORY MATTERS','A little care.','A brighter day.','Cognitive support, daily care, and stronger family connection for a life with more clarity, comfort, and meaning.','Get started','✳'],
 ['PLAY AT YOUR PACE','Make every','connection count.','Discover gentle memory and thinking games. Every little effort matters.','Explore brain games','◇'],
 ['FAMILIAR FACES','Memories','worth keeping.','Keep familiar faces close and revisit meaningful moments with your family.','Explore memories','▧'],
 ['ONE STEP AT A TIME','A gentle rhythm.','A little routine.','Keep track of daily routines and reminders, at your own pace.','Explore reminders','◷'],

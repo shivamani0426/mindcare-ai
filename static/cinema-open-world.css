@@ -62,3 +62,15 @@ html.mc-cinema body[data-open-world] .auth-v2-story .auth-story-main{position:re
 
 html.mc-cinema body[data-open-world] [hidden]{display:none!important}
 @media(min-width:900px){html.mc-cinema body[data-open-world] .open-world-navigation{scroll-margin-top:20px}}
+
+@media(min-width:900px){
+html.mc-cinema body[data-open-world="games"] .page-heading.interior-hero{min-height:0;padding:18px 0 8px}
+html.mc-cinema body[data-open-world="games"] .page-heading.interior-hero h1{font-size:clamp(28px,3vw,48px)}
+html.mc-cinema body[data-open-world="games"] .page-heading.interior-hero .interior-sculpture{display:none}
+html.mc-cinema body[data-open-world="games"] .games-intro{padding:0;margin:0 0 14px}
+html.mc-cinema body[data-open-world="games"] .catalog-card{min-height:58vh;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}
+html.mc-cinema body[data-open-world="games"] .catalog-content{grid-column:1;grid-row:1}
+html.mc-cinema body[data-open-world="games"] .catalog-art{grid-column:2;grid-row:1;height:100%}
+html.mc-cinema body[data-open-world] :is(.patient-top-tiles,.dashboard-side,.caregiver-middle-grid) :is(.panel,.connection-card){color:#f7f3e7}
+html.mc-cinema body[data-open-world] :is(.patient-top-tiles,.dashboard-side,.caregiver-middle-grid) :is(.panel,.connection-card) :is(h2,h3,p,.muted){color:inherit}
+}

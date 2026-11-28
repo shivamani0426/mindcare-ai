@@ -44,6 +44,10 @@ with tempfile.TemporaryDirectory(prefix="mc-cinema-") as tmp:
                 assert page.evaluate("window.mcPixels.at(-1) > 0"), f"Scene {n} has no visible GPU pixels"
                 if screenshot_dir:
                     page.screenshot(path=str(Path(screenshot_dir) / f"scene-{n}.png"))
+            if screenshot_dir:
+                page.set_viewport_size({"width":1920,"height":1080})
+                page.locator("[data-cinema-index='0']").click()
+                page.screenshot(path=str(Path(screenshot_dir) / "home-full-hd.png"))
             for w,h in [(1366,768),(1920,1080),(390,844)]:
                 page.set_viewport_size({"width":w,"height":h})
                 assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 3")
