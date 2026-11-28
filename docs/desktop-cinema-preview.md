@@ -5,3 +5,6 @@
 - Renderer pauses offscreen/hidden, reduces pixel density under sustained slow frames, respects reduced motion, and falls back on missing/lost WebGL. High contrast, large text and simple view retain the original authenticated layout.
 - New browser smoke and JS syntax checks in CI. Run existing regression tests and manually inspect Chrome and Firefox at 1366×768 and 1920×1080. Verify call, reminder, game save, caregiver consent and gallery actions before merging.
 - Sculptures are original procedural meshes, not production-quality scanned or sculpted assets; visual fidelity to the approved render and actual measured frame rate still require browser validation. CSS depth effects do not replace the six game mechanics with new 3D games.
+
+## Iteration 3
+Desktop dashboard layout, patient and caregiver panels, sculpture sizing/material refinements, pointer-reactive perspective controls for playable games, photo frame styling, interior motion preference and decorative arrival transitions. These preserve native links, forms, keyboard actions and existing game scoring. New caregiver registration/overview smoke checks. Visual quality is still procedural rather than photorealistic; desktop visual inspection is required before release.

@@ -24,6 +24,7 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='cinema-desktop.css') }}">
   <script type="module" src="{{ url_for('static', filename='cinema-scene.js') }}"></script>
   <script type="module" src="{{ url_for('static', filename='cinema-interior.js') }}"></script>
+  <script type="module" src="{{ url_for('static', filename='cinema-features.js') }}"></script>
   <link rel="stylesheet" href="{{ url_for('static', filename='cinema-interior.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='accessibility.css') }}">
 </head>
@@ -47,6 +48,7 @@
         </nav>
         <div class="nav-right">
         <button type="button" class="cinema-mode-toggle" data-cinema-toggle hidden>Classic view</button>
+        <button type="button" class="cinema-mode-toggle" data-cinema-interior-motion hidden aria-pressed="true">Motion on</button>
         {% if me %}<span class="mc-app-role-tag" aria-hidden="true">{{ 'PATIENT' if me.role == 'patient' else 'CAREGIVER' }} / CARE SPACE</span>{% endif %}
         {% if me and me.role == 'patient' %}<button type="button" id="voice-replay" class="voice-replay" title="{{ tr('nav_voice_replay') }}" aria-label="{{ tr('nav_voice_replay') }}">🔊 <span id="voice-status">{{ tr('nav_voice_on') }}</span></button>{% endif %}
         {% if me and me.role == 'patient' %}<button type="button" id="milo-nav-toggle" class="milo-nav-toggle" aria-label="{{ tr('milo_hide') }}" aria-pressed="true" title="{{ tr('milo_hide') }}" data-hide-label="{{ tr('milo_hide') }}" data-show-label="{{ tr('milo_show') }}">🌿 <span>Milo</span></button>{% endif %}
