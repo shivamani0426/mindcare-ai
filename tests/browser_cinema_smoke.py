@@ -21,19 +21,21 @@ with tempfile.TemporaryDirectory(prefix="mc-cinema-") as tmp:
     base = f"http://127.0.0.1:{server.socket.getsockname()[1]}"
     try:
         with sync_playwright() as p:
-            browser = p.chromium.launch(headless=True, args=["--no-sandbox", "--enable-unsafe-swiftshader"])
+            browser = p.chromium.launch(headless=True, args=["--no-sandbox", "--enable-webgl", "--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"])
             page = browser.new_page(viewport={"width": 1366, "height": 768}, reduced_motion="reduce")
             errors = []
             page.on("pageerror", lambda err: errors.append(str(err)))
             page.goto(base + "/?cinema=1")
             expect(page.locator(".cinema-world")).to_be_visible()
             expect(page.locator("[data-cinema-motion]")).to_have_attribute("aria-pressed", "true")
-            assert page.locator("[data-cinema-canvas]").is_visible() or page.locator("[data-cinema-fallback]").is_visible()
+            expect(page.locator("[data-cinema-canvas]")).to_be_visible()
+            expect(page.locator("[data-cinema-canvas]")).to_have_attribute("data-rendered", "true")
             for n in range(6):
                 page.locator(f"[data-cinema-index='{n}']").click()
                 expect(page.locator(".cinema-world")).to_have_attribute("data-theme", str(n))
                 expect(page.locator("[data-cinema-count]")).to_have_text(f"{n+1:02d} / 06")
                 expect(page.locator("[data-cinema-index][aria-current]")).to_have_count(1)
+                expect(page.locator("[data-cinema-canvas]")).to_be_visible()
             for w,h in [(1366,768),(1920,1080),(390,844)]:
                 page.set_viewport_size({"width":w,"height":h})
                 assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 3")

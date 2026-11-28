@@ -19,12 +19,13 @@
   function finish(reason='complete'){
     const wasActive=active;
     active=false;clearTimeout(timer);timer=0;
-    for(const animation of animations)animation.cancel();
-    animations=[];
+    // Release the real interface before touching GPU animation objects.
     if(intro)intro.hidden=true;
-    if(sparks)sparks.replaceChildren();
     if(world)world.inert=false;
     if(skipLink)skipLink.inert=false;
+    const pending=animations;animations=[];
+    for(const animation of pending){try{animation.cancel();}catch(_){}}
+    if(sparks)sparks.replaceChildren();
     document.body.classList.remove('mc-carpet-active','mc-carpet-arrival','mc-hero-assembling');
     if(!disposed)document.body.classList.add('mc-hero-resting');
     if(wasActive)notify('finished',{reason,elapsed:performance.now()-started});
@@ -81,6 +82,7 @@
       reveal.finished.then(()=>{if(active)finish();},()=>{if(active)finish('cancelled');});
     }catch(_){finish('unsupported');}
   }
+  intro?.addEventListener('animationend',event=>{if(active&&event.target===intro&&event.animationName==='mc-comet-safety-release')finish('css-deadline');});
   document.addEventListener('keydown',event=>{if(active&&event.key==='Escape'){event.preventDefault();finish('escape');}});
   preferences.forEach(pref=>pref.addEventListener?.('change',()=>{if(active&&!motionAllowed())finish('preference');}));
   window.addEventListener('pagehide',()=>{if(active)finish('pagehide');});
