@@ -38,6 +38,10 @@ jobs:
           node --check static/mindcare-gravity.js
           node --check static/mindcare-vortex.js
           node --check static/mindcare-vortex-arrival.js
+          node --check static/cinema-preference.js
+          node --input-type=module --check < static/cinema-scene.js
+          node --input-type=module --check < static/cinema-renderer.js
+          node --input-type=module --check < static/cinema-interior.js
 
   browser:
     runs-on: ubuntu-latest
@@ -51,6 +55,7 @@ jobs:
       - run: python -m playwright install --with-deps chromium
       - run: python tests/browser_smoke.py
       - run: python tests/browser_caregiver_smoke.py
+      - run: python tests/browser_cinema_smoke.py
 
   recovery:
     runs-on: ubuntu-latest

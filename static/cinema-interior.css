@@ -1,0 +1,55 @@
+/* Cinema interior: opt-in only. The existing dark controls are retained for contrast. */
+.cinema-mode-toggle[hidden]{display:none!important}.cinema-mode-toggle{min-height:40px;padding:8px 12px;border:1px solid #888;border-radius:99px;background:#253b30;color:#fff;white-space:nowrap;cursor:pointer;font:600 12px system-ui}
+@media(min-width:900px){
+html.mc-cinema body:not(.high-contrast):not(.simple-view):not(.large-text)[data-cinema-palette]{--c-dark:#23392c;--c-light:#8aab70;--c-cream:#f7f3dd;--c-panel:#263e32;--c-line:#58705d;background:radial-gradient(ellipse at 80% 0,var(--c-dark),transparent 65%),#111c17;background-attachment:fixed}
+html.mc-cinema body[data-cinema-palette="1"]{--c-dark:#423457!important;--c-light:#b398d3!important;--c-panel:#31283f!important;--c-line:#6d5b83!important}
+html.mc-cinema body[data-cinema-palette="2"]{--c-dark:#5a392d!important;--c-light:#e4ad8d!important;--c-panel:#382a24!important;--c-line:#8c6656!important}
+html.mc-cinema body[data-cinema-palette="3"]{--c-dark:#224744!important;--c-light:#8ebdb1!important;--c-panel:#233b39!important;--c-line:#507b72!important}
+html.mc-cinema body[data-cinema-palette="4"]{--c-dark:#293f58!important;--c-light:#9bb7d6!important;--c-panel:#25354b!important;--c-line:#58738f!important}
+html.mc-cinema body[data-cinema-palette="5"]{--c-dark:#493b2c!important;--c-light:#d0af7e!important;--c-panel:#3a3026!important;--c-line:#816b50!important}
+html.mc-cinema body[data-cinema-palette] .site-header{background:#14211deb;border-color:var(--c-line);box-shadow:0 8px 30px #0003}
+html.mc-cinema body[data-cinema-palette] .nav-container{max-width:1760px;gap:clamp(9px,1vw,20px)}
+html.mc-cinema body[data-cinema-palette] .main-container{max-width:1660px;padding-inline:clamp(22px,4vw,68px)}
+html.mc-cinema body[data-cinema-palette] .brand{font-family:Georgia,serif;font-weight:400;letter-spacing:-.03em}
+html.mc-cinema body[data-cinema-palette] .brand-ai{color:var(--c-cream)}
+html.mc-cinema body[data-cinema-palette] .mc-app-breadcrumb{color:#c7d2c8}
+html.mc-cinema body[data-cinema-palette] .interior-hero{position:relative;isolation:isolate;overflow:hidden;min-height:clamp(260px,42vh,460px);padding:clamp(28px,4vw,64px);padding-right:43%;border:1px solid var(--c-line);border-radius:28px;background:radial-gradient(ellipse at 82% 36%,var(--c-light),transparent 48%),linear-gradient(115deg,var(--c-dark),#14211d);box-shadow:0 30px 65px #0004;display:flex;flex-direction:column;align-items:flex-start;justify-content:center}
+html.mc-cinema body[data-cinema-palette] .interior-hero::before,html.mc-cinema body[data-cinema-palette] .interior-hero::after{content:none}
+html.mc-cinema body[data-cinema-palette] .interior-hero h1{position:relative;z-index:2;font:400 clamp(40px,4.4vw,75px)/1.05 Georgia,serif;letter-spacing:-.045em;color:#fff9e8;text-shadow:0 3px 12px #0003;max-width:100%}
+html.mc-cinema body[data-cinema-palette] .interior-hero p{position:relative;z-index:2;color:#fff9e8;max-width:38ch}
+html.mc-cinema body[data-cinema-palette] .interior-hero>div:not(.interior-sculpture):not(.mc-app-hero-sticker){max-width:100%;position:relative;z-index:2}
+html.mc-cinema body[data-cinema-palette] .interior-hero .mc-app-hero-sticker{display:none}
+.interior-sculpture{position:absolute!important;right:0;top:0;bottom:0;width:47%;pointer-events:none;z-index:1;display:grid;place-items:center}
+.interior-sculpture::before{content:"";position:absolute;width:70%;height:14%;bottom:9%;left:15%;border-radius:50%;background:linear-gradient(165deg,#fff9,#201b1655);box-shadow:0 20px 30px #0006}
+.interior-sculpture canvas{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 20px 16px #0004)}
+.interior-sculpture [hidden]{display:none!important}.interior-fallback{font:400 clamp(90px,15vw,210px)/1 Georgia,serif;color:var(--c-cream);text-shadow:0 12px 20px #0005}
+html.mc-cinema body[data-cinema-palette] :is(.panel,.catalog-card,.caregiver-stat,.family-card,.games-intro,.game-root,.game-shortcut,.reminder-row){background:var(--c-panel);border-color:var(--c-line);box-shadow:0 10px 24px #0002;border-radius:20px}
+html.mc-cinema body[data-cinema-palette] :is(.section-heading h2,.panel h2,.catalog-content h2,.family-card h3){font-family:Georgia,serif;font-weight:400;color:#fff9e8}
+html.mc-cinema body[data-cinema-palette] .catalog-art{background:radial-gradient(ellipse at 50% 18%,#e8d9f3,#8c70ab);min-height:170px;perspective:600px}
+html.mc-cinema body[data-cinema-palette] .catalog-art>span:first-child{display:inline-block;font-size:68px;filter:drop-shadow(0 15px 10px #39285366)}
+html.mc-cinema body[data-cinema-palette] .catalog-card:hover .catalog-art>span:first-child{transform:rotateY(-14deg) translateY(-6px);transition:transform .25s}
+html.mc-cinema body[data-cinema-palette] .game-root{min-height:460px;padding:clamp(22px,3vw,48px);perspective:1000px}
+html.mc-cinema body[data-cinema-palette] .game-root :is(.memory-card,.choice,.puzzle-tile){box-shadow:0 5px 0 #100d1c88,0 10px 18px #0003;transition:transform .18s,box-shadow .18s}
+html.mc-cinema body[data-cinema-palette] .game-root :is(.memory-card,.choice,.puzzle-tile):hover{transform:translateY(-3px)}
+html.mc-cinema body[data-cinema-palette] .game-root :is(.memory-card,.choice,.puzzle-tile):active{transform:translateY(3px);box-shadow:0 2px 0 #100d1c88}
+html.mc-cinema body[data-cinema-palette] .family-circular-gallery{min-height:390px;background:radial-gradient(ellipse at center,#b9806150,transparent 72%);border-radius:24px}
+html.mc-cinema body[data-cinema-palette] .call-video-grid{gap:20px}html.mc-cinema body[data-cinema-palette] .call-video-frame{border-radius:24px;box-shadow:0 22px 60px #0004;border:1px solid var(--c-line)}
+html.mc-cinema body[data-cinema-palette] .auth-v2{margin:24px auto 48px;border-radius:28px;border-color:var(--c-line);background:#182720}
+html.mc-cinema body[data-cinema-palette] .auth-v2-story.interior-hero{min-height:620px;padding:32px;justify-content:space-between;background:radial-gradient(ellipse at 55% 40%,var(--c-light),transparent 50%),var(--c-dark)}
+html.mc-cinema body[data-cinema-palette] .auth-v2-story .interior-sculpture{top:12%;bottom:26%;width:100%}
+html.mc-cinema body[data-cinema-palette] .auth-story-main{margin-top:auto}
+html.mc-cinema body[data-cinema-palette] .auth-story-main>p{font:400 clamp(26px,3vw,42px)/1.13 Georgia,serif;color:#fff9e8}
+html.mc-cinema body[data-cinema-palette] .auth-you-matter{font:400 clamp(40px,4vw,72px)/1 Georgia,serif;letter-spacing:-.05em;color:#fff9e8}
+html.mc-cinema body[data-cinema-palette] .auth-submit-button{background:#dce9bd;color:#203a28}
+html.mc-cinema body[data-cinema-palette] .auth-v2-story::before{display:none}
+}
+@media(prefers-reduced-motion:reduce){.interior-hero,.catalog-art>span,.game-root button{transition:none!important;animation:none!important}}
+body.reduced-motion[data-cinema-palette] .game-root button{transition:none!important;transform:none!important}
+
+@media(min-width:900px) and (prefers-reduced-motion:no-preference){
+html.mc-cinema body:not(.reduced-motion)[data-cinema-palette="1"] .memory-card.is-open:not(.is-matched){animation:cinema-card-turn .30s ease-out}
+html.mc-cinema body:not(.reduced-motion)[data-cinema-palette="1"] .memory-card.is-matched{animation:cinema-card-match .35s ease-out}
+@keyframes cinema-card-turn{from{transform:perspective(600px) rotateY(-85deg)}to{transform:perspective(600px) rotateY(0)}}
+@keyframes cinema-card-match{from{transform:scale(.94)}to{transform:scale(1)}}
+}
+.interior-hero .mc-app-hero-art[hidden]{display:none!important}

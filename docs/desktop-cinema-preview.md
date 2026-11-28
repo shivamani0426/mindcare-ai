@@ -1,7 +1,7 @@
-# MindCare desktop cinema preview
-This experimental branch preserves the existing production home and all Flask routes, authorization, database, forms, CSRF fields and game/call handlers.
-- Visit /?cinema=1 to enable the new six-scene landing and an opt-in desktop authenticated skin; /?cinema=0 restores classic mode. Session storage holds only the visual preference.
-- The scene renderer is self-contained WebGL, with procedural geometry and a static fallback. It is not the photorealistic concept render or a finished 3D asset pipeline.
-- No live patient photos or health metrics are used in public scenes. Login is required for actual activities.
-- Check desktop 1366x768, 1920x1080 and 1440x900; keyboard navigation, touch swipe, reduced motion, lost WebGL context, login/register, patient/caregiver permissions, games, reminders, family photos and video calls before merging.
-- Remaining: high-quality original models and materials, seamless authenticated page transitions and full visual/functional browser regression. Do not deploy as the final presentation before those checks.
+# Desktop cinema edition — iteration 2
+- Opt in at /?cinema=1, or use Cinema view in the desktop header. Classic view clears the tab's preference without changing an account. No route, database, authorization, forms, game rules or video signaling changes.
+- Six local WebGL sculptures with smooth vertex normals, a botanical brain, ceramic-style lighting, wheel/arrow/swipe navigation, and a shared renderer reused for interior feature heroes.
+- Desktop palettes for authenticated pages, sign-in, depth-styled game controls, existing curved photo gallery, and call layout. Urgent support and live video do not receive extra GPU rendering.
+- Renderer pauses offscreen/hidden, reduces pixel density under sustained slow frames, respects reduced motion, and falls back on missing/lost WebGL. High contrast, large text and simple view retain the original authenticated layout.
+- New browser smoke and JS syntax checks in CI. Run existing regression tests and manually inspect Chrome and Firefox at 1366×768 and 1920×1080. Verify call, reminder, game save, caregiver consent and gallery actions before merging.
+- Sculptures are original procedural meshes, not production-quality scanned or sculpted assets; visual fidelity to the approved render and actual measured frame rate still require browser validation. CSS depth effects do not replace the six game mechanics with new 3D games.

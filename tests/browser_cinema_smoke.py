@@ -1,0 +1,71 @@
+"""Desktop Cinema opt-in browser smoke. Uses disposable local data only."""
+import os
+import sys
+import tempfile
+import threading
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+with tempfile.TemporaryDirectory(prefix="mc-cinema-") as tmp:
+    os.environ["DATABASE_URL"] = "sqlite:///" + str(Path(tmp) / "test.db")
+    os.environ["SECRET_KEY"] = "cinema-smoke-test-not-production"
+    os.environ["SECURE_COOKIES"] = "0"
+    from app import app, db
+    from playwright.sync_api import sync_playwright, expect
+    from werkzeug.serving import make_server
+    app.config.update(TESTING=True, SESSION_COOKIE_SECURE=False)
+    with app.app_context():
+        db.create_all()
+    server = make_server("127.0.0.1", 0, app, threaded=True)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    base = f"http://127.0.0.1:{server.socket.getsockname()[1]}"
+    try:
+        with sync_playwright() as p:
+            browser = p.chromium.launch(headless=True, args=["--no-sandbox", "--enable-unsafe-swiftshader"])
+            page = browser.new_page(viewport={"width": 1366, "height": 768}, reduced_motion="reduce")
+            errors = []
+            page.on("pageerror", lambda err: errors.append(str(err)))
+            page.goto(base + "/?cinema=1")
+            expect(page.locator(".cinema-world")).to_be_visible()
+            expect(page.locator("[data-cinema-motion]")).to_have_attribute("aria-pressed", "true")
+            assert page.locator("[data-cinema-canvas]").is_visible() or page.locator("[data-cinema-fallback]").is_visible()
+            for n in range(6):
+                page.locator(f"[data-cinema-index='{n}']").click()
+                expect(page.locator(".cinema-world")).to_have_attribute("data-theme", str(n))
+                expect(page.locator("[data-cinema-count]")).to_have_text(f"{n+1:02d} / 06")
+                expect(page.locator("[data-cinema-index][aria-current]")).to_have_count(1)
+            for w,h in [(1366,768),(1920,1080),(390,844)]:
+                page.set_viewport_size({"width":w,"height":h})
+                assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 3")
+            page.set_viewport_size({"width":1366,"height":768})
+            page.locator(".cinema-sign").click()
+            expect(page.locator("#auth-email")).to_be_visible()
+            expect(page.locator(".interior-sculpture")).to_have_count(1)
+            expect(page.locator("input[name=csrf_token]").first).to_have_count(1)
+            page.goto(base + "/register?cinema=1")
+            page.locator("#auth-full-name").fill("Cinema Test")
+            page.locator("#auth-email").fill("cinema-test@example.test")
+            page.locator("#auth-password").fill("cinema-test-password-123")
+            page.locator(".auth-submit-button").click()
+            page.wait_for_url("**/dashboard")
+            expect(page.locator(".welcome-banner, .simple-banner").first).to_be_visible()
+            page.goto(base + "/games")
+            expect(page.locator(".catalog-card")).to_have_count(6)
+            expect(page.locator(".interior-sculpture")).to_have_count(1)
+            page.locator(".catalog-card a").first.click()
+            expect(page.locator("#game-root")).to_be_visible()
+            page.locator("#begin-game").click()
+            expect(page.locator(".game-toolbar")).to_be_visible()
+            page.goto(base + "/reminders")
+            expect(page.locator(".interior-sculpture")).to_have_count(1)
+            page.goto(base + "/family")
+            expect(page.locator(".interior-sculpture")).to_have_count(1)
+            page.goto(base + "/?cinema=0")
+            # Signed-in home may redirect; check that the visual opt-out works on the destination.
+            page.goto(base + "/dashboard?cinema=0")
+            assert not page.evaluate("document.documentElement.classList.contains('mc-cinema')")
+            expect(page.locator(".interior-sculpture")).to_have_count(0)
+            assert not errors, errors
+            browser.close()
+    finally:
+        server.shutdown()
