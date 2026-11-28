@@ -4,7 +4,7 @@
 {% block content %}
 <div class="cinema-world" data-cinema-world>
   <header class="cinema-header">
-    <a class="cinema-brand" href="{{ url_for('home', cinema=1) }}"><span aria-hidden="true">✳</span> MindCare AI</a>
+    <a class="cinema-brand" href="{{ url_for('home', cinema=1) }}"><span class="cinema-brand-icon"><svg viewBox="0 0 24 24" width="27" height="27" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4c-3-4-8-1-7 3-4 1-4 6-1 7-1 4 3 7 6 5l2 2 2-2c3 2 7-1 6-5 3-1 3-6-1-7 1-4-4-7-7-3Zm0 0v17M5 7l3 2-2 3m13-5-3 2 2 3M7 16l3-2m7 2-3-2"/></svg></span> MindCare AI</a>
     <div class="cinema-header-actions"><a href="{{ url_for('home', cinema=0) }}">Classic view</a><a class="cinema-sign" href="{{ url_for('login', cinema=1) }}">Sign in <span aria-hidden="true">↗</span></a></div>
   </header>
   <section class="cinema-stage" data-scene="0" aria-labelledby="cinema-heading">
@@ -26,7 +26,7 @@
   </section>
   <nav class="cinema-dock" aria-label="Explore MindCare">
     {% for label,icon in [('Home','⌂'),('Brain games','◇'),('Memories','▧'),('Reminders','◷'),('Caregivers','♡'),('Video calls','▹')] %}
-    <button type="button" data-cinema-index="{{ loop.index0 }}" {% if loop.first %}aria-current="true"{% endif %}><span aria-hidden="true">{{ icon }}</span>{{ label }}</button>
+    <button type="button" data-cinema-index="{{ loop.index0 }}" {% if loop.first %}aria-current="true"{% endif %}><span aria-hidden="true">{% if loop.index0 == 0 %}<svg viewBox="0 0 24 24" width="27" height="27" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 11 9-8 9 8M5 10v10h5v-6h4v6h5V10"/></svg>{% elif loop.index0 == 1 %}<svg viewBox="0 0 24 24" width="27" height="27" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10c2 0 3 2 4 5l1 4c.6 3-2 4-4 1l-2-2H8l-2 2c-2 3-5 2-4-1l1-4c1-3 2-5 4-5Z"/><path d="M6 10v5m-2.5-2.5h5M16 11h.01M19 14h.01"/></svg>{% elif loop.index0 == 2 %}<svg viewBox="0 0 24 24" width="27" height="27" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m3 17 5-5 4 4 3-3 6 6"/></svg>{% elif loop.index0 == 3 %}<svg viewBox="0 0 24 24" width="27" height="27" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 8-3 8-3 10h18c0-2-3-2-3-10m-8 13h4"/></svg>{% elif loop.index0 == 4 %}<svg viewBox="0 0 24 24" width="27" height="27" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="7" r="3"/><path d="M2 21v-3a7 7 0 0 1 14 0v3ZM16 4a3 3 0 0 1 0 6m2 3a6 6 0 0 1 4 6v2"/></svg>{% else %}<svg viewBox="0 0 24 24" width="27" height="27" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="14" height="14" rx="2"/><path d="m16 9 6-4v14l-6-4"/></svg>{% endif %}</span>{{ label }}</button>
     {% endfor %}
   </nav>
   <footer class="cinema-footer"><span>DESIGNED FOR EVERYDAY CONNECTION</span><button type="button" data-cinema-motion aria-pressed="false">Pause motion</button><span>Educational support prototype · Not a medical or emergency service</span></footer>

@@ -1,19 +1,20 @@
 // Original sculpted wellness hero. Smooth rounded gyri, ornamental botanical details.
 export function botanicalBrain(surface,sphere){
 const ivory=[.99,.87,.70], stem=[.22,.35,.08], leaf=[.43,.59,.13], gold=[.98,.71,.22];
-const seeds=Array.from({length:44},(_,i)=>{const y=1-2*(i+.5)/44,a=2*Math.PI*i/1.61803399,h=Math.sqrt(1-y*y);return [h*Math.cos(a),y,h*Math.sin(a)]});
+// Smooth meandering cortical ridges rather than polygonal cell boundaries.
 function folds(u,v){
- const a=u+.18*Math.sin(4*v+2*u)+.095*Math.sin(8*v-3*u),b=v+.11*Math.sin(6*u+2*v)*Math.sin(v);
- const x=Math.sin(b)*Math.cos(a),y=Math.cos(b),z=Math.sin(b)*Math.sin(a);
- let f=-2,g=-2;for(const p of seeds){let k=p[0]*x+p[1]*y+p[2]*z;if(k>f){g=f;f=k}else if(k>g)g=k}
- // Broad convex rounded lobes, not thin cracks in a stone shell.
- const ridge=1-Math.exp(-Math.pow((f-g)/.038,2));
- return .90+.15*Math.pow(ridge,.52)+.027*Math.sin(13*u+3*Math.sin(5*v))*Math.sin(v)**2;
+ const warp=u+.19*Math.sin(4*v+2*u)+.075*Math.sin(7*v-3*u);
+ const phase=12*warp+3.2*Math.sin(3*v+2*u)+1.8*Math.sin(5*v-2*u)+.9*Math.sin(4*u+3*v);
+ const a=.5+.5*Math.cos(phase);
+ const b=.5+.5*Math.sin(9*v+2.4*Math.sin(5*u)+.5*Math.cos(7*u));
+ const pole=Math.pow(Math.sin(v),.7);
+ const crease=Math.pow(a,3.0),cross=Math.pow(b,5.0);
+ return 1.03-pole*(.15*crease+.032*cross)+.022*Math.sin(4*u+5*v)*pole;
 }
-for(const side of [-1,1])surface((u,v)=>{const x=Math.sin(v)*Math.cos(u),y=Math.cos(v),z=Math.sin(v)*Math.sin(u);const k=folds(u+(side===1?.36:0),v);return[1.17*x*k,.21+.72*y*k-.11*x,side*.30+.50*z*k]},ivory,152,104);
-sphere(.56,-.44,.02,.46,.31,.47,[.94,.74,.50],true);
-sphere(.35,-.72,.03,.16,.27,.19,[.95,.78,.57]);
-const vine=t=>{let a=t*2*Math.PI;return [1.17*Math.cos(a),.09+.39*Math.sin(a-.45),.83*Math.sin(a)]};
+for(const side of [-1,1])surface((u,v)=>{const x=Math.sin(v)*Math.cos(u),y=Math.cos(v),z=Math.sin(v)*Math.sin(u);const k=folds(u+(side===1?.36:0),v);return[1.17*x*k,.21+.72*y*k-.11*x,side*.30+.50*z*k]},ivory,192,128);
+sphere(.50,-.43,.02,.44,.27,.43,[.94,.74,.50],true);
+sphere(.34,-.68,.03,.14,.18,.17,[.95,.78,.57]);
+const vine=t=>{let a=t*2*Math.PI;return [1.14*Math.cos(a),.02+.52*Math.sin(a+.5),.77*Math.sin(a)]};
 surface((u,v)=>{let a=v*2,p=vine(v/Math.PI);return[p[0]+.035*Math.cos(u)*Math.cos(a),p[1]+.035*Math.sin(u),p[2]+.035*Math.cos(u)*Math.sin(a)]},stem,16,100);
 function blade(p,angle,length,width,col){
  surface((u,v)=>{let t=v/Math.PI,l=length*t,w=width*Math.sin(Math.PI*t)**.8,a=w*Math.cos(u),h=.035*Math.sin(u)*Math.sin(Math.PI*t)+.10*Math.sin(Math.PI*t);return[p[0]+l*Math.cos(angle)-a*Math.sin(angle),p[1]+l*Math.sin(angle)+a*Math.cos(angle),p[2]+h]},col,24,24);
