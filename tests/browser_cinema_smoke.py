@@ -56,6 +56,11 @@ with tempfile.TemporaryDirectory(prefix="mc-cinema-") as tmp:
             expect(page.locator("#game-root")).to_be_visible()
             page.locator("#begin-game").click()
             expect(page.locator(".game-toolbar")).to_be_visible()
+            for slug in ("words", "numbers", "pictures", "puzzle", "family"):
+                page.goto(base + "/games/" + slug)
+                expect(page.locator("#game-root")).to_be_visible()
+                page.locator("#begin-game").click()
+                expect(page.locator(".game-toolbar")).to_be_visible()
             page.goto(base + "/reminders")
             expect(page.locator(".interior-sculpture")).to_have_count(1)
             page.goto(base + "/family")

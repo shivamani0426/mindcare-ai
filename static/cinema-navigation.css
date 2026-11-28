@@ -1,0 +1,9 @@
+/* Same-origin progressive enhancement for non-urgent feature routes only. */
+@view-transition { navigation: auto; }
+::view-transition-group(root){animation-duration:340ms;animation-timing-function:cubic-bezier(.2,.75,.2,1)}
+::view-transition-old(root){animation:mc-cinema-out 180ms ease-out both}
+::view-transition-new(root){animation:mc-cinema-in 340ms cubic-bezier(.2,.75,.2,1) both}
+@keyframes mc-cinema-out{to{opacity:0;transform:translateX(-12px)}}
+@keyframes mc-cinema-in{from{opacity:0;transform:translateX(12px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){::view-transition-old(root),::view-transition-new(root),::view-transition-group(root){animation:none!important}}
+html[data-cinema-motion="off"]::view-transition-old(root),html[data-cinema-motion="off"]::view-transition-new(root),html[data-cinema-motion="off"]::view-transition-group(root){animation:none!important}

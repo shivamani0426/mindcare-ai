@@ -20,7 +20,7 @@
   <script src="{{ url_for('static', filename='voice.js') }}" defer></script>
   {% if me %}<script src="{{ url_for('static', filename='calls.js') }}" defer></script>{% endif %}
   {% block head %}{% endblock %}
-  <script src="{{ url_for('static', filename='cinema-preference.js') }}"></script>
+  <script src="{{ url_for('static', filename='cinema-preference.js') }}"{% if request.endpoint in ('games','play_game','family_page','reminders_page') and me and not simple_view and not (patient_prefs and (patient_prefs.reduced_motion or patient_prefs.high_contrast or patient_prefs.large_text)) %} data-transition-css="{{ url_for('static', filename='cinema-navigation.css') }}"{% endif %}></script>
   <link rel="stylesheet" href="{{ url_for('static', filename='cinema-desktop.css') }}">
   <script type="module" src="{{ url_for('static', filename='cinema-scene.js') }}"></script>
   <script type="module" src="{{ url_for('static', filename='cinema-interior.js') }}"></script>

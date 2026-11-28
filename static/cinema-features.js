@@ -10,7 +10,7 @@ function updateMotion(){if(!motion)return;motion.hidden=!active();motion.textCon
 motion?.addEventListener('click',()=>{root.dataset.cinemaMotion=motionOff()?'on':'off';try{sessionStorage.setItem('mcCinemaMotion',root.dataset.cinemaMotion)}catch(e){}updateMotion();document.dispatchEvent(new Event('cinema-motion'))});
 mq.addEventListener?.('change',updateMotion);desktop.addEventListener?.('change',updateMotion);updateMotion();document.dispatchEvent(new Event('cinema-motion'));
 // Native same-origin navigation remains intact. Only the decorative page shell animates.
-function enter(){if(!active()||motionOff()||!Element.prototype.animate)return;const hero=document.querySelector('.interior-hero,.call-heading');if(hero){hero.animate([{filter:'brightness(.92)'},{filter:'brightness(1)'}],{duration:520,easing:'ease-out'});}const breadcrumb=document.querySelector('.mc-app-breadcrumb');breadcrumb?.animate([{transform:'translateX(-12px)'},{transform:'none'}],{duration:420,easing:'ease-out'})}
+function enter(){if(!active()||motionOff()||!Element.prototype.animate)return;const hero=document.querySelector('.interior-hero,.call-heading');if(hero&&!document.startViewTransition){hero.animate([{filter:'brightness(.92)'},{filter:'brightness(1)'}],{duration:520,easing:'ease-out'});}const breadcrumb=document.querySelector('.mc-app-breadcrumb');breadcrumb?.animate([{transform:'translateX(-12px)'},{transform:'none'}],{duration:420,easing:'ease-out'})}
 document.addEventListener('cinema-motion',()=>{if(motionOff())document.getAnimations().filter(a=>a.effect?.target?.closest?.('.interior-sculpture,.cinema-depth-board')).forEach(a=>a.cancel())});
 enter();
 // Physical-looking controls respond to pointer position without changing hit targets or answers.
