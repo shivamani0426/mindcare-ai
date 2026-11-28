@@ -1,0 +1,2 @@
+# Open Cinema correction
+Focused dashboard scenes and single-game showcase replace simultaneous card grids in desktop Cinema. Original functionality and markup remain accessible in classic mode. Urgent controls remain visible. No backend changes. Enlarged procedural hero still does not match photorealistic concept. Draft correction: verify scene navigation, accessibility, visual composition and all workflows before production.

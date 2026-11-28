@@ -44,6 +44,7 @@ jobs:
           node --input-type=module --check < static/cinema-models.js
           node --input-type=module --check < static/cinema-interior.js
           node --input-type=module --check < static/cinema-features.js
+          node --input-type=module --check < static/cinema-open-world.js
 
   browser:
     runs-on: ubuntu-latest

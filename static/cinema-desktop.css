@@ -53,3 +53,13 @@
 .cinema-world[data-theme="0"] .cinema-ground::before{content:"";position:absolute;inset:0;border-radius:50%;background:repeating-radial-gradient(ellipse at 65% 30%,#fff1 0 1px,transparent 2px 5px);opacity:.35}
 .cinema-world[data-theme="0"] .cinema-visual::after{content:"";position:absolute;inset:70% -12% -5%;z-index:-2;background:radial-gradient(ellipse at 50% 45%,#d9d4ac70,transparent 65%);filter:blur(14px);pointer-events:none}
 @media(min-width:1100px){.cinema-stage{grid-template-columns:minmax(0,.92fr) minmax(0,1.3fr) 45px}.cinema-copy h1{font-size:clamp(52px,5.7vw,104px)}}
+
+@media(min-width:1100px) and (min-height:680px){
+.cinema-world{padding-inline:clamp(30px,5.2vw,96px)}
+.cinema-stage{grid-template-columns:minmax(0,.95fr) minmax(0,1.35fr) 42px;gap:0}
+.cinema-copy h1{font-size:clamp(62px,6.6vw,122px)}
+.cinema-visual{margin-inline:-5% -2%;width:107%}
+.cinema-ground{left:9%;right:5%;height:20%;bottom:5%}
+.cinema-dock{padding:8px 16px;background:#384b3573;border-color:#ffffff43;box-shadow:0 12px 40px #0002}
+.cinema-dock button{padding:15px clamp(14px,1.8vw,32px)}
+}

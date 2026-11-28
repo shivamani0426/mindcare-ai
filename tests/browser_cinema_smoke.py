@@ -61,6 +61,12 @@ with tempfile.TemporaryDirectory(prefix="mc-cinema-") as tmp:
             expect(page.locator(".welcome-banner, .simple-banner").first).to_be_visible()
             page.goto(base + "/games")
             expect(page.locator(".catalog-card")).to_have_count(6)
+            expect(page.locator(".catalog-card:visible")).to_have_count(1)
+            expect(page.locator("[data-open-select]")).to_have_count(6)
+            for i in range(6):
+                page.locator(f"[data-open-select='{i}']").click()
+                expect(page.locator(".catalog-card:visible")).to_have_count(1)
+            page.locator("[data-open-select='0']").click()
             expect(page.locator(".interior-sculpture")).to_have_count(1)
             page.locator(".catalog-card a").first.click()
             expect(page.locator("#game-root")).to_be_visible()
@@ -78,6 +84,14 @@ with tempfile.TemporaryDirectory(prefix="mc-cinema-") as tmp:
             page.goto(base + "/dashboard")
             expect(page.locator(".interior-sculpture")).to_have_count(1)
             expect(page.locator("[data-quick-support-panel]")).to_be_visible()
+            expect(page.locator(".open-world-navigation")).to_be_visible()
+            for i in range(6):
+                page.locator(f"[data-open-select='{i}']").click()
+                expect(page.locator("[data-quick-support-panel]")).to_be_visible()
+            page.locator("[data-open-select='2']").click()
+            expect(page.locator(".patient-checkin")).to_be_visible()
+            assert page.locator(".patient-checkin").evaluate("(el)=>getComputedStyle(el).boxShadow === 'none'")
+            page.locator("[data-open-select='0']").click()
             page.goto(base + "/?cinema=0")
             # Signed-in home may redirect; check that the visual opt-out works on the destination.
             page.goto(base + "/dashboard?cinema=0")
@@ -95,7 +109,9 @@ with tempfile.TemporaryDirectory(prefix="mc-cinema-") as tmp:
             caregiver.wait_for_url("**/dashboard")
             expect(caregiver.locator(".caregiver-hero .interior-sculpture")).to_have_count(1)
             expect(caregiver.locator(".caregiver-stats")).to_be_visible()
+            caregiver.locator("[data-open-select='1']").click()
             expect(caregiver.locator(".caregiver-connect-form")).to_be_visible()
+            expect(caregiver.locator(".caregiver-support-section")).to_be_visible()
             expect(caregiver.locator("body")).to_have_attribute("data-cinema-palette", "4")
             assert not errors, errors
             browser.close()

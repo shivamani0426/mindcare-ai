@@ -1,0 +1,61 @@
+/* Full-bleed scene layout, no decorative card shells. Scoped to desktop Cinema.
+   Forms, emergency affordances, puzzle pieces and photo frames remain recognizable. */
+@media(min-width:900px){
+html.mc-cinema body[data-open-world] [data-open-inactive]{display:none!important}
+html.mc-cinema body[data-open-world] .main-container{max-width:none;padding:0 clamp(32px,6vw,112px) 40px;min-height:calc(100svh - 100px)}
+html.mc-cinema body[data-open-world] .site-header{background:transparent;border:0;box-shadow:none}
+html.mc-cinema body[data-open-world] .nav-container{max-width:none;padding:18px clamp(32px,5vw,90px)}
+html.mc-cinema body[data-open-world] .mc-app-breadcrumb{border:0;background:none;padding:10px 0;margin-bottom:12px}
+html.mc-cinema body[data-open-world] .site-footer{background:transparent;border-top:1px solid #fff2}
+html.mc-cinema body[data-open-world] .interior-hero{background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;min-height:clamp(390px,62vh,720px);padding:36px 49% 38px 0;overflow:visible}
+html.mc-cinema body[data-open-world] .interior-hero h1{font-size:clamp(48px,6vw,106px);letter-spacing:-.06em;line-height:.99}
+html.mc-cinema body[data-open-world] .interior-hero p{font-size:clamp(18px,1.65vw,25px)}
+html.mc-cinema body[data-open-world] .interior-sculpture{width:56%;right:-3%}
+html.mc-cinema body[data-open-world] .interior-sculpture::before{height:17%;bottom:5%;background:linear-gradient(175deg,#eadbc5,#9c8b72 42%,#554e3b);box-shadow:0 30px 40px #0006}
+html.mc-cinema body[data-open-world] :is(.panel,.stat-card,.caregiver-stat,.caregiver-patient-card,.caregiver-support-section,.caregiver-directory,.caregiver-guidance-panel,.connection-card,.games-intro,.catalog-card,.game-shortcut,.game-root,.reminder-row,.empty-state,.empty-small,.patient-mode-shortcut,.reminder-notification-panel){background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+html.mc-cinema body[data-open-world] :is(.routine-item,.reminder-row,.caregiver-patient-card,.caregiver-support-item,.game-shortcut){border-bottom:1px solid #ffffff35!important;padding-block:20px}
+html.mc-cinema body[data-open-world] :is(.panel,.caregiver-support-section,.caregiver-directory,.connection-card){padding-inline:0}
+html.mc-cinema body[data-open-world] .patient-top-tiles{display:block;margin:0}
+html.mc-cinema body[data-open-world] .patient-top-tiles .panel{max-width:1050px;margin:0 auto;padding:24px 0}
+html.mc-cinema body[data-open-world] .patient-top-tiles .patient-quick{max-width:none;display:flex;align-items:center;gap:18px;flex-wrap:wrap;border-top:1px solid #fff3!important;padding:12px 0;margin:12px 0}
+html.mc-cinema body[data-open-world] .patient-quick .button{width:auto!important}
+html.mc-cinema body[data-open-world] .patient-quick h2,html.mc-cinema body[data-open-world] .patient-quick p{margin:0}
+html.mc-cinema body[data-open-world] .patient-support-quick{border:0!important;border-block:1px solid #c7d3b17a!important;box-shadow:none!important;border-radius:0!important;background:transparent!important;margin:0;padding:18px 0}
+html.mc-cinema body[data-open-world] .dashboard-grid,html.mc-cinema body[data-open-world] .dashboard-side{display:block;margin:0}
+html.mc-cinema body[data-open-world] .game-shortcuts{display:block}
+html.mc-cinema body[data-open-world] .game-shortcut{display:flex;align-items:center;gap:20px;min-height:80px;padding:16px 0}
+html.mc-cinema body[data-open-world] .game-shortcut small{margin-left:auto}
+html.mc-cinema body[data-open-world] :is(.stats-row,.caregiver-stats,.caregiver-detail-kpis){display:flex;flex-wrap:wrap;gap:0;margin:30px 0}
+html.mc-cinema body[data-open-world] :is(.stats-row,.caregiver-stats,.caregiver-detail-kpis)>*{flex:1 1 180px;min-height:0;border-right:1px solid #fff3!important;padding:16px 28px}
+html.mc-cinema body[data-open-world] :is(.stats-row,.caregiver-stats,.caregiver-detail-kpis)>*:last-child{border-right:0!important}
+html.mc-cinema body[data-open-world] .caregiver-middle-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:60px;padding:36px 0}
+html.mc-cinema body[data-open-world] .caregiver-patient-grid{display:block}
+html.mc-cinema body[data-open-world] .caregiver-patient-card{display:block;margin:0;padding:22px 0}
+html.mc-cinema body[data-open-world] .caregiver-support-section{border-block:1px solid #ffffff35!important;padding-block:24px}
+html.mc-cinema body[data-open-world] :is(.patient-today,.patient-checkin,.dashboard-main,.dashboard-side,.caregiver-directory,.caregiver-middle-grid) h2{font:400 clamp(33px,4vw,66px)/1.08 Georgia,serif;letter-spacing:-.04em}
+.open-world-navigation{display:flex;align-items:center;gap:12px;flex-wrap:wrap;position:sticky;top:0;z-index:12;background:var(--c-dark,#20392b);border-bottom:1px solid #fff3;padding:12px 0;margin:0 0 20px}
+.open-world-navigation button{border:0;border-bottom:2px solid transparent;border-radius:0;background:transparent;color:#fff9e8;font:600 15px system-ui;padding:12px 15px;cursor:pointer;text-align:left}
+.open-world-navigation button[aria-pressed="true"]{border-color:#eee9b7;color:#eee9b7}
+.open-world-navigation button:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.open-world-count{font:500 12px system-ui;color:#fff9e8;letter-spacing:.1em;margin-right:auto}
+html.mc-cinema body[data-open-world="games"] .page-heading.interior-hero{min-height:220px;padding-right:42%}
+html.mc-cinema body[data-open-world="games"] .games-catalog{display:block}
+html.mc-cinema body[data-open-world="games"] .catalog-card{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:center;min-height:48vh;gap:48px;padding:0}
+html.mc-cinema body[data-open-world="games"] .catalog-art{height:clamp(260px,42vh,480px);background:none!important;border:0!important;box-shadow:none!important}
+html.mc-cinema body[data-open-world="games"] .catalog-art>span:first-child{font-size:clamp(130px,18vw,280px);filter:drop-shadow(0 30px 20px #0005)}
+html.mc-cinema body[data-open-world="games"] .catalog-content{padding:0;max-width:520px}
+html.mc-cinema body[data-open-world="games"] .catalog-content h2{font:400 clamp(45px,5vw,82px)/1 Georgia,serif;letter-spacing:-.05em}
+html.mc-cinema body[data-open-world="games"] .catalog-content p{font-size:19px}
+html.mc-cinema body[data-open-world="games"] .catalog-content .button{width:auto;display:inline-flex}
+html.mc-cinema body[data-open-world="play_game"] .play-header.interior-hero{min-height:210px}
+html.mc-cinema body[data-open-world="play_game"] .game-root{min-height:60vh;padding:24px 0}
+html.mc-cinema body[data-open-world="family_page"] .family-layout,html.mc-cinema body[data-open-world="reminders_page"] .reminders-layout{gap:clamp(35px,6vw,100px)}
+html.mc-cinema body[data-open-world="family_page"] .family-circular-gallery{background:none!important;border:0!important}
+html.mc-cinema body[data-open-world="family_page"] .family-card{background:none!important;border:0!important;box-shadow:none!important}
+html.mc-cinema body[data-open-world] .auth-v2{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;max-width:none;margin:0;min-height:80vh}
+html.mc-cinema body[data-open-world] .auth-v2-story.interior-hero{background:none!important;padding:30px 0}
+html.mc-cinema body[data-open-world] :is(.auth-v2-form-panel,.auth-form-inner){background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+html.mc-cinema body[data-open-world] .auth-v2-story .interior-sculpture{width:100%;right:0}
+html.mc-cinema body[data-open-world] .auth-v2-story .auth-story-main{position:relative;z-index:3}
+}
+@media(max-width:899px){.open-world-navigation{display:none!important}}
