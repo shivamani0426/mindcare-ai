@@ -7,7 +7,7 @@ const inertBefore=new Map();
 const query=s=>[...main.querySelectorAll(s)];
 const group=(label,selectors)=>({label,nodes:selectors.flatMap(query)});
 function show(el,visible){if(!original.has(el)){original.set(el,el.hasAttribute('data-open-inactive'));inertBefore.set(el,el.hasAttribute('inert'))}el.toggleAttribute('data-open-inactive',!visible);if(!visible){el.setAttribute('inert','');}else if(!inertBefore.get(el)){el.removeAttribute('inert')}}
-function restore(){for(const [el,value] of original){el.toggleAttribute('data-open-inactive',value);el.toggleAttribute('inert',inertBefore.get(el))}original.clear();inertBefore.clear();if(body.dataset.cinemaRoute==='dashboard')body.dataset.cinemaPalette=body.classList.contains('mc-app-caregiver')?'4':'0';nav?.remove();nav=null;counter=null;groups=[];delete body.dataset.openWorld;delete body.dataset.openScene}
+function restore(){for(const [el,value] of original){el.toggleAttribute('data-open-inactive',value);el.toggleAttribute('inert',inertBefore.get(el))}original.clear();inertBefore.clear();if(!enabled())delete body.dataset.cinemaPalette;nav?.remove();nav=null;counter=null;groups=[];delete body.dataset.openWorld;delete body.dataset.openScene}
 function select(i,focus=false){
  if(!groups.length)return;selected=(i+groups.length)%groups.length;
  groups.forEach((g,n)=>g.nodes.forEach(el=>show(el,n===selected)));

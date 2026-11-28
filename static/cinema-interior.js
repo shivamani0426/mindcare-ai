@@ -27,4 +27,4 @@ function setup(){
  if(!pause()&&art.animate)art.animate([{opacity:0,transform:'translateX(22px) scale(.96)'},{opacity:1,transform:'none'}],{duration:620,easing:'cubic-bezier(.2,.75,.2,1)'});
 }
 function refresh(){if(!enabled()){cleanup?.();cleanup=null;scene?.stop();scene=null;homeHero?.classList.remove('interior-hero');art?.remove();art=null;if(previous)previous.hidden=false;delete body.dataset.cinemaPalette}else if(!art)setup()}
-refresh();desktop.addEventListener?.('change',refresh);
+refresh();desktop.addEventListener?.('change',refresh);new MutationObserver(()=>refresh()).observe(body,{attributes:true,attributeFilter:['class']});

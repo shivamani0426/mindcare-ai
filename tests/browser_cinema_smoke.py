@@ -108,6 +108,11 @@ with tempfile.TemporaryDirectory(prefix="mc-cinema-") as tmp:
             if screenshot_dir:
                 page.screenshot(path=str(Path(screenshot_dir) / "patient-wellbeing.png"), full_page=True)
             page.locator("[data-open-select='0']").click()
+            page.set_viewport_size({"width":800,"height":768})
+            expect(page.locator(".open-world-navigation")).to_have_count(0)
+            expect(page.locator(".patient-checkin")).to_be_visible()
+            page.set_viewport_size({"width":1366,"height":768})
+            expect(page.locator(".open-world-navigation")).to_be_visible()
             page.goto(base + "/?cinema=0")
             # Signed-in home may redirect; check that the visual opt-out works on the destination.
             page.goto(base + "/dashboard?cinema=0")
