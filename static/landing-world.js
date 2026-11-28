@@ -78,7 +78,10 @@
       }
       const reveal=intro.animate([{opacity:1},{opacity:0}],{delay:revealStart,duration:revealDuration,fill:'both',easing:'ease-out'});
       animations.push(reveal);
+      // A shared document timeline prevents the 30 sparks from drifting under load.
+      const epoch=document.timeline.currentTime;if(epoch!==null)for(const animation of animations)animation.startTime=epoch;
       notify('started',{x0,y0,x1,y1,angle,travel,delay,revealStart,revealDuration,count});
+      reveal.addEventListener('finish',()=>{if(active)finish();},{once:true});
       reveal.finished.then(()=>{if(active)finish();},()=>{if(active)finish('cancelled');});
     }catch(_){finish('unsupported');}
   }

@@ -30,12 +30,15 @@ with tempfile.TemporaryDirectory(prefix="mc-cinema-") as tmp:
             expect(page.locator("[data-cinema-motion]")).to_have_attribute("aria-pressed", "true")
             expect(page.locator("[data-cinema-canvas]")).to_be_visible()
             expect(page.locator("[data-cinema-canvas]")).to_have_attribute("data-rendered", "true")
+            # Count actual GPU pixels after draw; no fallback-only or empty canvas can pass.
+            page.evaluate("""() => {const c=document.querySelector("[data-cinema-canvas]"); const gl=c.getContext("webgl"); window.mcPixels=[]; const original=gl.drawArrays.bind(gl); gl.drawArrays=(...args)=>{original(...args);const pixel=new Uint8Array(4);let visible=0;for(let y=1;y<8;y++)for(let x=1;x<8;x++){gl.readPixels(Math.floor(c.width*x/8),Math.floor(c.height*y/8),1,1,gl.RGBA,gl.UNSIGNED_BYTE,pixel);if(pixel[3]>0)visible++}window.mcPixels.push(visible)} }""")
             for n in range(6):
                 page.locator(f"[data-cinema-index='{n}']").click()
                 expect(page.locator(".cinema-world")).to_have_attribute("data-theme", str(n))
                 expect(page.locator("[data-cinema-count]")).to_have_text(f"{n+1:02d} / 06")
                 expect(page.locator("[data-cinema-index][aria-current]")).to_have_count(1)
                 expect(page.locator("[data-cinema-canvas]")).to_be_visible()
+                assert page.evaluate("window.mcPixels.at(-1) > 0"), f"Scene {n} has no visible GPU pixels"
             for w,h in [(1366,768),(1920,1080),(390,844)]:
                 page.set_viewport_size({"width":w,"height":h})
                 assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 3")

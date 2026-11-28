@@ -121,7 +121,7 @@ try:
                     covered:!overlay.hidden&&document.querySelector('.mc-world-root').inert,
                     sparkFrames:sa.effect.getKeyframes().map(k=>k.transform),
                     flightFrames:fa.effect.getKeyframes().map(k=>k.transform),
-                    revealDelay:overlay.getAnimations()[0].effect.getTiming().delay,
+                    revealDelay:overlay.getAnimations().find(a=>a.effect.getKeyframes().some(k=>k.opacity==='0'||k.opacity===0)).effect.getTiming().delay,
                     sparks:overlay.querySelectorAll('.mc-comet-spark').length});
                 const tick=()=>{
                     if(overlay.hidden)return;

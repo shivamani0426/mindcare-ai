@@ -45,3 +45,11 @@
 .cinema-world[data-theme="4"] .cinema-ground{background:linear-gradient(165deg,#d8e9fb,#6d8dad)}
 .cinema-world[data-theme="5"] .cinema-ground{background:linear-gradient(165deg,#f1dec0,#a58b62)}
 .cinema-world[data-paused="true"] .cinema-copy{animation:none!important;opacity:1;transform:none}
+
+/* Editorial lighting and a tangible stone display, inspired by the approved concept. */
+.cinema-world[data-theme="0"]{background-image:radial-gradient(ellipse at 73% 40%,#b5bd83 0%,transparent 49%),linear-gradient(123deg,#172d22 8%,#445839 65%,#23392c)}
+.cinema-world[data-theme="0"] .cinema-light{background:conic-gradient(from 145deg at 9% -18%,transparent 0deg,#fff0bd45 9deg,#fff2c273 15deg,transparent 26deg,transparent 360deg);filter:blur(18px)}
+.cinema-world[data-theme="0"] .cinema-ground{height:17%;bottom:7%;background:linear-gradient(175deg,#eee3c4 0 26%,#a49973 28%,#766d4e 82%,#4b4c31 100%);box-shadow:0 24px 38px #0006,inset 0 4px 7px #fff9;transform:rotateX(25deg)}
+.cinema-world[data-theme="0"] .cinema-ground::before{content:"";position:absolute;inset:0;border-radius:50%;background:repeating-radial-gradient(ellipse at 65% 30%,#fff1 0 1px,transparent 2px 5px);opacity:.35}
+.cinema-world[data-theme="0"] .cinema-visual::after{content:"";position:absolute;inset:70% -12% -5%;z-index:-2;background:radial-gradient(ellipse at 50% 45%,#d9d4ac70,transparent 65%);filter:blur(14px);pointer-events:none}
+@media(min-width:1100px){.cinema-stage{grid-template-columns:minmax(0,.92fr) minmax(0,1.3fr) 45px}.cinema-copy h1{font-size:clamp(52px,5.7vw,104px)}}

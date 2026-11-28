@@ -41,6 +41,7 @@ jobs:
           node --check static/cinema-preference.js
           node --input-type=module --check < static/cinema-scene.js
           node --input-type=module --check < static/cinema-renderer.js
+          node --input-type=module --check < static/cinema-models.js
           node --input-type=module --check < static/cinema-interior.js
           node --input-type=module --check < static/cinema-features.js
 

@@ -12,3 +12,6 @@ Desktop dashboard layout, patient and caregiver panels, sculpture sizing/materia
 Native same-origin view transitions progressively enhance games, family and reminders on supported desktop browsers; normal navigation remains the fallback. Authentication, urgent help, calls and dashboard routes are deliberately excluded from cross-document snapshots. Smoke test also opens every playable game, including the no-family-photo state.
 
 Legacy comet release now clears inert/hidden state before animation cancellation, with an independent CSS watchdog and unchanged gravity smoke timeout. Classic landing does not load the new cinema renderer. Cinema smoke now requires an actual WebGL draw on Chromium software rendering; fallback-only rendering is no longer sufficient for this test.
+
+## Pipeline 06/14 refinement
+Original, locally generated botanical model: elongated cerebral hemispheres, irregular Voronoi-inspired folded surfaces, swept vine, tapered leaves and flowers. Refined studio light, pedestal and shading. Not anatomical teaching material or a photorealistic asset. Browser smoke samples visible GPU pixels for every scene. Legacy comet tests now identify the actual opacity animation rather than the independent watchdog; timing and completion assertions remain unchanged.
