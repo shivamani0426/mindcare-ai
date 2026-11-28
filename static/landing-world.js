@@ -19,12 +19,13 @@
   function finish(reason='complete'){
     const wasActive=active;
     active=false;clearTimeout(timer);timer=0;
-    for(const animation of animations)animation.cancel();
-    animations=[];
+    // Release the real interface before touching GPU animation objects.
     if(intro)intro.hidden=true;
-    if(sparks)sparks.replaceChildren();
     if(world)world.inert=false;
     if(skipLink)skipLink.inert=false;
+    const pending=animations;animations=[];
+    for(const animation of pending){try{animation.cancel();}catch(_){}}
+    if(sparks)sparks.replaceChildren();
     document.body.classList.remove('mc-carpet-active','mc-carpet-arrival','mc-hero-assembling');
     if(!disposed)document.body.classList.add('mc-hero-resting');
     if(wasActive)notify('finished',{reason,elapsed:performance.now()-started});
@@ -77,10 +78,14 @@
       }
       const reveal=intro.animate([{opacity:1},{opacity:0}],{delay:revealStart,duration:revealDuration,fill:'both',easing:'ease-out'});
       animations.push(reveal);
+      // A shared document timeline prevents the 30 sparks from drifting under load.
+      const epoch=document.timeline.currentTime;if(epoch!==null)for(const animation of animations)animation.startTime=epoch;
       notify('started',{x0,y0,x1,y1,angle,travel,delay,revealStart,revealDuration,count});
+      reveal.addEventListener('finish',()=>{if(active)finish();},{once:true});
       reveal.finished.then(()=>{if(active)finish();},()=>{if(active)finish('cancelled');});
     }catch(_){finish('unsupported');}
   }
+  intro?.addEventListener('animationend',event=>{if(active&&event.target===intro&&event.animationName==='mc-comet-safety-release')finish('css-deadline');});
   document.addEventListener('keydown',event=>{if(active&&event.key==='Escape'){event.preventDefault();finish('escape');}});
   preferences.forEach(pref=>pref.addEventListener?.('change',()=>{if(active&&!motionAllowed())finish('preference');}));
   window.addEventListener('pagehide',()=>{if(active)finish('pagehide');});

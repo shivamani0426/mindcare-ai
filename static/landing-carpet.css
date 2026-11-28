@@ -32,3 +32,7 @@ body.mc-carpet-active{overflow:hidden;overscroll-behavior:none}
  .mc-comet-spark{height:3px;width:12px}
 }
 @media(prefers-reduced-motion:reduce),(prefers-contrast:more),(forced-colors:active){.mc-comet-intro{display:none!important}}
+
+/* Independent compositor deadline: prevent a decorative overlay trapping the view. */
+body.mc-carpet-active .mc-comet-intro:not([hidden]){animation:mc-comet-safety-release 1700ms step-end forwards}
+@keyframes mc-comet-safety-release{from{visibility:visible}to{visibility:hidden}}

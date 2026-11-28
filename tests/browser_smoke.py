@@ -115,19 +115,21 @@ try:
             document.addEventListener('mindcare:comet-started',e=>{
                 const overlay=document.getElementById('mc-carpet-intro');
                 const flight=overlay.querySelector('.mc-comet-flight');
-                const spark=overlay.querySelector('.mc-comet-spark');
+                const sparkNodes=[...overlay.querySelectorAll('.mc-comet-spark')];
+                const spark=sparkNodes[0];
                 const fa=flight.getAnimations()[0],sa=spark.getAnimations()[0];
                 window.__cometTrace.starts.push({...e.detail,
                     covered:!overlay.hidden&&document.querySelector('.mc-world-root').inert,
                     sparkFrames:sa.effect.getKeyframes().map(k=>k.transform),
+                    trajectories:sparkNodes.map(node=>node.getAnimations()[0].effect.getKeyframes().map(k=>k.transform).join('|')),
                     flightFrames:fa.effect.getKeyframes().map(k=>k.transform),
-                    revealDelay:overlay.getAnimations()[0].effect.getTiming().delay,
+                    revealDelay:overlay.getAnimations().find(a=>a.effect.getKeyframes().some(k=>k.opacity==='0'||k.opacity===0)).effect.getTiming().delay,
                     sparks:overlay.querySelectorAll('.mc-comet-spark').length});
                 const tick=()=>{
                     if(overlay.hidden)return;
                     const m=new DOMMatrixReadOnly(getComputedStyle(flight).transform);
                     window.__cometTrace.frames.push({x:m.m41,y:m.m42,opacity:+getComputedStyle(overlay).opacity,
-                        sparkOpacity:+getComputedStyle(spark).opacity});
+                        sparkOpacity:Math.max(...sparkNodes.map(node=>+getComputedStyle(node).opacity))});
                     requestAnimationFrame(tick);
                 };
                 requestAnimationFrame(tick);
@@ -149,7 +151,7 @@ try:
                "Actual rendered comet frames travel diagonally down and left")
         verify(any(0 < t["opacity"] < 1 for t in trace["frames"]),
                "Actual overlay fades continuously into landing")
-        verify(start["sparks"] == 30 and len(set(start["sparkFrames"])) == 3
+        verify(start["sparks"] == 30 and len(set(start["sparkFrames"])) == 3 and len(set(start["trajectories"])) == 30
                and any(t["sparkOpacity"] > .1 for t in trace["frames"]),
                "Thirty independent sharp sparks animate away from the comet")
         verify(carpet_tab.locator(".mc-comet-blade").evaluate(
