@@ -15,3 +15,5 @@ Legacy comet release now clears inert/hidden state before animation cancellation
 
 ## Pipeline 06/14 refinement
 Original, locally generated botanical model: elongated cerebral hemispheres, irregular Voronoi-inspired folded surfaces, swept vine, tapered leaves and flowers. Refined studio light, pedestal and shading. Not anatomical teaching material or a photorealistic asset. Browser smoke samples visible GPU pixels for every scene. Legacy comet tests now identify the actual opacity animation rather than the independent watchdog; timing and completion assertions remain unchanged.
+
+Cinema WebGL validation now runs as an independent required-by-release-review CI job, with synthetic public screenshots uploaded for visual inspection. Legacy spark regression samples the whole particle field while requiring 30 unique trajectories, three first-particle keyframes, and actual rendered spark visibility. No legacy checks disabled.
