@@ -59,3 +59,6 @@ html.mc-cinema body[data-open-world] .auth-v2-story .interior-sculpture{width:10
 html.mc-cinema body[data-open-world] .auth-v2-story .auth-story-main{position:relative;z-index:3}
 }
 @media(max-width:899px){.open-world-navigation{display:none!important}}
+
+html.mc-cinema body[data-open-world] [hidden]{display:none!important}
+@media(min-width:900px){html.mc-cinema body[data-open-world] .open-world-navigation{scroll-margin-top:20px}}

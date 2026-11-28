@@ -50,6 +50,8 @@ with tempfile.TemporaryDirectory(prefix="mc-cinema-") as tmp:
             page.set_viewport_size({"width":1366,"height":768})
             page.locator(".cinema-sign").click()
             expect(page.locator("#auth-email")).to_be_visible()
+            if screenshot_dir:
+                page.screenshot(path=str(Path(screenshot_dir) / "auth.png"), full_page=True)
             expect(page.locator(".interior-sculpture")).to_have_count(1)
             expect(page.locator("input[name=csrf_token]").first).to_have_count(1)
             page.goto(base + "/register?cinema=1")
@@ -59,6 +61,9 @@ with tempfile.TemporaryDirectory(prefix="mc-cinema-") as tmp:
             page.locator(".auth-submit-button").click()
             page.wait_for_url("**/dashboard")
             expect(page.locator(".welcome-banner, .simple-banner").first).to_be_visible()
+            expect(page.locator(".open-world-navigation")).to_be_visible()
+            if screenshot_dir:
+                page.screenshot(path=str(Path(screenshot_dir) / "patient-home.png"), full_page=True)
             page.goto(base + "/games")
             expect(page.locator(".catalog-card")).to_have_count(6)
             expect(page.locator(".catalog-card:visible")).to_have_count(1)
@@ -67,6 +72,8 @@ with tempfile.TemporaryDirectory(prefix="mc-cinema-") as tmp:
                 page.locator(f"[data-open-select='{i}']").click()
                 expect(page.locator(".catalog-card:visible")).to_have_count(1)
             page.locator("[data-open-select='0']").click()
+            if screenshot_dir:
+                page.screenshot(path=str(Path(screenshot_dir) / "game-showcase.png"), full_page=True)
             expect(page.locator(".interior-sculpture")).to_have_count(1)
             page.locator(".catalog-card a").first.click()
             expect(page.locator("#game-root")).to_be_visible()
@@ -91,6 +98,8 @@ with tempfile.TemporaryDirectory(prefix="mc-cinema-") as tmp:
             page.locator("[data-open-select='2']").click()
             expect(page.locator(".patient-checkin")).to_be_visible()
             assert page.locator(".patient-checkin").evaluate("(el)=>getComputedStyle(el).boxShadow === 'none'")
+            if screenshot_dir:
+                page.screenshot(path=str(Path(screenshot_dir) / "patient-wellbeing.png"), full_page=True)
             page.locator("[data-open-select='0']").click()
             page.goto(base + "/?cinema=0")
             # Signed-in home may redirect; check that the visual opt-out works on the destination.
@@ -109,6 +118,8 @@ with tempfile.TemporaryDirectory(prefix="mc-cinema-") as tmp:
             caregiver.wait_for_url("**/dashboard")
             expect(caregiver.locator(".caregiver-hero .interior-sculpture")).to_have_count(1)
             expect(caregiver.locator(".caregiver-stats")).to_be_visible()
+            if screenshot_dir:
+                caregiver.screenshot(path=str(Path(screenshot_dir) / "caregiver-home.png"), full_page=True)
             caregiver.locator("[data-open-select='1']").click()
             expect(caregiver.locator(".caregiver-connect-form")).to_be_visible()
             expect(caregiver.locator(".caregiver-support-section")).to_be_visible()
