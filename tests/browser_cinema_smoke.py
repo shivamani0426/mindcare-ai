@@ -28,6 +28,11 @@ with tempfile.TemporaryDirectory(prefix="mc-cinema-") as tmp:
             page.goto(base + "/?cinema=1")
             expect(page.locator(".cinema-world")).to_be_visible()
             expect(page.locator("[data-cinema-motion]")).to_have_attribute("aria-pressed", "true")
+            expect(page.locator("[data-cinema-reference]")).to_be_visible()
+            expect(page.locator("[data-cinema-canvas]")).to_be_hidden()
+            page.wait_for_function("document.querySelector('[data-cinema-reference]').naturalWidth === 1672")
+            assert page.locator("[data-cinema-reference]").evaluate("(im) => im.naturalHeight === 941")
+            page.locator("[data-cinema-index='1']").click()
             expect(page.locator("[data-cinema-canvas]")).to_be_visible()
             expect(page.locator("[data-cinema-canvas]")).to_have_attribute("data-rendered", "true")
             # Count actual GPU pixels after draw; no fallback-only or empty canvas can pass.
@@ -40,8 +45,13 @@ with tempfile.TemporaryDirectory(prefix="mc-cinema-") as tmp:
                 expect(page.locator(".cinema-world")).to_have_attribute("data-theme", str(n))
                 expect(page.locator("[data-cinema-count]")).to_have_text(f"{n+1:02d} / 06")
                 expect(page.locator("[data-cinema-index][aria-current]")).to_have_count(1)
-                expect(page.locator("[data-cinema-canvas]")).to_be_visible()
-                assert page.evaluate("window.mcPixels.at(-1) > 0"), f"Scene {n} has no visible GPU pixels"
+                if n == 0:
+                    expect(page.locator("[data-cinema-reference]")).to_be_visible()
+                    expect(page.locator("[data-cinema-canvas]")).to_be_hidden()
+                else:
+                    expect(page.locator("[data-cinema-canvas]")).to_be_visible()
+                    expect(page.locator("[data-cinema-reference]")).to_be_hidden()
+                    assert page.evaluate("window.mcPixels.at(-1) > 0"), f"Scene {n} has no visible GPU pixels"
                 if screenshot_dir:
                     page.screenshot(path=str(Path(screenshot_dir) / f"scene-{n}.png"))
             if screenshot_dir:
@@ -51,7 +61,14 @@ with tempfile.TemporaryDirectory(prefix="mc-cinema-") as tmp:
             for w,h in [(1366,768),(1920,1080),(390,844)]:
                 page.set_viewport_size({"width":w,"height":h})
                 assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 3")
+            page.locator("[data-cinema-index='0']").click()
+            expect(page.locator("[data-cinema-reference]")).to_be_visible()
+            if screenshot_dir:
+                page.screenshot(path=str(Path(screenshot_dir) / "home-mobile.png"), full_page=True)
             page.set_viewport_size({"width":1366,"height":768})
+            page.locator("[data-cinema-dot='1']").click()
+            expect(page.locator(".cinema-world")).to_have_attribute("data-theme","1")
+            page.locator("[data-cinema-index='0']").click()
             page.locator(".cinema-sign").click()
             expect(page.locator("#auth-email")).to_be_visible()
             if screenshot_dir:
