@@ -42,6 +42,7 @@ with tempfile.TemporaryDirectory(prefix="mc-ascend-") as tmp:
             expect(frame.locator("canvas")).to_have_attribute("data-ready","true")
             assert float(frame.locator("canvas").get_attribute("data-world-scale"))==2.15
             expect(frame.locator("canvas")).to_have_attribute("data-earth-drawn","true")
+            expect(frame.locator("canvas")).to_have_attribute("data-neon-drawn","false")
             expect(frame.locator("canvas")).to_have_attribute("data-entry-opacity","1")
             page.screenshot(path=str(out/"hero.png"))
             page.set_viewport_size({"width":1440,"height":1026})
@@ -86,7 +87,18 @@ with tempfile.TemporaryDirectory(prefix="mc-ascend-") as tmp:
             assert int(ac.get_attribute("data-frames"))>start_frame
             expect(animated.locator("html")).to_have_attribute("data-ascend-intro","complete",timeout=15000)
             expect(animated.locator(".ascend-hero-title")).to_be_visible()
+            expect(ac).to_have_attribute("data-neon-drawn","true",timeout=20000)
+            assert int(ac.get_attribute("data-neon-count"))>=64
             animated.screenshot(path=str(out/"animated-hero.png"))
+            motion=animated.locator("[data-ascend-motion]").first
+            motion.click()
+            expect(motion).to_have_attribute("aria-pressed","true")
+            animated.wait_for_timeout(600)
+            neon_time=ac.get_attribute("data-neon-time")
+            animated.wait_for_timeout(500)
+            assert ac.get_attribute("data-neon-time")==neon_time, "Landing glyph animation freezes with Earth"
+            motion.click()
+            expect(motion).to_have_attribute("aria-pressed","false")
             animated.evaluate("scrollTo(0,(document.documentElement.scrollHeight-innerHeight)*.32)")
             for _ in range(100):
                 if abs(float(ac.get_attribute("data-progress"))-.32)<.025 and abs(float(ac.get_attribute("data-world-x"))+2.48)<.18: break
