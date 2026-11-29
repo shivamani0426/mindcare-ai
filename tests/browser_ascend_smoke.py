@@ -71,10 +71,12 @@ with tempfile.TemporaryDirectory(prefix="mc-ascend-") as tmp:
             animated.screenshot(path=str(out/"animated-hero.png"))
             animated.evaluate("scrollTo(0,(document.documentElement.scrollHeight-innerHeight)*.32)")
             for _ in range(100):
-                if abs(float(ac.get_attribute("data-progress"))-.32)<.04: break
+                if abs(float(ac.get_attribute("data-progress"))-.32)<.025 and abs(float(ac.get_attribute("data-world-x"))+2.48)<.18: break
                 animated.wait_for_timeout(200)
             assert abs(float(ac.get_attribute("data-progress"))-.32)<.04
-            assert float(ac.get_attribute("data-world-x"))< -2
+            assert abs(float(ac.get_attribute("data-world-x"))+2.48)<.18
+            print("Animated frame timing",ac.get_attribute("data-median-frame-ms"),"ms; render scale",ac.get_attribute("data-resolution-scale"),flush=True)
+            animated.screenshot(path=str(out/"animated-left-stop.png"))
             animated.close()
             page.set_viewport_size({"width":1366,"height":768})
             page.goto(base+"/login?ascend=1")
