@@ -60,6 +60,8 @@ with tempfile.TemporaryDirectory(prefix="mindcare-mobile-") as tmp:
                     assert page.locator("#main").is_visible()
                     assert page.locator("[data-neon-glyphs]").count()==1
                     assert page.locator("[data-neon-glyphs]").is_hidden()
+                    assert page.evaluate("getComputedStyle(document.body).backgroundImage==='none'")
+                    assert page.locator(".cosmos-stars,.cosmos-atmosphere").count()==0
                     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 3"), (engine, path)
                     assert page.evaluate("matchMedia('(prefers-reduced-motion: reduce)').matches")
                 assert not errors, (engine, errors)

@@ -2,8 +2,6 @@
 {% block title %}{{ tr('dash_page_title') }}{% endblock %}
 {% block content %}
 <section class="cosmos-home {{ 'cosmos-still simple-dashboard' if simple_view else '' }}" aria-labelledby="cosmos-greeting">
-  <div class="cosmos-stars" aria-hidden="true"></div>
-  <div class="cosmos-atmosphere" aria-hidden="true"><div class="cosmos-wind-fallback"></div><canvas class="cosmos-air-canvas" data-cosmos-air></canvas></div>
   <header class="cosmos-top">
     <h1 id="cosmos-greeting">{{ tr('dash_hello') }}, {{ me.name.split(' ')[0] }}.</h1>
     <div class="cosmos-top-actions">
