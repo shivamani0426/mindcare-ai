@@ -1325,3 +1325,14 @@ def test_editorial_overview_preserves_functional_sections(client):
     assert 'editorial-activities' in client.get("/games").get_data(as_text=True)
     classic = client.get("/dashboard?ascend=0").get_data(as_text=True)
     assert 'editorial-journal' in classic
+
+
+@pytest.mark.parametrize("role,count",[("patient",6),("caregiver",3)])
+def test_workspace_orbit_is_role_specific_and_uses_real_links(client,role,count):
+    register(client,"Orbit User",f"orbit-{role}@example.org",role)
+    html=client.get("/dashboard").get_data(as_text=True)
+    assert 'data-workspace-orbit' in html and html.count('data-orbit-item=')==count
+    assert 'data-orbit-key="overview"' in html and 'data-orbit-key="reminders"' in html
+    assert ('data-orbit-key="games"' in html)==(role=="patient")
+    assert 'workspace-orbit.js' in html
+    assert 'data-workspace-orbit' not in client.get("/reminders").get_data(as_text=True)

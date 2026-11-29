@@ -22,6 +22,10 @@
   {% block head %}{% endblock %}
   <link rel="stylesheet" href="{{ url_for('static', filename='ascend/page.css', v='single1') }}">
   <script type="module" src="{{ url_for('static', filename='ascend/page.js', v='single1') }}"></script>
+  {% if me and request.endpoint == 'dashboard' %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='ascend/workspace-orbit.css', v='1') }}">
+  <script type="module" src="{{ url_for('static', filename='ascend/workspace-orbit.js', v='1') }}"></script>
+  {% endif %}
   {% if request.endpoint != 'home' %}
   <link rel="stylesheet" href="{{ url_for('static', filename='ascend/studio.css', v='single1') }}">
   <script type="module" src="{{ url_for('static', filename='ascend/studio.js', v='1') }}"></script>
