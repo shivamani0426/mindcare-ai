@@ -32,7 +32,6 @@ thread = threading.Thread(target=server.serve_forever, daemon=True)
 thread.start()
 url = "http://127.0.0.1:" + str(server.socket.getsockname()[1])
 results = []
-STUDIO = True
 
 
 def verify(condition, message):
@@ -42,12 +41,11 @@ def verify(condition, message):
 
 
 def register(page, role, name, email):
-    page.goto(url + ("/register?ascend=1" if STUDIO else "/register?ascend=0"))
+    page.goto(url + "/register")
     page.locator('input[name="name"]').fill(name)
     page.locator('input[name="email"]').fill(email)
     page.locator('input[name="password"]').fill("safe-e2e-only-test-password-1234")
-    page.locator(f'label.auth-role-choice:has(input[value="{role}"])').click()
-    verify(page.locator(f'input[name="role"][value="{role}"]').is_checked(), "Visible role selection works")
+    page.locator(f'input[name="role"][value="{role}"]').check()
     page.locator('button[type="submit"]').click()
     page.wait_for_url("**/dashboard")
 
@@ -73,10 +71,6 @@ try:
                                               reduced_motion="reduce")
         caregiver_context = browser.new_context(viewport={"width": 1280, "height": 800},
                                                 reduced_motion="reduce")
-        if STUDIO:
-            # Isolate care interaction tests from decorative GPU work. The separate Ascend browser test verifies actual rendering.
-            for context in (patient_context, caregiver_context):
-                context.route("**/static/ascend/scene.html*", lambda route: route.abort())
         patient = patient_context.new_page()
         caregiver = caregiver_context.new_page()
         patient.set_default_timeout(12000)
@@ -87,8 +81,7 @@ try:
         invite = patient.locator("#invite-code").inner_text().strip()
         verify(len(invite) == 8, "Patient can share approved connection code")
 
-        patient.locator('label.feeling-choice:has(input[value="need_help"])').click()
-        verify(patient.locator('input[type="radio"][name="feeling"][value="need_help"]').is_checked(), "Visible wellbeing choice works")
+        patient.locator('input[type="radio"][name="feeling"][value="need_help"]').check()
         patient.locator('textarea[name="note"]').fill("Please call me when you can.")
         patient.locator('.wellbeing-form button[type="submit"]').click()
         patient.wait_for_url("**/dashboard*")
@@ -108,45 +101,38 @@ try:
                "Caregiver 2.0 overview loads")
         verify(caregiver.locator("[data-bounce-stack], .dashboard-stack-open").count() == 0,
                "Caregiver has no stacked or touch-to-spread cards")
-        if STUDIO:
-            verify(caregiver.locator("html").evaluate("el=>el.classList.contains('mc-ascend')"),"Studio is active")
-            verify(caregiver.locator(".editorial-journal").count()==1,"Editorial caregiver workspace")
-            verify(caregiver.locator(".caregiver-hero .mc-app-hero-art").count()==0,"No legacy decorative hero")
-            verify(caregiver.locator(".caregiver-stats").evaluate("el=>!el.inert"),"Metrics stay available")
-            verify(caregiver.locator(".mc-flight-curtain").count()==0,"No blocking entrance")
-        else:
-            caregiver.emulate_media(reduced_motion="no-preference")
-            caregiver.reload()
-            caregiver.wait_for_function("() => document.body.dataset.flightState === 'arriving'")
-            verify(caregiver.locator(".mc-flight-curtain").count() == 1,
-                   "Caregiver dashboard starts with a brief dark screen")
-            verify(caregiver.locator(".caregiver-hero h1").evaluate(
-                   "(el) => el.hasAttribute('data-flight-item')"),
-                   "Caregiver greeting text flies in individually")
-            verify(caregiver.locator(".caregiver-stats > *").first.evaluate(
-                   "(el) => el.hasAttribute('data-flight-item')"),
-                   "Caregiver statistic cards arrive at their original positions")
-            verify(not caregiver.locator(".caregiver-stats").evaluate("(el) => el.inert"),
-                   "Caregiver controls never require an extra spread action")
-            caregiver.locator(".mc-flight-skip").click()
-            caregiver.emulate_media(reduced_motion="reduce")
-            caregiver.reload()
-            verify(caregiver.locator(".mc-flight-curtain, .mc-flight-skip").count() == 0,
-                   "Reduced-motion caregiver sees original static layout")
-            verify("mc-app-shell" in caregiver.locator("body").get_attribute("class"),
-                   "Real caregiver dashboard uses the new design system")
-            verify(caregiver.locator('link[href*="app-world.css"]').count() == 1,
-                   "Caregiver loads the app-level redesign stylesheet")
-            verify(caregiver.evaluate("getComputedStyle(document.body).backgroundColor") == "rgb(10, 10, 10)",
-                   "Real caregiver dashboard has dark arcade background")
-            verify(caregiver.locator(".caregiver-hero .mc-app-hero-art").count() == 1,
-                   "Caregiver overview includes original illustrated hero")
-            caregiver.wait_for_function(
-                "() => document.querySelector('.caregiver-hero .mc-app-hero-art')?.complete && document.querySelector('.caregiver-hero .mc-app-hero-art')?.naturalWidth > 0"
-            )
-            verify(caregiver.locator(".caregiver-hero h1").evaluate(
-                   "(el) => getComputedStyle(el).fontFamily.includes('Courier')"),
-                   "Caregiver greeting renders bold display typography")
+        caregiver.emulate_media(reduced_motion="no-preference")
+        caregiver.reload()
+        caregiver.wait_for_function("() => document.body.dataset.flightState === 'arriving'")
+        verify(caregiver.locator(".mc-flight-curtain").count() == 1,
+               "Caregiver dashboard starts with a brief dark screen")
+        verify(caregiver.locator(".caregiver-hero h1").evaluate(
+               "(el) => el.hasAttribute('data-flight-item')"),
+               "Caregiver greeting text flies in individually")
+        verify(caregiver.locator(".caregiver-stats > *").first.evaluate(
+               "(el) => el.hasAttribute('data-flight-item')"),
+               "Caregiver statistic cards arrive at their original positions")
+        verify(not caregiver.locator(".caregiver-stats").evaluate("(el) => el.inert"),
+               "Caregiver controls never require an extra spread action")
+        caregiver.locator(".mc-flight-skip").click()
+        caregiver.emulate_media(reduced_motion="reduce")
+        caregiver.reload()
+        verify(caregiver.locator(".mc-flight-curtain, .mc-flight-skip").count() == 0,
+               "Reduced-motion caregiver sees original static layout")
+        verify("mc-app-shell" in caregiver.locator("body").get_attribute("class"),
+               "Real caregiver dashboard uses the new design system")
+        verify(caregiver.locator('link[href*="app-world.css"]').count() == 1,
+               "Caregiver loads the app-level redesign stylesheet")
+        verify(caregiver.evaluate("getComputedStyle(document.body).backgroundColor") == "rgb(10, 10, 10)",
+               "Real caregiver dashboard has dark arcade background")
+        verify(caregiver.locator(".caregiver-hero .mc-app-hero-art").count() == 1,
+               "Caregiver overview includes original illustrated hero")
+        caregiver.wait_for_function(
+            "() => document.querySelector('.caregiver-hero .mc-app-hero-art')?.complete && document.querySelector('.caregiver-hero .mc-app-hero-art')?.naturalWidth > 0"
+        )
+        verify(caregiver.locator(".caregiver-hero h1").evaluate(
+               "(el) => getComputedStyle(el).fontFamily.includes('Courier')"),
+               "Caregiver greeting renders bold display typography")
 
         verify(caregiver.locator(".caregiver-patient-card").count() == 0,
                "No private patient data appears before approval")
@@ -189,9 +175,7 @@ try:
                "(el) => getComputedStyle(el).display === 'flex'"),
                "Family library uses a curved horizontal carousel rather than old grid")
         caregiver.locator(".family-gallery-next").click()
-        from playwright.sync_api import expect
-        import re
-        expect(caregiver.locator(".family-circular-gallery")).to_have_attribute("aria-label", re.compile("image 2 of 2"), timeout=5000)
+        caregiver.wait_for_timeout(500)
         verify("image 2 of 2" in caregiver.locator(".family-circular-gallery").get_attribute("aria-label"),
                "Next arrow advances to the next approved family photograph")
         caregiver.locator(".family-photo-trigger").first.click()
@@ -234,8 +218,7 @@ try:
                "Reviewed support entry leaves outstanding queue")
 
         patient.goto(url + "/dashboard")
-        patient.locator('label.feeling-choice:has(input[value="need_help"])').click()
-        verify(patient.locator('input[type="radio"][name="feeling"][value="need_help"]').is_checked(), "Visible wellbeing choice works")
+        patient.locator('input[type="radio"][name="feeling"][value="need_help"]').check()
         patient.locator('textarea[name="note"]').fill("Updated support request")
         patient.locator('.wellbeing-form button[type="submit"]').click()
         patient.wait_for_url("**/dashboard*")

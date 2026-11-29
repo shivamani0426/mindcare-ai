@@ -17,13 +17,12 @@
   let drag = null;
   let lastDragTime = 0;
 
-  // Scroll coordinates are independent of visual transforms and offset parents.
-  const centerOffset = card => card.getBoundingClientRect().left - gallery.getBoundingClientRect().left + gallery.scrollLeft + card.getBoundingClientRect().width / 2;
   const currentIndex = () => {
-    const center = gallery.scrollLeft + gallery.clientWidth / 2;
+    const center = gallery.getBoundingClientRect().left + gallery.clientWidth / 2;
     let selected = 0, min = Infinity;
     cards.forEach((card,index) => {
-      const delta = Math.abs(centerOffset(card) - center);
+      const rect = card.getBoundingClientRect();
+      const delta = Math.abs(rect.left + rect.width / 2 - center);
       if (delta < min) { min = delta; selected = index; }
     });
     return selected;
@@ -36,7 +35,8 @@
     cards.forEach(card => {
       const box = card.getBoundingClientRect();
       // Offset does not depend on transforms for scroll position accuracy.
-      const untransformedCenter = rect.left + centerOffset(card) - gallery.scrollLeft;
+      const untransformedCenter = rect.left + card.offsetLeft - gallery.offsetLeft
+        - gallery.scrollLeft + card.offsetWidth / 2;
       const dist = Math.max(-1.5,Math.min(1.5,(untransformedCenter-center)/radius));
       if (motionOff()) {
         card.style.removeProperty('--gallery-angle');
@@ -62,7 +62,7 @@
   };
   const moveTo = index => {
     const item = cards[Math.max(0,Math.min(cards.length-1,index))];
-    const left = Math.max(0, Math.min(gallery.scrollWidth - gallery.clientWidth, centerOffset(item) - gallery.clientWidth / 2));
+    const left = item.offsetLeft-gallery.offsetLeft - (gallery.clientWidth-item.offsetWidth)/2;
     gallery.scrollTo({left,behavior:motionOff()?'instant':'smooth'});
     schedule();
   };

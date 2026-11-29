@@ -30,11 +30,12 @@ with tempfile.TemporaryDirectory(prefix="mindcare-mobile-") as tmp:
                 page = ctx.new_page()
                 errors = []
                 page.on("pageerror", lambda error: errors.append(str(error)))
-                ctx.route("**/static/ascend/scene.html*", lambda route: route.abort())
-                page.goto(base+"/?cinema=1")
+                page.goto(base + "/")
+                page.evaluate("document.fonts.ready")
                 assert page.locator(".ascend-hero-title").is_visible()
-                assert page.locator("#mc-vortex,.mc-world-hero").count()==0
-                assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+3")
+                assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 3")
+                page.locator("#cta a[href^='/login']").click()
+                assert page.locator("#auth-email").is_visible()
                 page.goto(base + "/register")
                 assert page.locator("#main").get_attribute("tabindex") == "-1"
                 assert page.locator(".skip").count() == 1
@@ -43,7 +44,7 @@ with tempfile.TemporaryDirectory(prefix="mindcare-mobile-") as tmp:
                 page.locator('input[name="name"]').fill("Synthetic " + role)
                 page.locator('input[name="email"]').fill(role + "@example.invalid")
                 page.locator('input[name="password"]').fill("demo-only-strong-password-2026")
-                page.locator(f'label.auth-role-choice:has(input[value="{role}"])').click()
+                page.locator(f'input[name="role"][value="{role}"]').check(force=True)
                 page.get_by_role("button", name="Create my account", exact=False).click()
                 page.wait_for_url("**/dashboard")
                 paths = ["/dashboard", "/reminders", "/family", "/account/security"]
@@ -54,7 +55,6 @@ with tempfile.TemporaryDirectory(prefix="mindcare-mobile-") as tmp:
                     assert response.status == 200, (engine, path, response.status)
                     page.wait_for_load_state("domcontentloaded")
                     assert page.locator("#main").is_visible()
-                    assert page.locator("[data-ascend-toggle],[data-cinema-toggle],.simple-dashboard").count()==0
                     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 3"), (engine, path)
                     assert page.evaluate("matchMedia('(prefers-reduced-motion: reduce)').matches")
                 assert not errors, (engine, errors)
