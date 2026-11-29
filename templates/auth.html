@@ -2,9 +2,6 @@
 {% block title %}{{ 'Create your account' if mode == 'register' else 'Sign in' }}{% endblock %}
 {% block body_class %}mindcare-auth-route{% endblock %}
 {% block head %}
-  {% if mode == 'login' %}
-  <link rel="stylesheet" href="{{ url_for('static', filename='mindcare-vortex.css', v='portal16') }}">
-  {% endif %}
   <script src="{{ url_for('static',filename='auth-ui.js') }}" defer></script>
 {% endblock %}
 {% block content %}{% if editorial %}{% include "studio/auth.html" %}{% else %}
@@ -66,4 +63,4 @@
 </section>
 {% endif %}{% endblock %}
 
-{% block scripts %}{% if mode == 'login' %}{% include 'partials/mindcare_vortex.html' %}{% endif %}{% endblock %}
+

@@ -1,8 +1,8 @@
 html.mc-ascend{--asc-bg:#04060f;--asc-bg-2:#060a18;--asc-ink:#f3f6ff;--asc-muted:#9aa6c4;--asc-muted-2:#6b7796;--asc-line:rgba(150,175,230,.12);--asc-line-strong:rgba(150,175,230,.22);--asc-accent:#5df0a8;--asc-accent-2:#2fd38a;--asc-accent-ink:#032018;--asc-glass:rgba(12,18,38,.55);--asc-glass-2:rgba(16,24,48,.65);--asc-radius:18px;--asc-radius-lg:26px;--asc-maxw:1180px;--asc-shadow:0 30px 80px -30px rgba(0,0,0,.75);--asc-font:'Inter',-apple-system,BlinkMacSystemFont,system-ui,sans-serif;background:var(--asc-bg)}
-html.mc-ascend body:not(.simple-view):not(.high-contrast):not(.large-text){min-height:100vh;background:var(--asc-bg);color:var(--asc-ink);font-family:var(--asc-font);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overflow-x:clip}
+html.mc-ascend body{min-height:100vh;background:var(--asc-bg);color:var(--asc-ink);font-family:var(--asc-font);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overflow-x:clip}
 .ascend-planet{position:fixed;inset:0;width:100%;height:100%;display:block;border:0;z-index:0;pointer-events:none;background:#040a1e}
 html.mc-ascend body .site-shell{position:relative;z-index:1;background:transparent}
-html.mc-ascend body:not(.simple-view):not(.high-contrast):not(.large-text) .site-shell{min-height:100vh}
+html.mc-ascend body .site-shell{min-height:100vh}
 html.mc-ascend .ascend-landing .mc-world-main{max-width:none;width:100%;margin:0;padding:0}
 .ascend-page,.ascend-page *,.ascend-page *::before,.ascend-page *::after{box-sizing:border-box}
 .ascend-page{position:relative;z-index:1;font:400 16px/1.6 var(--asc-font);color:var(--asc-ink)}
@@ -65,35 +65,35 @@ html.lenis,html.lenis body{height:auto}.lenis.lenis-smooth{scroll-behavior:auto!
 @media(max-width:380px){.ascend-stats{grid-template-columns:1fr}.ascend-logos-row span{font-size:14px}.ascend-logos-row{gap:14px}.ascend-brand{font-size:16px}.ascend-footer-cols{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){html.mc-ascend .ascend-page [data-reveal]{opacity:1!important;transform:none!important;transition:none!important}.ascend-bar,.ascend-track i{animation:none!important}html.mc-ascend{scroll-behavior:auto!important}}
 /* Shared Earth background for authenticated pages; original semantic DOM stays intact. */
-html.mc-ascend body:not(.ascend-landing):not(.simple-view):not(.high-contrast):not(.large-text){--ink:var(--asc-ink);--text:#dce4f5;--muted:var(--asc-muted);--paper:var(--asc-bg);--white:#101830;--green:var(--asc-accent);--green-deep:var(--asc-accent-2);--border:var(--asc-line-strong);--shadow:var(--asc-shadow);color:var(--asc-ink)}
-html.mc-ascend body:not(.simple-view):not(.high-contrast):not(.large-text) .site-header{background:rgba(4,6,15,.82);backdrop-filter:blur(18px);border-bottom:1px solid var(--asc-line);box-shadow:none}
-html.mc-ascend body:not(.simple-view):not(.high-contrast):not(.large-text) .nav-container{max-width:1440px;flex-wrap:wrap;gap:14px}
-html.mc-ascend body:not(.simple-view):not(.high-contrast):not(.large-text) .brand{font-family:var(--asc-font);color:var(--asc-ink);font-weight:800;letter-spacing:.04em}
-html.mc-ascend body:not(.simple-view):not(.high-contrast):not(.large-text) .brand-mark{background:none;color:var(--asc-accent);width:auto;height:auto}
-html.mc-ascend body:not(.simple-view):not(.high-contrast):not(.large-text) :is(.brand-ai,.eyebrow,.mc-app-breadcrumb>span:first-child){color:var(--asc-accent)}
-html.mc-ascend body:not(.simple-view):not(.high-contrast):not(.large-text) .main-nav a.active{color:var(--asc-accent);border-color:var(--asc-accent)}
-html.mc-ascend body:not(.simple-view):not(.high-contrast):not(.large-text) .main-container{max-width:var(--asc-maxw);padding-inline:24px}
-html.mc-ascend body:not(.simple-view):not(.high-contrast):not(.large-text) :is(.welcome-banner,.caregiver-hero,.page-heading,.play-header){background:transparent!important;box-shadow:none!important;border:0!important;min-height:0;border-radius:0;padding:clamp(35px,7vw,95px) 0}
-html.mc-ascend body:not(.simple-view):not(.high-contrast):not(.large-text) :is(.welcome-banner,.caregiver-hero,.page-heading,.play-header) h1{font-family:var(--asc-font);font-weight:800;font-size:clamp(30px,4.4vw,50px);line-height:1.05;letter-spacing:-.02em;text-shadow:0 2px 40px #0009;color:var(--asc-ink)}
-html.mc-ascend body:not(.simple-view):not(.high-contrast):not(.large-text) :is(.mc-app-hero-art,.mc-app-hero-sticker,.floating-doodle,.catalog-art,.auth-story-decoration,.auth-story-top,.auth-story-bottom,.mc-app-breadcrumb){display:none!important}
-html.mc-ascend body:not(.simple-view):not(.high-contrast):not(.large-text) :is(.welcome-banner,.caregiver-hero){display:block}
-html.mc-ascend body:not(.simple-view):not(.high-contrast):not(.large-text) :is(.panel,.catalog-card,.stat-card,.caregiver-stat,.caregiver-patient-card,.caregiver-directory,.caregiver-support-section,.reminder-row,.family-card,.empty-state,.game-root,.call-page,.account-security-method){background:var(--asc-glass-2);border:1px solid var(--asc-line);box-shadow:var(--asc-shadow);border-radius:var(--asc-radius);backdrop-filter:blur(14px)}
-html.mc-ascend body:not(.simple-view):not(.high-contrast):not(.large-text) .catalog-content{padding:30px}
-html.mc-ascend body:not(.simple-view):not(.high-contrast):not(.large-text) .catalog-card{min-height:0}
-html.mc-ascend body:not(.simple-view):not(.high-contrast):not(.large-text) :is(.button-primary,.auth-submit-button,.nav-join){color:var(--asc-accent-ink);background:linear-gradient(180deg,var(--asc-accent),var(--asc-accent-2));border-color:transparent;border-radius:999px}
-html.mc-ascend body:not(.simple-view):not(.high-contrast):not(.large-text) :is(.button-outline,.button-white){color:var(--asc-ink);background:rgba(255,255,255,.06);border-color:var(--asc-line-strong);border-radius:999px}
-html.mc-ascend body:not(.simple-view):not(.high-contrast):not(.large-text) .site-footer{background:rgba(4,6,15,.86);border-color:var(--asc-line);margin-top:clamp(64px,9vw,110px)}
-html.mc-ascend body.mindcare-auth-route:not(.simple-view):not(.high-contrast):not(.large-text) .auth-v2{background:var(--asc-glass-2);border:1px solid var(--asc-line-strong);box-shadow:var(--asc-shadow);backdrop-filter:blur(18px);border-radius:var(--asc-radius-lg);min-height:0;margin:clamp(30px,7vw,100px) auto}
+html.mc-ascend body:not(.ascend-landing){--ink:var(--asc-ink);--text:#dce4f5;--muted:var(--asc-muted);--paper:var(--asc-bg);--white:#101830;--green:var(--asc-accent);--green-deep:var(--asc-accent-2);--border:var(--asc-line-strong);--shadow:var(--asc-shadow);color:var(--asc-ink)}
+html.mc-ascend body .site-header{background:rgba(4,6,15,.82);backdrop-filter:blur(18px);border-bottom:1px solid var(--asc-line);box-shadow:none}
+html.mc-ascend body .nav-container{max-width:1440px;flex-wrap:wrap;gap:14px}
+html.mc-ascend body .brand{font-family:var(--asc-font);color:var(--asc-ink);font-weight:800;letter-spacing:.04em}
+html.mc-ascend body .brand-mark{background:none;color:var(--asc-accent);width:auto;height:auto}
+html.mc-ascend body :is(.brand-ai,.eyebrow,.mc-app-breadcrumb>span:first-child){color:var(--asc-accent)}
+html.mc-ascend body .main-nav a.active{color:var(--asc-accent);border-color:var(--asc-accent)}
+html.mc-ascend body .main-container{max-width:var(--asc-maxw);padding-inline:24px}
+html.mc-ascend body :is(.welcome-banner,.caregiver-hero,.page-heading,.play-header){background:transparent!important;box-shadow:none!important;border:0!important;min-height:0;border-radius:0;padding:clamp(35px,7vw,95px) 0}
+html.mc-ascend body :is(.welcome-banner,.caregiver-hero,.page-heading,.play-header) h1{font-family:var(--asc-font);font-weight:800;font-size:clamp(30px,4.4vw,50px);line-height:1.05;letter-spacing:-.02em;text-shadow:0 2px 40px #0009;color:var(--asc-ink)}
+html.mc-ascend body :is(.mc-app-hero-art,.mc-app-hero-sticker,.floating-doodle,.catalog-art,.auth-story-decoration,.auth-story-top,.auth-story-bottom,.mc-app-breadcrumb){display:none!important}
+html.mc-ascend body :is(.welcome-banner,.caregiver-hero){display:block}
+html.mc-ascend body :is(.panel,.catalog-card,.stat-card,.caregiver-stat,.caregiver-patient-card,.caregiver-directory,.caregiver-support-section,.reminder-row,.family-card,.empty-state,.game-root,.call-page,.account-security-method){background:var(--asc-glass-2);border:1px solid var(--asc-line);box-shadow:var(--asc-shadow);border-radius:var(--asc-radius);backdrop-filter:blur(14px)}
+html.mc-ascend body .catalog-content{padding:30px}
+html.mc-ascend body .catalog-card{min-height:0}
+html.mc-ascend body :is(.button-primary,.auth-submit-button,.nav-join){color:var(--asc-accent-ink);background:linear-gradient(180deg,var(--asc-accent),var(--asc-accent-2));border-color:transparent;border-radius:999px}
+html.mc-ascend body :is(.button-outline,.button-white){color:var(--asc-ink);background:rgba(255,255,255,.06);border-color:var(--asc-line-strong);border-radius:999px}
+html.mc-ascend body .site-footer{background:rgba(4,6,15,.86);border-color:var(--asc-line);margin-top:clamp(64px,9vw,110px)}
+html.mc-ascend body.mindcare-auth-route .auth-v2{background:var(--asc-glass-2);border:1px solid var(--asc-line-strong);box-shadow:var(--asc-shadow);backdrop-filter:blur(18px);border-radius:var(--asc-radius-lg);min-height:0;margin:clamp(30px,7vw,100px) auto}
 html.mc-ascend body.mindcare-auth-route .auth-v2-story{background:transparent!important;border-color:var(--asc-line);display:flex;justify-content:center}
 html.mc-ascend body.mindcare-auth-route .auth-v2-form-panel{background:rgba(6,10,24,.6)}
 html.mc-ascend body.mindcare-auth-route .auth-you-matter{font:800 clamp(30px,4.4vw,50px)/1.05 var(--asc-font);letter-spacing:-.02em;color:var(--asc-ink)}
 html.mc-ascend body.mindcare-auth-route :is(.auth-form-topline,.auth-story-overline,.auth-brand-accent){color:var(--asc-accent)}
 html.mc-ascend body.mindcare-auth-route .auth-story-main>p{font-size:18px;color:var(--asc-muted);text-shadow:none}
-html.mc-ascend body:not(.simple-view):not(.high-contrast):not(.large-text) .call-page{max-width:1180px}
-html.mc-ascend body:not(.simple-view):not(.high-contrast):not(.large-text) .patient-support-quick{position:relative;z-index:2}
+html.mc-ascend body .call-page{max-width:1180px}
+html.mc-ascend body .patient-support-quick{position:relative;z-index:2}
 html.mc-ascend .ascend-mode-control[hidden]{display:none!important}
 html.mc-ascend .ascend-mode-control{background:rgba(255,255,255,.05);border:1px solid var(--asc-line-strong);border-radius:999px;color:var(--asc-ink);min-height:44px;padding:9px 14px;font-size:13px}
-@media(max-width:720px){html.mc-ascend body:not(.simple-view):not(.high-contrast):not(.large-text) .main-container{padding-inline:20px}html.mc-ascend body:not(.simple-view):not(.high-contrast):not(.large-text) .nav-right{flex-wrap:wrap}}
+@media(max-width:720px){html.mc-ascend body .main-container{padding-inline:20px}html.mc-ascend body .nav-right{flex-wrap:wrap}}
 @media(forced-colors:active){.ascend-planet{display:none!important}.ascend-page [data-reveal]{opacity:1!important;transform:none!important}}
 
 html.mc-ascend [data-cinema-toggle],html.mc-ascend [data-cinema-interior-motion]{display:none!important}
@@ -101,30 +101,30 @@ html.mc-ascend body:not(.simple-view):not(.large-text):not(.high-contrast) .nav-
 html.mc-ascend .ascend-page [data-delay="60"]{--rd:60ms}html.mc-ascend .ascend-page [data-delay="80"]{--rd:80ms}html.mc-ascend .ascend-page [data-delay="90"]{--rd:90ms}html.mc-ascend .ascend-page [data-delay="140"]{--rd:140ms}html.mc-ascend .ascend-page [data-delay="160"]{--rd:160ms}html.mc-ascend .ascend-page [data-delay="180"]{--rd:180ms}html.mc-ascend .ascend-page [data-delay="220"]{--rd:220ms}html.mc-ascend .ascend-page [data-delay="240"]{--rd:240ms}html.mc-ascend .ascend-page [data-delay="270"]{--rd:270ms}html.mc-ascend .ascend-page [data-delay="300"]{--rd:300ms}html.mc-ascend .ascend-page [data-delay="360"]{--rd:360ms}html.mc-ascend .ascend-page [data-delay="420"]{--rd:420ms}html.mc-ascend .ascend-page [data-delay="450"]{--rd:450ms}
 
 /* Ascend fidelity: only the shared Earth remains decorative. Keep the surface and typography legible on care screens. */
-html.mc-ascend body:not(.ascend-landing):not(.simple-view):not(.high-contrast):not(.large-text) .ascend-planet{opacity:.68}
-html.mc-ascend body:not(.ascend-landing):not(.simple-view):not(.high-contrast):not(.large-text) .site-shell{background:linear-gradient(105deg,rgba(4,6,15,.88) 0%,rgba(4,6,15,.62) 34%,rgba(4,6,15,.10) 78%)}
-html.mc-ascend body:not(.simple-view):not(.high-contrast):not(.large-text) :is(.page-heading,.welcome-banner,.caregiver-hero,.auth-v2,.auth-v2-story,.auth-v2-form-panel)::before,
-html.mc-ascend body:not(.simple-view):not(.high-contrast):not(.large-text) :is(.page-heading,.welcome-banner,.caregiver-hero,.auth-v2,.auth-v2-story,.auth-v2-form-panel)::after{content:none!important;display:none!important}
-html.mc-ascend body:not(.simple-view):not(.high-contrast):not(.large-text) :is(.caregiver-hero-art,.mc-app-hero-art,.mc-app-hero-sticker,.auth-story-decoration){display:none!important}
-html.mc-ascend body:not(.simple-view):not(.high-contrast):not(.large-text) :is(.page-heading,.welcome-banner,.caregiver-hero) p{color:var(--asc-muted);text-shadow:0 2px 24px #04060f}
-html.mc-ascend body:not(.simple-view):not(.high-contrast):not(.large-text) .auth-v2-story{background:transparent!important;isolation:isolate}
-html.mc-ascend body:not(.simple-view):not(.high-contrast):not(.large-text) .auth-story-main{position:relative;z-index:1;opacity:1;visibility:visible;max-width:36ch;padding:20px}
-html.mc-ascend body:not(.simple-view):not(.high-contrast):not(.large-text) .auth-v2-form-panel{background:rgba(6,10,24,.78)!important}
-html.mc-ascend body:not(.simple-view):not(.high-contrast):not(.large-text) :is(.auth-form-field input,.auth-form-field select,.input-label input,.input-label select,.input-label textarea){background:#0c1226;color:#f3f6ff;border-color:var(--asc-line-strong)}
-html.mc-ascend body:not(.simple-view):not(.high-contrast):not(.large-text) :is(.auth-form-field input,.input-label input,.input-label textarea)::placeholder{color:#9aa6c4}
+html.mc-ascend body:not(.ascend-landing) .ascend-planet{opacity:.68}
+html.mc-ascend body:not(.ascend-landing) .site-shell{background:linear-gradient(105deg,rgba(4,6,15,.88) 0%,rgba(4,6,15,.62) 34%,rgba(4,6,15,.10) 78%)}
+html.mc-ascend body :is(.page-heading,.welcome-banner,.caregiver-hero,.auth-v2,.auth-v2-story,.auth-v2-form-panel)::before,
+html.mc-ascend body :is(.page-heading,.welcome-banner,.caregiver-hero,.auth-v2,.auth-v2-story,.auth-v2-form-panel)::after{content:none!important;display:none!important}
+html.mc-ascend body :is(.caregiver-hero-art,.mc-app-hero-art,.mc-app-hero-sticker,.auth-story-decoration){display:none!important}
+html.mc-ascend body :is(.page-heading,.welcome-banner,.caregiver-hero) p{color:var(--asc-muted);text-shadow:0 2px 24px #04060f}
+html.mc-ascend body .auth-v2-story{background:transparent!important;isolation:isolate}
+html.mc-ascend body .auth-story-main{position:relative;z-index:1;opacity:1;visibility:visible;max-width:36ch;padding:20px}
+html.mc-ascend body .auth-v2-form-panel{background:rgba(6,10,24,.78)!important}
+html.mc-ascend body :is(.auth-form-field input,.auth-form-field select,.input-label input,.input-label select,.input-label textarea){background:#0c1226;color:#f3f6ff;border-color:var(--asc-line-strong)}
+html.mc-ascend body :is(.auth-form-field input,.input-label input,.input-label textarea)::placeholder{color:#9aa6c4}
 html.mc-ascend .ascend-hero-title em{background-clip:text;-webkit-background-clip:text}
-@media(max-width:720px){html.mc-ascend body:not(.ascend-landing):not(.simple-view):not(.high-contrast):not(.large-text) .site-shell{background:rgba(4,6,15,.50)}}
+@media(max-width:720px){html.mc-ascend body:not(.ascend-landing) .site-shell{background:rgba(4,6,15,.50)}}
 
 /* Real Earth is the authentication illustration: no opaque empty story card. */
-html.mc-ascend body.mindcare-auth-route:not(.simple-view):not(.high-contrast):not(.large-text) .auth-v2{background:transparent!important;border:0!important;box-shadow:none!important;backdrop-filter:none;overflow:visible;align-items:start;gap:clamp(28px,5vw,72px);margin:clamp(20px,4vh,48px) auto 56px}
-html.mc-ascend body.mindcare-auth-route:not(.simple-view):not(.high-contrast):not(.large-text) .auth-v2-form-panel{background:var(--asc-glass-2)!important;border:1px solid var(--asc-line-strong);border-radius:var(--asc-radius-lg);box-shadow:var(--asc-shadow);padding:clamp(22px,3vw,40px);backdrop-filter:blur(12px)}
-html.mc-ascend body.mindcare-auth-route:not(.simple-view):not(.high-contrast):not(.large-text) .auth-v2-story{border:0!important;box-shadow:none!important;background:none!important;min-height:clamp(280px,60vh,620px);align-self:start;display:flex;flex-direction:column;justify-content:flex-end;overflow:visible;padding:0 10px 30px}
-html.mc-ascend body.mindcare-auth-route:not(.simple-view):not(.high-contrast):not(.large-text) .auth-story-main{margin-top:auto;padding:20px 0 0;max-width:40ch}
-html.mc-ascend body.mindcare-auth-route:not(.simple-view):not(.high-contrast):not(.large-text) .auth-story-main>p{font:600 clamp(20px,2.5vw,34px)/1.3 var(--asc-font);color:var(--asc-ink);text-shadow:0 2px 18px #04060f}
+html.mc-ascend body.mindcare-auth-route .auth-v2{background:transparent!important;border:0!important;box-shadow:none!important;backdrop-filter:none;overflow:visible;align-items:start;gap:clamp(28px,5vw,72px);margin:clamp(20px,4vh,48px) auto 56px}
+html.mc-ascend body.mindcare-auth-route .auth-v2-form-panel{background:var(--asc-glass-2)!important;border:1px solid var(--asc-line-strong);border-radius:var(--asc-radius-lg);box-shadow:var(--asc-shadow);padding:clamp(22px,3vw,40px);backdrop-filter:blur(12px)}
+html.mc-ascend body.mindcare-auth-route .auth-v2-story{border:0!important;box-shadow:none!important;background:none!important;min-height:clamp(280px,60vh,620px);align-self:start;display:flex;flex-direction:column;justify-content:flex-end;overflow:visible;padding:0 10px 30px}
+html.mc-ascend body.mindcare-auth-route .auth-story-main{margin-top:auto;padding:20px 0 0;max-width:40ch}
+html.mc-ascend body.mindcare-auth-route .auth-story-main>p{font:600 clamp(20px,2.5vw,34px)/1.3 var(--asc-font);color:var(--asc-ink);text-shadow:0 2px 18px #04060f}
 html.mc-ascend body.mindcare-auth-route :is(.auth-form-eyebrow,.auth-story-overline,.auth-heading-period,.auth-brand-accent){color:var(--asc-accent);font-family:var(--asc-font)}
 html.mc-ascend body.mindcare-auth-route .auth-form-logo{background:var(--asc-accent);color:var(--asc-accent-ink)}
 html.mc-ascend body.mindcare-auth-route .auth-google-button{border-color:var(--asc-line-strong)}
-@media(max-width:780px){html.mc-ascend body.mindcare-auth-route:not(.simple-view):not(.high-contrast):not(.large-text) .auth-v2-story{min-height:0;padding:20px 0}html.mc-ascend body.mindcare-auth-route:not(.simple-view):not(.high-contrast):not(.large-text) .auth-v2-form-panel{width:100%}}
+@media(max-width:780px){html.mc-ascend body.mindcare-auth-route .auth-v2-story{min-height:0;padding:20px 0}html.mc-ascend body.mindcare-auth-route .auth-v2-form-panel{width:100%}}
 
 /* Approved Earth remains; the public entry actions now live only at the bottom. */
 .ascend-hero-inner{padding-bottom:calc(45px + 72px)}
