@@ -87,7 +87,7 @@ with tempfile.TemporaryDirectory(prefix="mindcare-gravity-") as tmp:
                     console.log('GRAVITY:'+JSON.stringify(event.detail));
                 });
             })()""")
-            page.goto(base + "/")
+            page.goto(base + "/#overview")
             assert page.evaluate("!!window.gravityTrace"), "Test instrumentation did not initialize"
             document_id = page.evaluate("window.gravityTrace.documentId")
             page.locator("#mc-carpet-intro").wait_for(state="hidden", timeout=6000)

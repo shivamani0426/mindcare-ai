@@ -16,3 +16,6 @@ backups/
 *.agekey
 backup-identity.txt
 .pgpass
+
+# Prepared exact, pinned Ascend scene assets (build-time only)
+static/ascend/assets/

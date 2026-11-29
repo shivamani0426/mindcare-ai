@@ -1,1 +1,1 @@
-{% extends 'cinema_home.html' if request.args.get('cinema') == '1' else 'home_legacy.html' %}
+{% extends 'ascend_home.html' if request.args.get('ascend') == '1' else ('cinema_home.html' if request.args.get('cinema') == '1' else 'home_legacy.html') %}

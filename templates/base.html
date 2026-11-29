@@ -17,6 +17,7 @@
   {% if me and me.role == 'patient' %}<script src="{{ url_for('static', filename='patient-notifications.js') }}" defer></script>{% endif %}
   <script src="{{ url_for('static', filename='voice.js') }}" defer></script>
   {% if me %}<script src="{{ url_for('static', filename='calls.js') }}" defer></script>{% endif %}
+  <script src="{{ url_for('static', filename='ascend/preference.js') }}"></script>
   {% block head %}{% endblock %}
   <script src="{{ url_for('static', filename='cinema-preference.js') }}"{% if request.endpoint in ('games','play_game','family_page','reminders_page') and me and not simple_view and not (patient_prefs and (patient_prefs.reduced_motion or patient_prefs.high_contrast or patient_prefs.large_text)) %} data-transition-css="{{ url_for('static', filename='cinema-navigation.css') }}"{% endif %}></script>
   {% if request.endpoint != 'home' or request.args.get('cinema') == '1' %}
@@ -26,6 +27,8 @@
   <script type="module" src="{{ url_for('static', filename='cinema-features.js') }}"></script>
   <link rel="stylesheet" href="{{ url_for('static', filename='cinema-interior.css') }}">
   {% endif %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='ascend/page.css') }}">
+  <script type="module" src="{{ url_for('static', filename='ascend/page.js') }}"></script>
   <link rel="stylesheet" href="{{ url_for('static', filename='accessibility.css') }}">
 </head>
 <body class="{% block body_class %}{% endblock %} {{ ('mc-app-shell mc-app-patient' if me.role == 'patient' else 'mc-app-shell mc-app-caregiver') if me else '' }} {{ 'large-text' if patient_prefs and patient_prefs.large_text else '' }} {{ 'high-contrast' if patient_prefs and patient_prefs.high_contrast else '' }} {{ 'reduced-motion' if patient_prefs and patient_prefs.reduced_motion else '' }} {{ 'simple-view' if simple_view else '' }}" data-cinema-route="{{ request.endpoint }}" data-patient="{{ '1' if me and me.role == 'patient' else '0' }}">
@@ -43,10 +46,12 @@
           <a class="{{ 'active' if request.endpoint == 'family_page' else '' }}" href="{{ url_for('family_page') }}">{{ tr('people') if me.role == 'patient' else 'My people' }}</a>
           {% if me.role == 'patient' %}<a class="{{ 'active' if request.endpoint == 'patient_help' else '' }}" href="{{ url_for('patient_help') }}">{{ tr('help') }}</a><a class="{{ 'active' if request.endpoint == 'patient_settings' else '' }}" href="{{ url_for('patient_settings') }}">{{ tr('settings') }}</a>{% endif %}
         {% else %}
-          <a href="#how-it-works">How it works</a><a href="#features">Features</a>
+          <a href="{{ url_for('home') }}#how-it-works" data-ascend-link="solutions">How it works</a><a href="{{ url_for('home') }}#features" data-ascend-link="features">Features</a>
         {% endif %}
         </nav>
         <div class="nav-right">
+        <button type="button" class="ascend-mode-control" data-ascend-toggle hidden>Classic view</button>
+        <button type="button" class="ascend-mode-control" data-ascend-motion hidden>Pause motion</button>
         <button type="button" class="cinema-mode-toggle" data-cinema-toggle hidden>Classic view</button>
         <button type="button" class="cinema-mode-toggle" data-cinema-interior-motion hidden aria-pressed="true">Motion on</button>
         {% if me %}<span class="mc-app-role-tag" aria-hidden="true">{{ 'PATIENT' if me.role == 'patient' else 'CAREGIVER' }} / CARE SPACE</span>{% endif %}
