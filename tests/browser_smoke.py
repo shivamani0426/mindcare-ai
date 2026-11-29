@@ -326,6 +326,8 @@ try:
         except Exception as exc:
             results.append("Slow connection simulation unsupported: " + str(exc)[:160])
 
+        if "cdp" in locals():
+            cdp.send("Network.emulateNetworkConditions", {"offline":False,"latency":0,"downloadThroughput":-1,"uploadThroughput":-1})
         page.goto(base + "/dashboard")
         page.locator(".cosmos-logout").click()
         page.wait_for_url(base + "/")

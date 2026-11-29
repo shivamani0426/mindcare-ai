@@ -80,3 +80,9 @@ body.patient-orbit-home .cosmos-top h1{min-width:0;max-width:62%;flex:1}
 .cosmos-home[data-atmosphere-paused] .cosmos-wind-fallback{animation-play-state:paused}
 body.patient-cosmos:is(.high-contrast,.large-text,.reduced-motion,.simple-view) .cosmos-atmosphere{display:none}
 @media(prefers-reduced-motion:reduce),(forced-colors:active){.cosmos-atmosphere{display:none}.cosmos-wind-fallback{animation:none}}
+
+/* Non-WebGL fallback still has drifting motes instead of a motionless screen. */
+.cosmos-wind-fallback::after{content:"";position:absolute;inset:0;opacity:.62;background-image:radial-gradient(1.4px 1.4px at 19px 34px,#9fc4ffb8 60%,transparent),radial-gradient(2px 2px at 101px 75px,#c1faff8c 30%,transparent),radial-gradient(1px 1px at 69px 111px,#cfe0ffb0 60%,transparent);background-size:173px 219px,251px 193px,137px 181px;animation:cosmos-dust-drift 26s linear infinite}
+@keyframes cosmos-dust-drift{from{transform:translate3d(-3%,-2%,0)}to{transform:translate3d(3%,2%,0)}}
+.cosmos-home[data-atmosphere-paused] .cosmos-wind-fallback::after{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce),(forced-colors:active){.cosmos-wind-fallback::after{animation:none}}
