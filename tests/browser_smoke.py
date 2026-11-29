@@ -151,7 +151,7 @@ try:
 
         verify(page.locator('link[href*="auth-world.css"]').count() == 1,
                "Real registration screen loads the matching dark visual theme")
-        verify(page.evaluate("getComputedStyle(document.body).backgroundColor") == "rgb(10, 10, 10)",
+        verify(page.evaluate("getComputedStyle(document.body).backgroundColor") == "rgb(0, 0, 0)",
                "Real registration page has near-black design background")
         verify("mindcare-world.svg" in page.locator(".auth-v2-story").evaluate(
             "(el) => getComputedStyle(el).backgroundImage"),
@@ -179,43 +179,33 @@ try:
         page.locator('input[name="password"]').fill("QA-only-test-password-1234")
         page.get_by_role("button", name=re.compile("Create my account")).click()
         page.wait_for_url("**/dashboard")
-        verify(page.locator(".patient-mode-shortcut").count() == 1, "Full dashboard offers Simple View")
-        verify(page.locator("[data-bounce-stack], .dashboard-stack-open").count() == 0,
-               "Patient dashboard has no card stack hooks or spread buttons")
+        verify(page.locator("[data-orbit-item]").count() == 4, "Exactly four patient actions")
+        verify(page.locator("#invite-code").is_visible(), "Connection code visible")
+        verify(page.locator("[data-quick-support-button], .patient-checkin, .patient-top-tiles, .mc-app-hero-art").count() == 0, "Old dashboard clutter removed")
         page.emulate_media(reduced_motion="no-preference")
         page.reload()
-        page.wait_for_function("() => document.body.dataset.flightState === 'arriving'")
-        verify(page.locator(".mc-flight-curtain").count() == 1,
-               "Patient dashboard starts with a dark window")
-        verify(page.locator(".welcome-banner h1").evaluate(
-               "(el) => el.hasAttribute('data-flight-item')"),
-               "Patient welcome heading flies in independently")
-        verify(page.locator(".stat-card").first.evaluate(
-               "(el) => el.hasAttribute('data-flight-item')"),
-               "Activity cards fly directly to their real positions")
-        verify(not page.locator(".patient-top-tiles").evaluate("(el) => el.inert"),
-               "Patient actions no longer require spreading cards")
-        page.locator(".mc-flight-skip").click()
-        verify(page.locator(".mc-flight-curtain").count() == 0,
-               "Skip action immediately removes the dark curtain")
+        page.wait_for_selector("[data-cosmos-orbit][data-ready]")
+        tile=page.locator("[data-orbit-item]").first
+        before=tile.evaluate("el => el.style.transform")
+        page.wait_for_timeout(600)
+        verify(tile.evaluate("el => el.style.transform") != before, "Orbit items continuously move")
+        tile.focus()
+        before=tile.evaluate("el => el.style.transform")
+        page.wait_for_timeout(250)
+        verify(tile.evaluate("el => el.style.transform") == before, "Keyboard focus stops motion")
+        tile.press("Enter")
+        page.wait_for_selector(".cosmos-expansion", timeout=2000)
+        page.wait_for_url("**/games")
+        verify(page.locator(".games-catalog > .catalog-card").count() == 6, "Expanding Games action opens all actual games")
         page.emulate_media(reduced_motion="reduce")
-        page.reload()
-        verify(page.locator(".mc-flight-curtain, .mc-flight-skip").count() == 0,
-               "Reduced-motion patients see their dashboard directly")
-        verify(page.locator('link[href*="app-world.css"]').count() == 1,
-               "Signed-in patient dashboard loads the new design system")
-        verify("mc-app-shell" in page.locator("body").get_attribute("class"),
-               "New authenticated theme is applied to the actual patient interface")
-        verify(page.evaluate("getComputedStyle(document.body).backgroundColor") == "rgb(10, 10, 10)",
-               "Real patient dashboard has near-black background")
-        verify(page.locator(".mc-app-hero-art").count() == 1,
-               "Patient dashboard contains the illustrated immersive hero")
-        page.wait_for_function("() => document.querySelector('.mc-app-hero-art').complete && document.querySelector('.mc-app-hero-art').naturalWidth > 0")
-        verify(page.locator(".welcome-banner").evaluate(
-               "(el) => getComputedStyle(el).backgroundImage.includes('gradient')"),
-               "Patient welcome card uses the new atmospheric scene treatment")
-        verify(page.locator("[data-quick-support-button]").count() == 1,
-               "Important patient Need Support button survives full visual transformation")
+        page.goto(base + "/dashboard")
+        verify(page.locator("[data-cosmos-orbit][data-ready]").count() == 0, "Reduced motion presents stationary controls")
+        for width in (320,375,768,1280):
+            page.set_viewport_size({"width":width,"height":820})
+            page.wait_for_timeout(100)
+            no_horizontal_scroll(page,width)
+            verify(page.locator("[data-orbit-item]").first.bounding_box()["height"] >= 44, "Accessible touch target")
+        page.set_viewport_size({"width":1280,"height":860})
         for route,selector in [
             ("/games",".games-catalog"),
             ("/reminders",".reminders-layout"),
@@ -236,86 +226,12 @@ try:
                "Brain Games no longer have stack-up controls")
         verify(page.locator(".games-catalog a[href*='/games/']").count() >= 5,
                "Playable Brain Games retain navigation")
-        page.set_viewport_size({"width": 1280, "height": 860})
-        page.emulate_media(reduced_motion="no-preference")
-        page.reload()
-        page.wait_for_function("() => document.body.dataset.flightState === 'arriving'")
-        verify(page.locator(".games-catalog > .catalog-card").first.evaluate(
-               "(el) => el.hasAttribute('data-flight-item')"),
-               "Brain Game cards receive independent flight animation")
-        page.emulate_media(reduced_motion="reduce")
-        page.reload()
-        verify(page.locator(".games-catalog").get_attribute("data-stack-state") is None,
-               "Brain Games remain in their original grid")
-        for width in (320, 375, 768):
-            page.set_viewport_size({"width": width, "height": 820})
-            page.wait_for_timeout(100)
-            no_horizontal_scroll(page, width)
-        page.set_viewport_size({"width": 1280, "height": 860})
-        page.goto(base + "/dashboard")
-
-
-        verify(page.locator("#milo-roamer, #milo-nav-toggle, #milo-panel").count() == 0, "Removed mascot is absent from patient UI")
-        verify(page.locator("[data-quick-support-button]").count() == 1, "Full dashboard has a prominent Need Support button")
-        verify(page.get_by_text("Your activity", exact=True).count() == 1, "Full dashboard loads activity")
-        verify(page.locator(".stats-row .stat-card").count() == 3,
-               "Patient activity totals remain visible")
-        verify(page.locator(".trend-chart, .empty-chart").count() == 0,
-               "Activity-over-time graph and empty placeholder are removed")
-        verify(page.get_by_text("Activity over time", exact=True).count() == 0,
-               "Patient dashboard omits complex activity-over-time heading")
-
-        page.locator(".patient-mode-shortcut button").click()
-        page.wait_for_selector(".simple-dashboard")
-        verify(page.locator(".simple-action-card").count() == 4, "Simple View has four action cards")
-        verify(page.locator(".simple-actions > .simple-checkin").count() == 1,
-               "Wellbeing check-in is the fifth card in Simple View's stack")
-        verify(page.locator(".simple-actions > .simple-checkin").evaluate(
-               "(el) => getComputedStyle(el).gridColumnStart === '1'"),
-               "Wellbeing card spans both columns after it expands")
-        verify(page.locator(".simple-actions .dashboard-stack-open").count() == 0,
-               "Simple View has no stack or spread control")
-        page.set_viewport_size({"width": 1280, "height": 860})
-        page.emulate_media(reduced_motion="no-preference")
-        page.reload()
-        page.wait_for_function("() => document.body.dataset.flightState === 'arriving'")
-        verify(page.locator(".simple-checkin").evaluate(
-               "(el) => el.hasAttribute('data-flight-item')"),
-               "Wellbeing check-in flies directly to its layout position")
-        verify(not page.locator(".simple-checkin").evaluate("(el) => el.inert"),
-               "Wellbeing controls are usable without a spread step")
-        verify(page.locator(".simple-checkin-form input[name='feeling']").count() == 4,
-               "Four feeling options remain present")
-        verify(page.locator(".simple-checkin-form button[type='submit']").is_visible(),
-               "Save check-in remains available")
-        page.locator(".mc-flight-skip").click()
-        page.emulate_media(reduced_motion="reduce")
-        page.reload()
-        verify(page.locator(".mc-flight-curtain").count() == 0,
-               "Reduced-motion Simple View displays without animation curtain")
-        verify(page.locator(".simple-checkin-form input[name='feeling']").count() == 4,
-               "Reduced-motion users can still choose a feeling")
-        verify(page.locator(".simple-banner .mc-app-hero-art").count() == 1,
-               "Simplified dashboard has the original illustrated hero")
-        verify(page.locator(".simple-game").evaluate(
-               "(el) => getComputedStyle(el).backgroundImage.includes('gradient')"),
-               "Simplified patient cards retain vivid high-contrast visual differentiation")
-
-        verify(page.locator("[data-quick-support-button]").count() == 1, "Simple View also has a prominent Need Support button")
-        verify(page.locator('.simple-bottom-actions a[href="tel:112"]').count() == 1,
-               "Simplified view retains emergency 112 dialer")
-        for width, height in [(320, 780), (375, 812), (768, 1024), (1280, 900)]:
-            page.set_viewport_size({"width": width, "height": height})
-            page.wait_for_timeout(200)
-            no_horizontal_scroll(page, width)
-            visible = page.locator(".simple-action-card .button").first
-            box = visible.bounding_box()
-            verify(box is not None and box["height"] >= 44,
-                   f"Primary action remains a large touch target at {width}px")
-        page.set_viewport_size({"width": 1280, "height": 860})
-        page.locator(".simple-bottom-actions form button").click()
-        page.wait_for_selector(".patient-mode-shortcut")
-
+        for route in ("/games","/family","/reminders","/help"):
+            page.goto(base + "/dashboard")
+            page.locator('[data-orbit-item][href="'+route+'"]').click()
+            page.wait_for_url("**"+route)
+            verify(page.locator(".cosmos-section-nav .cosmos-back").is_visible(), "Return to orbit remains available")
+        page.set_viewport_size({"width":1280,"height":860})
         page.goto(base + "/settings")
         page.locator('select[name="language"]').select_option("hi")
         page.locator('input[name="simplified_mode"]').check()
@@ -331,7 +247,7 @@ try:
         page.locator('.settings-form button[type="submit"]').click()
         page.wait_for_url("**/settings")
         page.goto(base + "/dashboard")
-        verify("ನನ್ನ ಮುಂದಿನ ಜ್ಞಾಪನೆ" in page.locator("body").inner_text(),
+        verify("ನನ್ನ ಜ್ಞಾಪನೆಗಳು" in page.locator("body").inner_text(),
                "Kannada patient labels are rendered")
 
         page.goto(base + "/settings")
@@ -382,15 +298,9 @@ try:
         verify("QA family edited" in page.locator(".contact-row").inner_text(),
                "Trusted contact can be edited")
         page.goto(base + "/dashboard")
-        page.locator("[data-quick-support-button]").click()
-        page.wait_for_url("**/dashboard*")
-        verify(page.locator(".support-help-box").count() == 1,
-               "Need support displays manual contact actions")
-        verify(page.locator(".patient-support-quick-saved").count() == 1,
-               "One-tap Need Support acknowledgement appears without a second submit")
-        verify(page.locator(".support-help-box a.whatsapp-open-button").count() == 1,
-               "Need support offers a WhatsApp contact action")
-
+        page.locator('[data-orbit-item][href="/help"]').click()
+        page.wait_for_url("**/help")
+        verify(page.locator("a.whatsapp-open-button").count() == 1, "Trusted call action opens saved WhatsApp contact")
         page.goto(base + "/games/cards")
         verify(page.locator("#begin-game").count() == 1, "Memory games remain playable")
         page.locator("#begin-game").click()
@@ -407,7 +317,7 @@ try:
                 "uploadThroughput": 45000
             })
             page.goto(base + "/dashboard", wait_until="domcontentloaded", timeout=30000)
-            verify(page.locator(".patient-mode-shortcut").count() == 1,
+            verify(page.locator("[data-cosmos-orbit]").count() == 1,
                    "Dashboard renders under simulated slow connection")
         except Exception as exc:
             results.append("Slow connection simulation unsupported: " + str(exc)[:160])
