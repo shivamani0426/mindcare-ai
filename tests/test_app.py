@@ -326,7 +326,7 @@ def test_patient_settings_persist_and_restrict_caregivers(client):
     response=client.post("/settings",data={"csrf_token":t,"language":"kn","large_text":"on","high_contrast":"on","reduced_motion":"on"},follow_redirects=True)
     assert response.status_code==200
     content=client.get("/dashboard").data.decode("utf-8")
-    assert "ಇಂದಿನ ದಿನ" in content and 'high-contrast' in content and 'reduced-motion' in content
+    assert "ನಮಸ್ಕಾರ" in content and 'high-contrast' in content and 'reduced-motion' in content
     with app.app_context():
         p=PatientPreference.query.one()
         assert p.language=="kn" and p.large_text and p.high_contrast and p.reduced_motion
@@ -558,10 +558,10 @@ def test_patient_language_labels_are_localized_on_all_major_pages(client):
     register(client, "Patient Asha", "translation@example.org", "patient")
     for locale, examples in {
         "hi": [("dashboard", "नमस्ते"),("reminders", "प्यार से याद दिलाना"),
-               ("games", "आराम से खेलें"),("family", "परिचित चेहरे, प्यारी यादें"),
+               ("games", "थोड़ा खेलें"),("family", "परिचित चेहरे, प्यारी यादें"),
                ("help", "व्हाट्सऐप पर परिवार को कॉल करें"),("settings", "हिन्दी")],
         "kn": [("dashboard", "ನಮಸ್ಕಾರ"),("reminders", "ಮೃದುವಾದ ಜ್ಞಾಪನೆಗಳು"),
-               ("games", "ನಿಮ್ಮ ವೇಗದಲ್ಲಿ ಆಡಿ"),("family", "ಪರಿಚಿತ ಮುಖಗಳು, ಸಿಹಿ ನೆನಪುಗಳು"),
+               ("games", "ಸ್ವಲ್ಪ ಆಟ ಆಡೋಣ"),("family", "ಪರಿಚಿತ ಮುಖಗಳು, ಸಿಹಿ ನೆನಪುಗಳು"),
                ("help", "ವಾಟ್ಸಾಪ್‌ನಲ್ಲಿ ಕುಟುಂಬಕ್ಕೆ ಕರೆ ಮಾಡಿ"),("settings", "ಕನ್ನಡ")]
     }.items():
         update=client.post("/settings",data={"csrf_token":token(client,"/settings"),
