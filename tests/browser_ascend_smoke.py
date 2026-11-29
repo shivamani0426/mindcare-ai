@@ -39,6 +39,10 @@ with tempfile.TemporaryDirectory(prefix="mc-ascend-") as tmp:
             assert float(frame.locator("canvas").get_attribute("data-world-scale"))==2.15
             expect(frame.locator("canvas")).to_have_attribute("data-earth-drawn","true")
             page.screenshot(path=str(out/"hero.png"))
+            page.set_viewport_size({"width":1440,"height":1026})
+            page.wait_for_timeout(800)
+            page.screenshot(path=str(out/"hero-reference-aspect.png"))
+            page.set_viewport_size({"width":1366,"height":768})
             for percent in (0,.32,.64,1):
                 page.evaluate("(p)=>scrollTo(0,(document.documentElement.scrollHeight-innerHeight)*p)",percent)
                 page.wait_for_function("p=>Math.abs(scrollY/Math.max(1,document.documentElement.scrollHeight-innerHeight)-p)<.015",arg=percent,timeout=15000)
@@ -52,6 +56,26 @@ with tempfile.TemporaryDirectory(prefix="mc-ascend-") as tmp:
                 page.set_viewport_size({"width":w,"height":h})
                 assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+3")
                 if w==390: page.screenshot(path=str(out/"mobile.png"))
+            # Real normal-motion path at a practical software-GPU viewport.
+            animated=browser.new_page(viewport={"width":960,"height":540},reduced_motion="no-preference")
+            animated.on("console",console)
+            animated.goto(base+"/?ascend=1")
+            expect(animated.locator("body")).to_have_attribute("data-ascend-scene","ready",timeout=90000)
+            ac=animated.frame_locator(".ascend-planet").locator("canvas")
+            start_frame=int(ac.get_attribute("data-frames"))
+            for _ in range(100):
+                if float(ac.get_attribute("data-entry"))>=1.9: break
+                animated.wait_for_timeout(200)
+            assert float(ac.get_attribute("data-entry"))>=1.9
+            assert int(ac.get_attribute("data-frames"))>start_frame
+            animated.screenshot(path=str(out/"animated-hero.png"))
+            animated.evaluate("scrollTo(0,(document.documentElement.scrollHeight-innerHeight)*.32)")
+            for _ in range(100):
+                if abs(float(ac.get_attribute("data-progress"))-.32)<.04: break
+                animated.wait_for_timeout(200)
+            assert abs(float(ac.get_attribute("data-progress"))-.32)<.04
+            assert float(ac.get_attribute("data-world-x"))< -2
+            animated.close()
             page.set_viewport_size({"width":1366,"height":768})
             page.goto(base+"/login?ascend=1")
             expect(page.locator("#auth-email")).to_be_visible()

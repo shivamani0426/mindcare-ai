@@ -99,3 +99,18 @@ html.mc-ascend .ascend-mode-control{background:rgba(255,255,255,.05);border:1px 
 html.mc-ascend [data-cinema-toggle],html.mc-ascend [data-cinema-interior-motion]{display:none!important}
 html.mc-ascend body:not(.simple-view):not(.large-text):not(.high-contrast) .nav-right{min-width:0;flex-wrap:wrap}
 html.mc-ascend .ascend-page [data-delay="60"]{--rd:60ms}html.mc-ascend .ascend-page [data-delay="80"]{--rd:80ms}html.mc-ascend .ascend-page [data-delay="90"]{--rd:90ms}html.mc-ascend .ascend-page [data-delay="140"]{--rd:140ms}html.mc-ascend .ascend-page [data-delay="160"]{--rd:160ms}html.mc-ascend .ascend-page [data-delay="180"]{--rd:180ms}html.mc-ascend .ascend-page [data-delay="220"]{--rd:220ms}html.mc-ascend .ascend-page [data-delay="240"]{--rd:240ms}html.mc-ascend .ascend-page [data-delay="270"]{--rd:270ms}html.mc-ascend .ascend-page [data-delay="300"]{--rd:300ms}html.mc-ascend .ascend-page [data-delay="360"]{--rd:360ms}html.mc-ascend .ascend-page [data-delay="420"]{--rd:420ms}html.mc-ascend .ascend-page [data-delay="450"]{--rd:450ms}
+
+/* Ascend fidelity: only the shared Earth remains decorative. Keep the surface and typography legible on care screens. */
+html.mc-ascend body:not(.ascend-landing):not(.simple-view):not(.high-contrast):not(.large-text) .ascend-planet{opacity:.68}
+html.mc-ascend body:not(.ascend-landing):not(.simple-view):not(.high-contrast):not(.large-text) .site-shell{background:linear-gradient(105deg,rgba(4,6,15,.88) 0%,rgba(4,6,15,.62) 34%,rgba(4,6,15,.10) 78%)}
+html.mc-ascend body:not(.simple-view):not(.high-contrast):not(.large-text) :is(.page-heading,.welcome-banner,.caregiver-hero,.auth-v2,.auth-v2-story,.auth-v2-form-panel)::before,
+html.mc-ascend body:not(.simple-view):not(.high-contrast):not(.large-text) :is(.page-heading,.welcome-banner,.caregiver-hero,.auth-v2,.auth-v2-story,.auth-v2-form-panel)::after{content:none!important;display:none!important}
+html.mc-ascend body:not(.simple-view):not(.high-contrast):not(.large-text) :is(.caregiver-hero-art,.mc-app-hero-art,.mc-app-hero-sticker,.auth-story-decoration){display:none!important}
+html.mc-ascend body:not(.simple-view):not(.high-contrast):not(.large-text) :is(.page-heading,.welcome-banner,.caregiver-hero) p{color:var(--asc-muted);text-shadow:0 2px 24px #04060f}
+html.mc-ascend body:not(.simple-view):not(.high-contrast):not(.large-text) .auth-v2-story{background:transparent!important;isolation:isolate}
+html.mc-ascend body:not(.simple-view):not(.high-contrast):not(.large-text) .auth-story-main{position:relative;z-index:1;opacity:1;visibility:visible;max-width:36ch;padding:20px}
+html.mc-ascend body:not(.simple-view):not(.high-contrast):not(.large-text) .auth-v2-form-panel{background:rgba(6,10,24,.78)!important}
+html.mc-ascend body:not(.simple-view):not(.high-contrast):not(.large-text) :is(.auth-form-field input,.auth-form-field select,.input-label input,.input-label select,.input-label textarea){background:#0c1226;color:#f3f6ff;border-color:var(--asc-line-strong)}
+html.mc-ascend body:not(.simple-view):not(.high-contrast):not(.large-text) :is(.auth-form-field input,.input-label input,.input-label textarea)::placeholder{color:#9aa6c4}
+html.mc-ascend .ascend-hero-title em{background-clip:text;-webkit-background-clip:text}
+@media(max-width:720px){html.mc-ascend body:not(.ascend-landing):not(.simple-view):not(.high-contrast):not(.large-text) .site-shell{background:rgba(4,6,15,.50)}}
