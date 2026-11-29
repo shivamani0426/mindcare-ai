@@ -67,6 +67,7 @@
     if(performance.now()<suppress){e.preventDefault();return}
     if(staticMode()||!Element.prototype.animate)return;
     e.preventDefault();if(opening)return;opening=true;
+    window.dispatchEvent(new Event('mc-orbit-opening'));
     const b=item.getBoundingClientRect(),x=b.left+b.width/2,y=b.top+b.height/2;
     const radius=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y))+30;
     const layer=document.createElement('div');layer.className='cosmos-expansion';layer.setAttribute('aria-hidden','true');

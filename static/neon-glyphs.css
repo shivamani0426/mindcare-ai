@@ -5,6 +5,8 @@ body.neon-space .site-shell{position:relative;z-index:1;background:transparent}
 .mc-neon-glyphs canvas,.mc-neon-fallback{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .mc-neon-glyphs canvas{display:block}
 .mc-neon-glyphs[data-glyph-renderer="webgl2"] .mc-neon-fallback{display:none}
+.mc-neon-glyphs[data-glyph-renderer="fallback"]>canvas{display:none}
+.mc-neon-fallback canvas{display:block;width:100%;height:100%;opacity:.9}
 .mc-neon-fallback{background:radial-gradient(ellipse at 25% 65%,#6fd6f713,transparent 60%),radial-gradient(ellipse at 80% 30%,#ea6fe016,transparent 50%);opacity:.85}
 body.neon-space.patient-orbit-home .cosmos-home{background:transparent}
 body.neon-space.patient-orbit-home .mc-neon-glyphs{opacity:.88}

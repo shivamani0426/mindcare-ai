@@ -44,6 +44,7 @@ with tempfile.TemporaryDirectory(prefix="mc-neon-") as tmp:
             page.goto(base+"/login")
             expect(page.locator("[data-neon-glyphs]")).to_have_attribute("data-glyph-renderer","fallback")
             assert page.locator("#auth-email").is_visible()
+            assert page.locator(".mc-neon-fallback canvas").count()==1
             fallback.close()
             print("No-WebGL fallback retains login")
     finally: server.shutdown()

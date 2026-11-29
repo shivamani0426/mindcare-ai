@@ -433,13 +433,44 @@ if(!container||!canvas)return;
 const mq=matchMedia('(prefers-reduced-motion: reduce)'),hc=matchMedia('(forced-colors: active)');
 const isDisabled=()=>mq.matches||hc.matches||document.body.matches('.reduced-motion,.high-contrast,.large-text,.simple-view')||document.body.dataset.cinemaRoute==='video_call_page';
 const orbit=document.querySelector('.cosmos-home'),toggle=document.querySelector('[data-neon-toggle]');
-let preference=false;
+let preference=false,transitioning=false;
 try{preference=sessionStorage.getItem('mc-neon-paused')==='1'}catch{}
 const settingsRef={current:{
 colors:DEFAULT_COLORS,characters:DEFAULT_CHARACTERS,fontFamily:DEFAULT_FONT,cellSize:16,depth:8,tilt:25,turn:0,rotation:0,perspective:60,sway:.5,speed:.15,density:.1,trails:.25,glow:.75,flicker:.12,scramble:.5,brightness:.85,fade:.75,aberration:.5,variation:0,opacity:.78,intro:true,mouseInteraction:true,burstOnClick:true,lightMode:false,paused:false,dpr:1
 }};
 const wakeRef={current:null};
 let cleanup=null;
+/* Keep actual glyphs visible even on CPU-only or non-WebGL browsers. */
+function startFallback(){
+  container.dataset.glyphRenderer='fallback';
+  const host=container.querySelector('.mc-neon-fallback'),surface=document.createElement('canvas');
+  host.append(surface);
+  const ctx=surface.getContext('2d');
+  if(!ctx)return ()=>surface.remove();
+  let raf=0,last=0,time=0,w=1,h=1,particles=[];
+  function resize(){
+    w=surface.width=Math.max(1,Math.min(960,container.clientWidth));
+    h=surface.height=Math.max(1,Math.round(w*container.clientHeight/Math.max(1,container.clientWidth)));
+    const count=Math.min(180,Math.max(48,Math.round(w*h/4500)));
+    particles=Array.from({length:count},()=>({x:Math.random(),y:Math.random(),z:Math.random(),phase:Math.random()*6.28,char:Math.floor(Math.random()*DEFAULT_CHARACTERS.length),color:DEFAULT_COLORS[Math.floor(Math.random()*DEFAULT_COLORS.length)]}));
+    draw();
+  }
+  function draw(){
+    ctx.clearRect(0,0,w,h);
+    for(const p of particles){
+      const x=(p.x+Math.sin(time*.13+p.phase)*.025)*w,y=((p.y-time*(.008+.013*p.z))%1+1)%1*h;
+      ctx.globalAlpha=(.12+.38*p.z)*(.65+.35*Math.sin(time*.5+p.phase)**2);
+      ctx.fillStyle=p.color;ctx.font=Math.round(9+8*p.z)+'px monospace';
+      ctx.shadowColor=p.color;ctx.shadowBlur=4*p.z;
+      ctx.fillText(DEFAULT_CHARACTERS[(p.char+Math.floor(time*.35+p.phase))%DEFAULT_CHARACTERS.length],x,y);
+    }
+    ctx.globalAlpha=1;ctx.shadowBlur=0;
+  }
+  function tick(now){raf=0;if(isDisabled()||settingsRef.current.paused||document.hidden){last=0;return;}if(!last||now-last>=65){time+=last?Math.min(.15,(now-last)/1000):0;last=now;draw();}raf=requestAnimationFrame(tick);}
+  function wake(){if(isDisabled()||settingsRef.current.paused||document.hidden){cancelAnimationFrame(raf);raf=0;last=0;}else if(!raf)raf=requestAnimationFrame(tick);}
+  wakeRef.current=wake;window.addEventListener('resize',resize);document.addEventListener('visibilitychange',wake);resize();wake();
+  return ()=>{cancelAnimationFrame(raf);window.removeEventListener('resize',resize);document.removeEventListener('visibilitychange',wake);surface.remove();wakeRef.current=null;};
+}
 function start(){
     const gl = canvas.getContext('webgl2', {
       alpha: true,
@@ -449,7 +480,14 @@ function start(){
       stencil: false,
       powerPreference: 'default'
     });
-    if (!gl) { container.dataset.glyphRenderer='fallback'; return () => {}; }
+    if (!gl) return startFallback();
+    const debug=gl.getExtension('WEBGL_debug_renderer_info');
+    const renderer=debug?String(gl.getParameter(debug.UNMASKED_RENDERER_WEBGL)):String(gl.getParameter(gl.RENDERER));
+    const software=/swiftshader|llvmpipe|softpipe|software|lavapipe|basic render/i.test(renderer);
+    // Two full-screen shader scenes would overwhelm CPU rendering on the orbit.
+    if(software&&orbit)return startFallback();
+    const tier=software?'software':'hardware';
+    container.dataset.glyphQuality=tier;
     const parallel = gl.getExtension('KHR_parallel_shader_compile');
     const floatTargets = Boolean(gl.getExtension('EXT_color_buffer_float'));
     const jobs = {};
@@ -677,7 +715,7 @@ function start(){
       const [U, V, N] = planeBasis(state.angles.tilt, state.angles.turn, s.rotation);
       gl.uniformMatrix3fv(u.uBasis, false, [...U, ...V, ...N]);
       gl.uniform1f(u.uFocal, 1 / Math.tan((s.perspective * Math.PI) / 180 / 2));
-      gl.uniform1f(u.uDepth, s.depth);
+      gl.uniform1f(u.uDepth, software?3:s.depth);
       gl.uniform1f(u.uTime, state.time);
       gl.uniform1f(u.uGlyphTime, state.glyphTime);
       gl.uniform1f(u.uDensity, s.density);
@@ -767,7 +805,7 @@ function start(){
       const height = Math.max(1, container.clientHeight);
       const base = Math.min(s.dpr || window.devicePixelRatio || 1, 1);
       const longest = Math.max(width, height) * base;
-      const maxDim = width < 650 ? 620 : MAX_RENDER_DIM;
+      const maxDim = software?240:(width < 650 ? 620 : MAX_RENDER_DIM);
       const ratio = longest > maxDim ? (base * maxDim) / longest : base;
       const pixelWidth = Math.max(1, Math.round(width * ratio));
       const pixelHeight = Math.max(1, Math.round(height * ratio));
@@ -806,7 +844,7 @@ function start(){
         if (!broken && pending().length) raf = requestAnimationFrame(frame);
         return;
       }
-      if(last && now-last<42){raf=requestAnimationFrame(frame);return;}
+      if(last && now-last<(software?145:42)){raf=requestAnimationFrame(frame);return;}
       const s = settingsRef.current;
       const dt = last ? Math.min(0.10, (now - last) / 1000) : 0;
       last = now;
@@ -988,7 +1026,7 @@ function start(){
 }
 function restart(){if(cleanup)cleanup();cleanup=null;sync();}
 function sync(){
-  const disabled=isDisabled(),paused=preference||Boolean(orbit?.hasAttribute('data-atmosphere-paused'));
+  const disabled=isDisabled(),paused=preference||transitioning||Boolean(orbit?.hasAttribute('data-atmosphere-paused'));
   settingsRef.current.paused=paused;
   container.hidden=disabled;
   container.toggleAttribute('data-glyph-paused',paused);
@@ -1002,6 +1040,7 @@ mq.addEventListener?.('change',sync);hc.addEventListener?.('change',sync);
 new MutationObserver(sync).observe(document.body,{attributes:true,attributeFilter:['class']});
 if(orbit)new MutationObserver(sync).observe(orbit,{attributes:true,attributeFilter:['data-atmosphere-paused']});
 window.addEventListener('pagehide',e=>{if(!e.persisted){cleanup?.();cleanup=null;}});
-window.addEventListener('pageshow',sync);
+window.addEventListener('mc-orbit-opening',()=>{transitioning=true;sync();});
+window.addEventListener('pageshow',()=>{transitioning=false;sync();});
 sync();
 })();
