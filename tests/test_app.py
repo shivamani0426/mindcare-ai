@@ -1042,7 +1042,7 @@ def test_removed_mascot_does_not_change_care_data(client, path):
 
 
 def test_public_landing_world_has_original_art_accessible_sections_and_real_entry_links(client):
-    response = client.get("/")
+    response = client.get("/?ascend=0")
     assert response.status_code == 200
     html = response.get_data(as_text=True)
     assert "mc-world-hero" in html
@@ -1126,7 +1126,7 @@ def test_real_logged_in_application_receives_new_visual_design_without_changing_
 
 
 def test_public_and_auth_designs_coexist_without_leaking_private_navigation(client):
-    home=client.get("/")
+    home=client.get("/?ascend=0")
     assert home.status_code == 200 and b"landing-world.css" in home.data
     assert b"app-world.css" not in home.data
     for route in ("/login","/register"):
@@ -1321,3 +1321,15 @@ def test_incomplete_turn_configuration_disables_relay(monkeypatch):
     monkeypatch.delenv("TURN_USERNAME", raising=False)
     monkeypatch.delenv("TURN_PASSWORD", raising=False)
     assert turn_credentials(1) == ("", "", "")
+
+
+def test_ascend_default_landing_has_bottom_only_auth_links(client):
+    response = client.get("/")
+    assert response.status_code == 200
+    html = response.get_data(as_text=True)
+    assert 'class="ascend-planet"' in html and 'loading="eager"' in html
+    before, bottom = html.split('id="cta"', 1)
+    assert 'href="/login' not in before and 'href="/register' not in before
+    assert 'href="/login?ascend=1"' in bottom and 'href="/register?ascend=1"' in bottom
+    assert html.count('href="/login?ascend=1"') == 1
+    assert html.count('href="/register?ascend=1"') == 1

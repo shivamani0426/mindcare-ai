@@ -28,8 +28,12 @@ with tempfile.TemporaryDirectory(prefix="mc-ascend-") as tmp:
                     print("CONSOLE",m.text)
                     if "Shader Error" in m.text or "VALIDATE_STATUS" in m.text or "THREE.WebGLProgram" in m.text: shader_errors.append(m.text)
             page.on("console",console)
-            page.goto(base+"/?ascend=1")
+            page.goto(base+"/")
             expect(page.locator(".ascend-hero-title")).to_be_visible()
+            expect(page.locator(".ascend-planet")).to_have_count(1)
+            expect(page.locator(".ascend-page a[href^='/login'], .ascend-page a[href^='/register']")).to_have_count(2)
+            expect(page.locator("#cta a[href^='/login'], #cta a[href^='/register']")).to_have_count(2)
+            expect(page.locator(".ascend-hero a[href^='/login'], .ascend-hero a[href^='/register'], #solutions a[href^='/register'], .ascend-nav a[href='#cta']")).to_have_count(0)
             page.locator("body[data-ascend-scene=ready], body[data-ascend-scene=error]").wait_for(timeout=120000)
             assert page.locator("body").get_attribute("data-ascend-scene")=="ready",page.locator("body").get_attribute("data-ascend-error")
             expect(page.locator("body")).to_have_attribute("data-ascend-markers","60")
@@ -64,9 +68,10 @@ with tempfile.TemporaryDirectory(prefix="mc-ascend-") as tmp:
             ac=animated.frame_locator(".ascend-planet").locator("canvas")
             start_frame=int(ac.get_attribute("data-frames"))
             for _ in range(100):
-                if float(ac.get_attribute("data-entry"))>=1.9: break
+                if float(ac.get_attribute("data-entry"))>=.72: break
                 animated.wait_for_timeout(200)
-            assert float(ac.get_attribute("data-entry"))>=1.9
+            assert float(ac.get_attribute("data-entry"))>=.72
+            assert float(ac.get_attribute("data-first-world-y"))>=-5.16
             assert int(ac.get_attribute("data-frames"))>start_frame
             animated.screenshot(path=str(out/"animated-hero.png"))
             animated.evaluate("scrollTo(0,(document.documentElement.scrollHeight-innerHeight)*.32)")
@@ -79,7 +84,8 @@ with tempfile.TemporaryDirectory(prefix="mc-ascend-") as tmp:
             animated.screenshot(path=str(out/"animated-left-stop.png"))
             animated.close()
             page.set_viewport_size({"width":1366,"height":768})
-            page.goto(base+"/login?ascend=1")
+            page.goto(base+"/")
+            page.locator("#cta a[href^='/login']").click()
             expect(page.locator("#auth-email")).to_be_visible()
             expect(page.locator("body")).to_have_attribute("data-ascend-scene","ready",timeout=90000)
             assert page.locator(".auth-v2-story").evaluate("el=>getComputedStyle(el).backgroundImage==='none'")

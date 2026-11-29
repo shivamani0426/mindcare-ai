@@ -77,7 +77,7 @@ try:
         errors = []
         page.on("pageerror", lambda error: errors.append(str(error)))
         # Dark, original public landing page: real Chromium tests at mobile/tablet/desktop.
-        page.goto(base + "/")
+        page.goto(base + "/?ascend=0")
         verify(page.locator(".mc-world-hero").count() == 1,
                "MindCare's immersive public hero renders")
         verify(page.locator(".mc-world-nav").count() == 1,
@@ -136,7 +136,7 @@ try:
             });
             document.addEventListener('mindcare:comet-finished',e=>window.__cometTrace.ends.push(e.detail));
         })()""")
-        carpet_tab.goto(base + "/")
+        carpet_tab.goto(base + "/?ascend=0")
         portal = carpet_tab.locator("#mc-carpet-intro")
         portal.wait_for(state="hidden", timeout=6000)
         trace = carpet_tab.evaluate("window.__cometTrace")
@@ -198,13 +198,13 @@ try:
                 document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',cancelable:true}));
             });
         })()""")
-        skip_tab.goto(base + "/")
+        skip_tab.goto(base + "/?ascend=0")
         verify(skip_tab.locator("#mc-carpet-intro").is_hidden(), "Escape reveals the homepage immediately")
         skip_tab.close()
 
         vortex_tab = ctx.new_page()
         vortex_tab.emulate_media(reduced_motion="no-preference")
-        vortex_tab.goto(base + "/")
+        vortex_tab.goto(base + "/?ascend=0")
         vortex_tab.locator("#mc-carpet-intro").wait_for(state="hidden", timeout=6000)
         # Dedicated gravity test covers the GPU-driven clock; verify the fallback independently here.
         vortex_tab.evaluate("window.MindcareGravity=undefined")
@@ -283,7 +283,7 @@ try:
         verify(vortex_tab.locator("#auth-password").get_attribute("type") == "text",
                "Password visibility control works after the continuous transition")
         vortex_tab.go_back()
-        vortex_tab.wait_for_url("**/")
+        vortex_tab.wait_for_url("**/?ascend=0")
         vortex_tab.locator(".mc-hero-enter").wait_for(state="visible", timeout=10000)
         verify(vortex_tab.locator(".mc-hero-enter").is_visible(), "Back returns to the canonical landing page")
         vortex_tab.goto(base + "/login")
@@ -292,7 +292,7 @@ try:
         vortex_tab.close()
 
         reduced_tab = ctx.new_page()
-        reduced_tab.goto(base + "/")
+        reduced_tab.goto(base + "/?ascend=0")
         reduced_tab.locator(".mc-hero-enter").click()
         reduced_tab.wait_for_url("**/login")
         verify(reduced_tab.locator("#mc-vortex").is_hidden() and

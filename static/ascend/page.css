@@ -125,3 +125,9 @@ html.mc-ascend body.mindcare-auth-route :is(.auth-form-eyebrow,.auth-story-overl
 html.mc-ascend body.mindcare-auth-route .auth-form-logo{background:var(--asc-accent);color:var(--asc-accent-ink)}
 html.mc-ascend body.mindcare-auth-route .auth-google-button{border-color:var(--asc-line-strong)}
 @media(max-width:780px){html.mc-ascend body.mindcare-auth-route:not(.simple-view):not(.high-contrast):not(.large-text) .auth-v2-story{min-height:0;padding:20px 0}html.mc-ascend body.mindcare-auth-route:not(.simple-view):not(.high-contrast):not(.large-text) .auth-v2-form-panel{width:100%}}
+
+/* Approved Earth remains; the public entry actions now live only at the bottom. */
+.ascend-hero-inner{padding-bottom:calc(45px + 72px)}
+.ascend-nav>[data-ascend-motion]{font-size:12px;color:var(--asc-muted);min-height:44px}
+.ascend-logos>p,.ascend-logos-row span{color:#c0cce5;text-shadow:0 2px 10px #04060f}
+@media(max-width:560px){.ascend-hero-inner{padding-bottom:65px}.ascend-nav{gap:12px}.ascend-nav>[data-ascend-motion]{padding:9px 12px}}
