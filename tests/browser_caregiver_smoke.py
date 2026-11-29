@@ -46,7 +46,8 @@ def register(page, role, name, email):
     page.locator('input[name="name"]').fill(name)
     page.locator('input[name="email"]').fill(email)
     page.locator('input[name="password"]').fill("safe-e2e-only-test-password-1234")
-    page.locator(f'input[name="role"][value="{role}"]').check()
+    page.locator(f'label.auth-role-choice:has(input[value="{role}"])').click()
+    verify(page.locator(f'input[name="role"][value="{role}"]').is_checked(), "Visible role selection works")
     page.locator('button[type="submit"]').click()
     page.wait_for_url("**/dashboard")
 
@@ -86,7 +87,8 @@ try:
         invite = patient.locator("#invite-code").inner_text().strip()
         verify(len(invite) == 8, "Patient can share approved connection code")
 
-        patient.locator('input[type="radio"][name="feeling"][value="need_help"]').check()
+        patient.locator('label.feeling-choice:has(input[value="need_help"])').click()
+        verify(patient.locator('input[name="feeling"][value="need_help"]').is_checked(), "Visible wellbeing choice works")
         patient.locator('textarea[name="note"]').fill("Please call me when you can.")
         patient.locator('.wellbeing-form button[type="submit"]').click()
         patient.wait_for_url("**/dashboard*")
@@ -230,7 +232,8 @@ try:
                "Reviewed support entry leaves outstanding queue")
 
         patient.goto(url + "/dashboard")
-        patient.locator('input[type="radio"][name="feeling"][value="need_help"]').check()
+        patient.locator('label.feeling-choice:has(input[value="need_help"])').click()
+        verify(patient.locator('input[name="feeling"][value="need_help"]').is_checked(), "Visible wellbeing choice works")
         patient.locator('textarea[name="note"]').fill("Updated support request")
         patient.locator('.wellbeing-form button[type="submit"]').click()
         patient.wait_for_url("**/dashboard*")
