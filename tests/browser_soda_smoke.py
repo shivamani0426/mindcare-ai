@@ -40,11 +40,13 @@ with tempfile.TemporaryDirectory(prefix="mc-soda-") as tmp:
             page.locator("[data-soda-motion]").click()
             for w,h in [(1366,768),(390,844),(320,780)]:
                 page.set_viewport_size({"width":w,"height":h})
-                assert page.evaluate("document.documentElement.scrollWidth <= innerWidth+3")
+                assert page.evaluate("document.documentElement.scrollWidth <= innerWidth+3"), f"Overflow at {w}x{h}: {page.evaluate('document.documentElement.scrollWidth')}"
             if out: page.screenshot(path=str(Path(out)/"mobile.png"),full_page=True)
             page.set_viewport_size({"width":1366,"height":768})
             page.locator(".soda-sign").click()
             expect(page.locator("#auth-email")).to_be_visible()
+            expect(page.locator(".soda-interior-art canvas")).to_have_attribute("data-rendered","true")
+            if out: page.screenshot(path=str(Path(out)/"auth.png"),full_page=True)
             page.goto(base+"/register?soda=1")
             page.locator("#auth-full-name").fill("Soda Test")
             page.locator("#auth-email").fill("soda-test@example.test")
@@ -54,10 +56,20 @@ with tempfile.TemporaryDirectory(prefix="mc-soda-") as tmp:
             expect(page.locator("[data-quick-support-button]")).to_be_visible()
             expect(page.locator("#milo-roamer, #milo-panel, #milo-nav-toggle")).to_have_count(0)
             assert page.evaluate("document.documentElement.classList.contains('mc-soda')")
+            expect(page.locator(".soda-interior-art canvas")).to_have_attribute("data-rendered","true")
+            if out: page.screenshot(path=str(Path(out)/"patient.png"),full_page=True)
             for route in ("/games","/reminders","/family","/help","/settings"):
                 page.goto(base+route)
                 expect(page.locator("main")).to_be_visible()
                 expect(page.locator("#milo-roamer")).to_have_count(0)
+                if route in ("/games","/reminders","/family"):
+                    expect(page.locator(".soda-interior-art canvas")).to_have_attribute("data-rendered","true")
+                    if out: page.screenshot(path=str(Path(out)/(route[1:]+".png")),full_page=True)
+            page.goto(base+"/dashboard")
+            page.set_viewport_size({"width":800,"height":768})
+            expect(page.locator(".soda-interior-art")).to_have_count(0)
+            page.set_viewport_size({"width":1366,"height":768})
+            expect(page.locator(".soda-interior-art canvas")).to_have_attribute("data-rendered","true")
             page.goto(base+"/dashboard?soda=0")
             assert not page.evaluate("document.documentElement.classList.contains('mc-soda')")
             assert not errors,errors

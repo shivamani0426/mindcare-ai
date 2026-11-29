@@ -43,3 +43,19 @@ body.soda-landing{margin:0;background:#011411;color:#fff}
 @media(max-width:1050px){.soda-nav{gap:0}.soda-nav button{padding:9px 8px}.soda-product{inset:0 13%}.soda-left h1{font-size:clamp(55px,8vw,100px)}}
 @media(max-width:800px),(max-height:630px){.soda-world{height:auto;min-height:100svh;overflow:visible;padding:20px 5%}.soda-header{flex-wrap:wrap}.soda-nav{order:3;width:100%;flex-wrap:wrap;justify-content:center;border-radius:25px}.soda-nav button{flex:1 1 auto}.soda-stage{display:flex;flex-direction:column;gap:12px}.soda-product{position:relative;inset:auto;height:clamp(240px,40vh,450px);order:0}.soda-left{order:1;padding:0;gap:15px}.soda-left h1{font-size:clamp(53px,12vw,86px)}.soda-note{margin:12px 0}.soda-right{order:2;padding:16px 0;align-items:flex-start;text-align:left;gap:20px}.soda-carousel{align-items:flex-start;width:100%}.soda-cards{width:100%}.soda-card{flex:1;width:auto}.soda-side-title{display:none}.soda-footer{flex-wrap:wrap;font-size:11px}.soda-particles{max-height:360px}.soda-bubbles{display:none}}
 @media(prefers-reduced-motion:reduce){.soda-bubble{animation:none!important}.soda-card,.soda-nav button{transition:none!important}}
+
+/* A rotating decorative canvas must not contribute to document scroll width. */
+.soda-world{max-width:100%;min-width:0}
+.soda-stage{min-width:0}
+@media(max-width:800px),(max-height:630px){
+ .soda-world{overflow-x:clip;overflow-y:visible}
+ .soda-stage{width:100%;max-width:100%;overflow-x:clip}
+ .soda-product{width:100%;max-width:100%;flex:none;transform:none}
+ .soda-left,.soda-right,.soda-carousel,.soda-cards{min-width:0;max-width:100%}
+ .soda-left h1{white-space:normal;overflow-wrap:normal;max-width:100%;font-size:clamp(48px,12vw,86px)}
+ .soda-card{min-width:0;overflow-wrap:anywhere}
+ .soda-nav{min-width:0}
+ .soda-nav button{white-space:normal}
+ .soda-footer>span{max-width:100%;overflow-wrap:anywhere}
+}
+@media(prefers-reduced-motion:reduce){.soda-product{transform:none}}

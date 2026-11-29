@@ -32,6 +32,7 @@ jobs:
           node --check static/caregiver-dashboard.js
           node --check static/auth-ui.js
           node --check static/soda-preference.js
+          node --input-type=module --check < static/soda-interior.js
           node --input-type=module --check < static/soda-world.js
           node --input-type=module --check < static/soda-renderer.js
           node --check static/landing-world.js
