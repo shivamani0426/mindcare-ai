@@ -32,7 +32,7 @@ with tempfile.TemporaryDirectory(prefix="mc-cinema-") as tmp:
             expect(page.locator("[data-cinema-canvas]")).to_be_hidden()
             page.wait_for_function("document.querySelector('[data-cinema-reference]').naturalWidth === 1672")
             assert page.locator("[data-cinema-reference]").evaluate("(im) => im.naturalHeight === 941")
-            page.locator("[data-cinema-index='1']").click()
+            page.locator("[data-cinema-index='3']").click()
             expect(page.locator("[data-cinema-canvas]")).to_be_visible()
             expect(page.locator("[data-cinema-canvas]")).to_have_attribute("data-rendered", "true")
             # Count actual GPU pixels after draw; no fallback-only or empty canvas can pass.
@@ -47,6 +47,10 @@ with tempfile.TemporaryDirectory(prefix="mc-cinema-") as tmp:
                 expect(page.locator("[data-cinema-index][aria-current]")).to_have_count(1)
                 if n == 0:
                     expect(page.locator("[data-cinema-reference]")).to_be_visible()
+                    expect(page.locator("[data-cinema-canvas]")).to_be_hidden()
+                elif n in (1, 2):
+                    expect(page.locator(".cinema-feature-photo")).to_be_visible()
+                    page.wait_for_function("document.querySelector('.cinema-feature-photo').naturalWidth > 0")
                     expect(page.locator("[data-cinema-canvas]")).to_be_hidden()
                 else:
                     expect(page.locator("[data-cinema-canvas]")).to_be_visible()
@@ -73,7 +77,8 @@ with tempfile.TemporaryDirectory(prefix="mc-cinema-") as tmp:
             expect(page.locator("#auth-email")).to_be_visible()
             if screenshot_dir:
                 page.screenshot(path=str(Path(screenshot_dir) / "auth.png"), full_page=True)
-            expect(page.locator(".interior-sculpture")).to_have_count(1)
+            expect(page.locator(".interior-sculpture[data-render='photo']")).to_have_count(1)
+            page.wait_for_function("document.querySelector('.interior-photo').naturalWidth > 0")
             expect(page.locator("input[name=csrf_token]").first).to_have_count(1)
             page.goto(base + "/register?cinema=1")
             page.locator("#auth-full-name").fill("Cinema Test")
@@ -108,8 +113,13 @@ with tempfile.TemporaryDirectory(prefix="mc-cinema-") as tmp:
                 expect(page.locator(".game-toolbar")).to_be_visible()
             page.goto(base + "/reminders")
             expect(page.locator(".interior-sculpture")).to_have_count(1)
+            if screenshot_dir:
+                page.screenshot(path=str(Path(screenshot_dir) / "reminders.png"), full_page=True)
             page.goto(base + "/family")
-            expect(page.locator(".interior-sculpture")).to_have_count(1)
+            expect(page.locator(".interior-sculpture[data-render='photo']")).to_have_count(1)
+            page.wait_for_function("document.querySelector('.interior-photo').naturalWidth > 0")
+            if screenshot_dir:
+                page.screenshot(path=str(Path(screenshot_dir) / "family.png"), full_page=True)
             page.goto(base + "/dashboard")
             expect(page.locator(".interior-sculpture")).to_have_count(1)
             expect(page.locator("[data-quick-support-panel]")).to_be_visible()
