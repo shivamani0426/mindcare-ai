@@ -53,7 +53,7 @@
     ellipse?.setAttribute('cx',String(cx));ellipse?.setAttribute('cy',String(cy));ellipse?.setAttribute('rx',String(rx));ellipse?.setAttribute('ry',String(ry));
     render();wake();
   };
-  if(pauseButton){pauseButton.hidden=staticMode();const sync=()=>{pauseButton.textContent=paused?'Resume orbit':'Pause orbit';pauseButton.setAttribute('aria-pressed',String(paused))};sync();pauseButton.addEventListener('click',()=>{paused=!paused;try{sessionStorage.setItem('mc-orbit-pause',paused?'1':'0')}catch{}sync();wake()});}
+  if(pauseButton){pauseButton.hidden=staticMode();const sync=()=>{pauseButton.textContent=paused?'Resume orbit':'Pause orbit';pauseButton.setAttribute('aria-pressed',String(paused));document.querySelector('.cosmos-home')?.toggleAttribute('data-atmosphere-paused',paused)};sync();pauseButton.addEventListener('click',()=>{paused=!paused;try{sessionStorage.setItem('mc-orbit-pause',paused?'1':'0')}catch{}sync();wake()});}
   root.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')hover=true});
   root.addEventListener('pointerleave',()=>{hover=false;wake()});
   root.addEventListener('focusin',()=>{focus=true});

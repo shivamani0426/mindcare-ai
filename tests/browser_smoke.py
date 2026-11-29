@@ -181,10 +181,14 @@ try:
         page.wait_for_url("**/dashboard")
         verify(page.locator("[data-orbit-item]").count() == 4, "Exactly four patient actions")
         verify(page.locator("#invite-code").is_visible(), "Connection code visible")
+        verify(page.locator(".cosmos-logout").is_visible(), "Visible corner logout")
+        verify(page.locator(".cosmos-atmosphere").is_hidden(), "Reduced motion hides moving wind and particles")
         verify(page.locator("[data-quick-support-button], .patient-checkin, .patient-top-tiles, .mc-app-hero-art").count() == 0, "Old dashboard clutter removed")
         page.emulate_media(reduced_motion="no-preference")
         page.reload()
         page.wait_for_selector("[data-cosmos-orbit][data-ready]")
+        verify(page.locator(".cosmos-atmosphere").is_visible(), "Cinematic atmospheric layer visible")
+        verify(page.locator(".cosmos-atmosphere").evaluate("(el)=>getComputedStyle(el).pointerEvents")=="none", "Wind and particles cannot intercept controls")
         tile=page.locator("[data-orbit-item]").first
         before=tile.evaluate("el => el.style.transform")
         page.wait_for_timeout(600)
@@ -322,6 +326,13 @@ try:
         except Exception as exc:
             results.append("Slow connection simulation unsupported: " + str(exc)[:160])
 
+        if "cdp" in locals():
+            cdp.send("Network.emulateNetworkConditions", {"offline":False,"latency":0,"downloadThroughput":-1,"uploadThroughput":-1})
+        page.goto(base + "/dashboard")
+        page.locator(".cosmos-logout").click()
+        page.wait_for_url(base + "/")
+        page.goto(base + "/dashboard")
+        verify("/login" in page.url, "Corner logout clears the authenticated session")
         print(json.dumps({"status": "passed", "checks": len(results), "details": results}, ensure_ascii=False))
         browser.close()
 finally:

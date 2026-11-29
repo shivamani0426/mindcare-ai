@@ -3,8 +3,10 @@
 {% block content %}
 <section class="cosmos-home {{ 'cosmos-still simple-dashboard' if simple_view else '' }}" aria-labelledby="cosmos-greeting">
   <div class="cosmos-stars" aria-hidden="true"></div>
+  <div class="cosmos-atmosphere" aria-hidden="true"><div class="cosmos-wind-fallback"></div><canvas class="cosmos-air-canvas" data-cosmos-air></canvas></div>
   <header class="cosmos-top">
     <h1 id="cosmos-greeting">{{ tr('dash_hello') }}, {{ me.name.split(' ')[0] }}.</h1>
+    <div class="cosmos-top-actions">
     <details class="cosmos-connection" id="cosmos-connection">
       <summary aria-label="Connection code and account options"><span>{{ 'Connection code' if not patient_prefs or patient_prefs.language == 'en' else tr('dash_loved') }}</span><strong id="invite-code">{{ me.invite_code }}</strong>{% if pending_links %}<span class="cosmos-pending" aria-label="{{ tr('dash_pending') }}">{{ pending_links|length }}</span>{% endif %}</summary>
       <div class="cosmos-account-panel">
@@ -15,9 +17,10 @@
         <button type="button" id="voice-replay" class="button button-outline" aria-label="{{ tr('nav_voice_replay') }}">🔊 <span id="voice-status">{{ tr('nav_voice_on') }}</span></button>
         <a class="button button-outline" href="{{ url_for('patient_settings') }}">{{ tr('settings') }}</a>
         <a class="button button-outline auth-account-link" href="{{ url_for('account_security') }}">Account security</a>
-        <form method="post" action="{{ url_for('logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="button button-outline" type="submit">{{ tr('nav_signout') }}</button></form>
       </div>
     </details>
+    <form class="cosmos-logout-form" method="post" action="{{ url_for('logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="cosmos-logout" type="submit"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 17l5-5-5-5m5 5H3m12-9h5a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1h-5"/></svg><span>{{ tr('nav_signout') }}</span></button></form>
+    </div>
   </header>
   <nav class="cosmos-orbit" data-cosmos-orbit aria-label="{{ tr('simple_choose_action') }}">
     <div class="cosmos-ring" aria-hidden="true"><svg viewBox="0 0 1000 520" preserveAspectRatio="none"><ellipse cx="500" cy="260" rx="390" ry="185" fill="none" stroke="currentColor" stroke-width="1" vector-effect="non-scaling-stroke"/></svg></div>

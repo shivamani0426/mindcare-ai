@@ -11,7 +11,7 @@ with tempfile.TemporaryDirectory(prefix="mindcare-mobile-") as tmp:
     os.environ["SECRET_KEY"] = "local-synthetic-test-only"
     os.environ["SECURE_COOKIES"] = "0"
     from app import app, db
-    from playwright.sync_api import sync_playwright
+    from playwright.sync_api import sync_playwright, expect
     from werkzeug.serving import make_server
     app.config.update(TESTING=True, SESSION_COOKIE_SECURE=False)
     with app.app_context():
@@ -32,7 +32,7 @@ with tempfile.TemporaryDirectory(prefix="mindcare-mobile-") as tmp:
                 page.on("pageerror", lambda error: errors.append(str(error)))
                 page.goto(base + "/")
                 page.evaluate("document.fonts.ready")
-                assert page.locator(".ascend-hero-title").is_visible()
+                expect(page.locator(".ascend-hero-title")).to_be_visible(timeout=20000)
                 assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 3")
                 page.locator("#cta a[href^='/login']").click()
                 assert page.locator("#auth-email").is_visible()

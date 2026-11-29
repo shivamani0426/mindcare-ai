@@ -19,7 +19,8 @@
   {% if me and me.role == 'patient' %}<script src="{{ url_for('static', filename='patient-notifications.js') }}" defer></script>{% endif %}
   <script src="{{ url_for('static', filename='voice.js') }}" defer></script>
   {% if me %}<script src="{{ url_for('static', filename='calls.js') }}" defer></script>{% endif %}
-  {% if patient_space %}<link rel="stylesheet" href="{{ url_for('static', filename='patient-orbit.css', v='1') }}"><script src="{{ url_for('static', filename='patient-orbit.js', v='1') }}" defer></script>{% endif %}
+  {% if patient_space %}<link rel="stylesheet" href="{{ url_for('static', filename='patient-orbit.css', v='2') }}"><script src="{{ url_for('static', filename='patient-orbit.js', v='2') }}" defer></script>{% endif %}
+  {% if orbit_home %}<script src="{{ url_for('static', filename='patient-atmosphere.js', v='1') }}" defer></script>{% endif %}
   {% block head %}{% endblock %}
   <link rel="stylesheet" href="{{ url_for('static', filename='accessibility.css') }}">
 </head>
