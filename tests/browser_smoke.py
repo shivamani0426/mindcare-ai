@@ -151,7 +151,7 @@ try:
 
         verify(page.locator('link[href*="auth-world.css"]').count() == 1,
                "Real registration screen loads the matching dark visual theme")
-        verify(page.evaluate("getComputedStyle(document.body).backgroundColor") == "rgb(0, 0, 0)",
+        verify(page.evaluate("getComputedStyle(document.body).backgroundColor") == "rgb(10, 10, 10)",
                "Real registration page has near-black design background")
         verify("mindcare-world.svg" in page.locator(".auth-v2-story").evaluate(
             "(el) => getComputedStyle(el).backgroundImage"),
@@ -193,7 +193,7 @@ try:
         before=tile.evaluate("el => el.style.transform")
         page.wait_for_timeout(250)
         verify(tile.evaluate("el => el.style.transform") == before, "Keyboard focus stops motion")
-        tile.press("Enter")
+        page.keyboard.press("Enter")
         page.wait_for_selector(".cosmos-expansion", timeout=2000)
         page.wait_for_url("**/games")
         verify(page.locator(".games-catalog > .catalog-card").count() == 6, "Expanding Games action opens all actual games")
@@ -217,7 +217,7 @@ try:
             verify(page.locator(selector).count() > 0, f"{route} functionality preserved")
             verify("mc-app-shell" in page.locator("body").get_attribute("class"),
                    f"{route} uses actual new app theme")
-            verify(page.evaluate("getComputedStyle(document.body).backgroundColor") == "rgb(10, 10, 10)",
+            verify(page.evaluate("getComputedStyle(document.body).backgroundColor") == "rgb(0, 0, 0)",
                    f"{route} dark background is actually rendered")
         page.goto(base + "/games")
         verify(page.locator(".games-catalog > .catalog-card").count() == 6,

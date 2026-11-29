@@ -47,3 +47,16 @@ body.patient-cosmos .cosmos-revealing #main{animation:cosmos-enter .45s ease-out
 body.patient-cosmos:is(.high-contrast,.large-text,.reduced-motion,.simple-view) .cosmos-stars{opacity:.18}
 body.patient-cosmos.high-contrast .cosmos-planet{background:#000;color:#fff;border:2px solid #fff;box-shadow:none}
 body.patient-cosmos.large-text .cosmos-planet{font-size:clamp(16px,2vw,23px)}
+
+body.patient-cosmos .page-heading .eyebrow{display:none}
+body.patient-cosmos .catalog-card{border-radius:16px}
+body.patient-cosmos .catalog-art{height:88px;min-height:0}
+body.patient-cosmos .support-columns{margin-bottom:20px}
+body.patient-cosmos .sos-callout{margin-top:24px}
+body.patient-cosmos .whatsapp-howto{margin-top:20px}
+
+body.patient-cosmos .cosmos-top h1{max-width:65%}
+body.patient-orbit-home .cosmos-home.simple-dashboard{max-width:none;margin:0;border:0}
+body.patient-orbit-home .flash-area{position:fixed;z-index:350;left:50%;top:15vh;transform:translateX(-50%);width:min(90vw,540px)}
+body.patient-orbit-home .cosmos-connection:not([open])>.cosmos-account-panel{display:none}
+.cosmos-connection summary:focus-visible,.cosmos-section-nav a:focus-visible,.cosmos-section-nav button:focus-visible{outline:2px solid #fff;outline-offset:3px}
