@@ -60,3 +60,23 @@ body.patient-orbit-home .cosmos-home.simple-dashboard{max-width:none;margin:0;bo
 body.patient-orbit-home .flash-area{position:fixed;z-index:350;left:50%;top:15vh;transform:translateX(-50%);width:min(90vw,540px)}
 body.patient-orbit-home .cosmos-connection:not([open])>.cosmos-account-panel{display:none}
 .cosmos-connection summary:focus-visible,.cosmos-section-nav a:focus-visible,.cosmos-section-nav button:focus-visible{outline:2px solid #fff;outline-offset:3px}
+
+/* Same flowing blue/cyan atmosphere as Ascend, with no Earth mesh behind the orbit. */
+.cosmos-atmosphere{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+.cosmos-air-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:.86;pointer-events:none}
+.cosmos-wind-fallback{position:absolute;inset:-22%;opacity:.68;background:radial-gradient(ellipse at 17% 85%,#3266d02b,transparent 48%),radial-gradient(ellipse at 80% 12%,#7bbce01e,transparent 43%);animation:cosmos-air-drift 19s ease-in-out infinite alternate}
+.cosmos-atmosphere[data-renderer="webgl"] .cosmos-wind-fallback{display:none}
+@keyframes cosmos-air-drift{from{transform:translate3d(-6%,3%,0) rotate(-8deg)}to{transform:translate3d(6%,-3%,0) rotate(8deg)}}
+.cosmos-orbit{z-index:2}
+.cosmos-top-actions{display:flex;align-items:center;justify-content:flex-end;gap:clamp(10px,2vw,28px);min-width:0;max-width:100%}
+.cosmos-logout-form{margin:0;flex:none}
+.cosmos-logout{min-height:44px;display:flex;align-items:center;justify-content:center;gap:8px;padding:9px 15px;background:#101620b8;border:1px solid #71809785;border-radius:99px;color:#fff;font:inherit;font-size:14px;font-weight:600;white-space:nowrap}
+.cosmos-logout:hover{background:#253245;border-color:#a8bcda}
+.cosmos-logout:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.cosmos-top-actions .cosmos-connection{position:static}
+.cosmos-top-actions .cosmos-account-panel{right:0;top:100%}
+body.patient-orbit-home .cosmos-top h1{min-width:0;max-width:62%;flex:1}
+@media(max-width:600px){.cosmos-top-actions{flex-direction:column;align-items:flex-end;gap:6px}.cosmos-logout{padding:8px 12px;font-size:13px}.cosmos-top-actions .cosmos-account-panel{max-width:calc(100vw - 28px)}}
+.cosmos-home[data-atmosphere-paused] .cosmos-wind-fallback{animation-play-state:paused}
+body.patient-cosmos:is(.high-contrast,.large-text,.reduced-motion,.simple-view) .cosmos-atmosphere{display:none}
+@media(prefers-reduced-motion:reduce),(forced-colors:active){.cosmos-atmosphere{display:none}.cosmos-wind-fallback{animation:none}}

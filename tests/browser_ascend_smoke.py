@@ -29,7 +29,7 @@ with tempfile.TemporaryDirectory(prefix="mc-ascend-") as tmp:
                     if "Shader Error" in m.text or "VALIDATE_STATUS" in m.text or "THREE.WebGLProgram" in m.text: shader_errors.append(m.text)
             page.on("console",console)
             page.goto(base+"/")
-            expect(page.locator(".ascend-hero-title")).to_be_visible()
+            expect(page.locator(".ascend-hero-title")).to_be_visible(timeout=20000)
             expect(page.locator(".ascend-planet")).to_have_count(1)
             expect(page.locator(".ascend-page a[href^='/login'], .ascend-page a[href^='/register']")).to_have_count(2)
             expect(page.locator("#cta a[href^='/login'], #cta a[href^='/register']")).to_have_count(2)
@@ -64,7 +64,15 @@ with tempfile.TemporaryDirectory(prefix="mc-ascend-") as tmp:
             # Real normal-motion path at a practical software-GPU viewport.
             animated=browser.new_page(viewport={"width":960,"height":540},reduced_motion="no-preference")
             animated.on("console",console)
-            animated.goto(base+"/?ascend=1")
+            # Delay the actual iframe request to prove content never flashes first.
+            pending=[]
+            animated.route("**/static/ascend/scene.html?*",lambda route: pending.append(route))
+            animated.goto(base+"/?ascend=1",wait_until="domcontentloaded")
+            assert pending, "Expected the held Earth scene request"
+            assert animated.locator("html").get_attribute("data-ascend-intro")=="waiting"
+            expect(animated.locator(".ascend-hero-title")).to_be_hidden()
+            expect(animated.locator(".ascend-nav")).to_be_hidden()
+            pending[0].continue_()
             expect(animated.locator("body")).to_have_attribute("data-ascend-scene","ready",timeout=90000)
             ac=animated.frame_locator(".ascend-planet").locator("canvas")
             start_frame=int(ac.get_attribute("data-frames"))
@@ -76,6 +84,8 @@ with tempfile.TemporaryDirectory(prefix="mc-ascend-") as tmp:
             assert float(ac.get_attribute("data-entry-opacity"))==1.0
             assert ac.get_attribute("data-entry-complete")=="true"
             assert int(ac.get_attribute("data-frames"))>start_frame
+            expect(animated.locator("html")).to_have_attribute("data-ascend-intro","complete",timeout=15000)
+            expect(animated.locator(".ascend-hero-title")).to_be_visible()
             animated.screenshot(path=str(out/"animated-hero.png"))
             animated.evaluate("scrollTo(0,(document.documentElement.scrollHeight-innerHeight)*.32)")
             for _ in range(100):
@@ -86,9 +96,16 @@ with tempfile.TemporaryDirectory(prefix="mc-ascend-") as tmp:
             print("Animated frame timing",ac.get_attribute("data-median-frame-ms"),"ms; render scale",ac.get_attribute("data-resolution-scale"),flush=True)
             animated.screenshot(path=str(out/"animated-left-stop.png"))
             animated.close()
+            # A failed 3D scene must not trap visitors on an empty landing page.
+            fallback=browser.new_page(viewport={"width":800,"height":600},reduced_motion="reduce")
+            fallback.route("**/static/ascend/scene.html?*",lambda route: route.abort())
+            fallback.goto(base+"/")
+            expect(fallback.locator(".ascend-hero-title")).to_be_visible(timeout=20000)
+            expect(fallback.locator("html")).to_have_attribute("data-ascend-intro","fallback-timeout")
+            fallback.close()
             page.set_viewport_size({"width":1366,"height":768})
             page.goto(base+"/")
-            page.locator("#cta a[href^='/login']").click()
+            page.locator("#cta a[href^='/login']").click(timeout=20000)
             expect(page.locator("#auth-email")).to_be_visible()
             expect(page.locator(".ascend-planet,.studio-auth-title,[data-cinema-toggle]")).to_have_count(0)
             page.screenshot(path=str(out/"classic-login.png"),full_page=True)
