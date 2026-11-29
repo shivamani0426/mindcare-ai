@@ -12,7 +12,7 @@ const INTRO_SECONDS = 2.4;
 const CLICK_SECONDS = 1.6;
 const ATLAS_CELL = 64;
 const ATLAS_COLUMNS = 16;
-const DEFAULT_COLORS = ['#a6f3fa', '#ea6fe0', '#6fd6f7', '#d351b6', '#5aaef0'];
+const DEFAULT_COLORS = ['#c6ffff', '#ff9def', '#83eaff', '#ff79d9', '#84bbff'];
 const DEFAULT_CHARACTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#$%&*+=<>?!';
 const DEFAULT_FONT = '"Geist Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
 
@@ -436,7 +436,7 @@ const orbit=document.querySelector('.cosmos-home'),toggle=document.querySelector
 let preference=false,transitioning=false;
 try{preference=sessionStorage.getItem('mc-neon-paused')==='1'}catch{}
 const settingsRef={current:{
-colors:DEFAULT_COLORS,characters:DEFAULT_CHARACTERS,fontFamily:DEFAULT_FONT,cellSize:16,depth:8,tilt:25,turn:0,rotation:0,perspective:60,sway:.5,speed:.15,density:.1,trails:.25,glow:.75,flicker:.12,scramble:.5,brightness:.85,fade:.75,aberration:.5,variation:0,opacity:.78,intro:true,mouseInteraction:true,burstOnClick:true,lightMode:false,paused:false,dpr:1
+colors:DEFAULT_COLORS,characters:DEFAULT_CHARACTERS,fontFamily:DEFAULT_FONT,cellSize:16,depth:8,tilt:25,turn:0,rotation:0,perspective:60,sway:.5,speed:.15,density:.14,trails:.25,glow:1.15,flicker:.12,scramble:.5,brightness:1.5,fade:.75,aberration:.5,variation:0,opacity:1,intro:true,mouseInteraction:true,burstOnClick:true,lightMode:false,paused:false,dpr:1
 }};
 const wakeRef={current:null};
 let cleanup=null;
@@ -459,9 +459,9 @@ function startFallback(){
     ctx.clearRect(0,0,w,h);
     for(const p of particles){
       const x=(p.x+Math.sin(time*.13+p.phase)*.025)*w,y=((p.y-time*(.008+.013*p.z))%1+1)%1*h;
-      ctx.globalAlpha=(.12+.38*p.z)*(.65+.35*Math.sin(time*.5+p.phase)**2);
-      ctx.fillStyle=p.color;ctx.font=Math.round(9+8*p.z)+'px monospace';
-      ctx.shadowColor=p.color;ctx.shadowBlur=4*p.z;
+      ctx.globalAlpha=(.32+.56*p.z)*(.78+.22*Math.sin(time*.5+p.phase)**2);
+      ctx.fillStyle=p.color;ctx.font=Math.round(11+9*p.z)+'px monospace';
+      ctx.shadowColor=p.color;ctx.shadowBlur=6*p.z;
       ctx.fillText(DEFAULT_CHARACTERS[(p.char+Math.floor(time*.35+p.phase))%DEFAULT_CHARACTERS.length],x,y);
     }
     ctx.globalAlpha=1;ctx.shadowBlur=0;

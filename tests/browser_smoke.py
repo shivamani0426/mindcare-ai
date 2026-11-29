@@ -101,6 +101,7 @@ try:
         # NeonGlyphs is the only decorative background; the former glow, web,
         # and illustration must not paint over it even with motion enabled.
         page.emulate_media(reduced_motion="no-preference")
+        page.locator("[data-neon-glyphs]").wait_for(state="visible",timeout=15000)
         verify(page.locator("[data-neon-glyphs]").is_visible(), "Neon background visible on registration")
         for selector in (".auth-v2", ".auth-v2-form-panel", ".auth-v2-story"):
             paint=page.locator(selector).evaluate("""el=>({
@@ -113,6 +114,7 @@ try:
                    and paint["before"]=="none" and paint["after"]=="none",
                    "No previous background on "+selector+": "+repr(paint))
         page.emulate_media(reduced_motion="reduce")
+        page.locator("[data-neon-glyphs]").wait_for(state="hidden",timeout=15000)
         verify(page.locator("[data-neon-glyphs]").is_hidden(), "Reduced motion hides background animation")
 
         verify(page.locator('link[href*="auth-world.css"]').count() == 1,
