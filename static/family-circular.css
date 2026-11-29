@@ -1,6 +1,12 @@
 /* Original curved family-photo gallery inspired by React Bits interaction.
    Uses authenticated same-origin images and preserves modal/photo delete actions. */
-body.mc-app-shell .family-gallery-wrap{min-width:0;max-width:100%;margin:0 0 22px}
+/* A flexible photo strip must never determine the intrinsic width of its grid track.
+   In particular 1fr has an automatic minimum, which can expand to the sum of all cards. */
+body.mc-app-shell.patient-cosmos .family-layout{grid-template-columns:minmax(0,1fr);min-width:0;width:100%;max-width:100%}
+body.mc-app-shell .family-layout>section{min-width:0;max-width:100%}
+body.mc-app-shell .family-gallery-wrap{min-width:0;width:100%;max-width:100%;margin:0 0 22px}
+body.mc-app-shell .family-layout .row-heading{flex-wrap:wrap}
+body.mc-app-shell .family-layout .row-heading h2{min-width:0;overflow-wrap:anywhere}
 body.mc-app-shell .family-gallery-top{
   display:flex;justify-content:space-between;align-items:center;gap:14px;
   flex-wrap:wrap;margin:0 0 14px
@@ -17,9 +23,10 @@ body.mc-app-shell .family-gallery-controls button{
 body.mc-app-shell .family-gallery-controls button:hover{background:#3c5651}
 body.mc-app-shell .family-gallery-controls button:disabled{opacity:.4}
 body.mc-app-shell .family-circular-gallery {
+  --family-card-width:clamp(186px,27vw,264px);
   position:relative;display:flex!important;grid-template-columns:none!important;
-  align-items:center;gap:22px;width:100%;max-width:100%;
-  min-height:355px;padding:28px max(20px,calc(50% - 117px)) 38px;
+  align-items:center;gap:22px;width:100%;min-width:0;max-width:100%;
+  min-height:355px;padding:28px max(12px,calc((100% - var(--family-card-width))/2)) 38px;
   overflow-x:auto;overflow-y:hidden;
   overscroll-behavior-x:contain;
   scroll-snap-type:x mandatory;
@@ -28,8 +35,8 @@ body.mc-app-shell .family-circular-gallery {
   touch-action:pan-x pan-y
 }
 body.mc-app-shell .family-circular-gallery .family-card {
-  flex:0 0 clamp(186px,27vw,264px);
-  width:clamp(186px,27vw,264px);
+  flex:0 0 var(--family-card-width);
+  width:var(--family-card-width);
   min-width:0;max-width:none;margin:0;
   scroll-snap-align:center;scroll-snap-stop:always;
   transform:perspective(1000px) rotateY(var(--gallery-angle,0deg))
@@ -56,8 +63,9 @@ body.mc-app-shell .family-circular-gallery .family-card h3{
 body.mc-app-shell .family-circular-gallery .family-card p{margin-bottom:9px}
 @media(max-width:600px){
   body.mc-app-shell .family-circular-gallery{
+    --family-card-width:190px;
     min-height:300px;gap:15px;
-    padding:22px max(12px,calc(50% - 95px)) 27px
+    padding:22px max(12px,calc((100% - var(--family-card-width))/2)) 27px
   }
   body.mc-app-shell .family-circular-gallery .family-card{
     flex-basis:190px;width:190px
