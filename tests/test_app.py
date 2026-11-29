@@ -287,10 +287,10 @@ def test_revoking_caregiver_access_invalidates_video_call(client):
 
 def test_patient_today_checkin_and_edit_same_day(client):
     register(client, "Asha Sharma", "asha@example.org", "patient")
-    assert b"How are you feeling today?" in client.get("/dashboard").data
+    assert b"How are you feeling today?" not in client.get("/dashboard").data
     t = token(client, "/dashboard")
     response = client.post("/wellbeing/check-in", data={"csrf_token":t,"feeling":"happy","note":"Nice morning"}, follow_redirects=True)
-    assert response.status_code == 200 and b"check-in is saved" in response.data
+    assert response.status_code == 200 and b"check-in was saved" in response.data
     response = client.post("/wellbeing/check-in", data={"csrf_token":t,"feeling":"need_help","note":"Please call"}, follow_redirects=True)
     assert b"does not send an alert" in response.data
     with app.app_context():
@@ -326,7 +326,7 @@ def test_patient_settings_persist_and_restrict_caregivers(client):
     response=client.post("/settings",data={"csrf_token":t,"language":"kn","large_text":"on","high_contrast":"on","reduced_motion":"on"},follow_redirects=True)
     assert response.status_code==200
     content=client.get("/dashboard").data.decode("utf-8")
-    assert "ಇಂದಿನ ದಿನ" in content and 'high-contrast' in content and 'reduced-motion' in content
+    assert "ನಮಸ್ಕಾರ" in content and 'high-contrast' in content and 'reduced-motion' in content
     with app.app_context():
         p=PatientPreference.query.one()
         assert p.language=="kn" and p.large_text and p.high_contrast and p.reduced_motion
@@ -419,8 +419,8 @@ def test_whatsapp_chat_url_does_not_guess_non_indian_country_code(phone, expecte
 def test_simple_dashboard_persists_and_returns_to_full_view(client):
     register(client, "Patient Asha", "simple@example.org", "patient")
     full = client.get("/dashboard")
-    assert b"patient-mode-shortcut" in full.data
-    assert b"Your activity" in full.data
+    assert b"data-cosmos-orbit" in full.data
+    assert b"Your activity" not in full.data
     bad = client.post("/patient/view-mode", data={
         "csrf_token": token(client, "/dashboard"), "simplified": "sometimes"})
     assert bad.status_code == 400
@@ -428,16 +428,16 @@ def test_simple_dashboard_persists_and_returns_to_full_view(client):
         "csrf_token": token(client, "/dashboard"), "simplified": "1"},follow_redirects=True)
     assert response.status_code == 200
     assert b"simple-dashboard" in response.data
-    assert b"simple-feelings" in response.data
+    assert b"simple-feelings" not in response.data
     assert b"Your activity" not in response.data
-    assert b"href=\"tel:112\"" in response.data
+    assert b'href="tel:112"' in client.get("/help").data
     assert b"patient-notifications.js" in response.data
     logout(client)
     login(client, "simple@example.org")
     assert b"simple-dashboard" in client.get("/dashboard").data
     response = client.post("/patient/view-mode", data={
         "csrf_token": token(client, "/dashboard"), "simplified": "0"},follow_redirects=True)
-    assert b"patient-mode-shortcut" in response.data
+    assert b"data-cosmos-orbit" in response.data
     assert b"simple-dashboard" not in response.data
 
 
@@ -545,10 +545,10 @@ def test_need_support_shows_explicit_contact_action_not_false_alert(client):
         "csrf_token":token(client,"/dashboard"),"feeling":"need_help"
     },follow_redirects=True)
     assert result.status_code == 200
-    assert b"support-help-box" in result.data
-    assert b"wa.me/919876543210" in result.data
-    assert b"did not notify anyone" in result.data
-    assert b"patient-mode-shortcut" in result.data
+    assert b"support-help-box" not in result.data
+    assert b"wa.me/919876543210" in client.get("/help").data
+    assert b"does not send an alert" in result.data
+    assert b"data-cosmos-orbit" in result.data
     with app.app_context():
         from app import WellbeingCheck
         assert WellbeingCheck.query.one().feeling == "need_help"
@@ -557,11 +557,11 @@ def test_need_support_shows_explicit_contact_action_not_false_alert(client):
 def test_patient_language_labels_are_localized_on_all_major_pages(client):
     register(client, "Patient Asha", "translation@example.org", "patient")
     for locale, examples in {
-        "hi": [("dashboard", "आपकी गतिविधि"),("reminders", "प्यार से याद दिलाना"),
-               ("games", "आराम से खेलें"),("family", "परिचित चेहरे, प्यारी यादें"),
+        "hi": [("dashboard", "नमस्ते"),("reminders", "प्यार से याद दिलाना"),
+               ("games", "थोड़ा खेलें"),("family", "परिचित चेहरे, प्यारी यादें"),
                ("help", "व्हाट्सऐप पर परिवार को कॉल करें"),("settings", "हिन्दी")],
-        "kn": [("dashboard", "ನಿಮ್ಮ ಚಟುವಟಿಕೆ"),("reminders", "ಮೃದುವಾದ ಜ್ಞಾಪನೆಗಳು"),
-               ("games", "ನಿಮ್ಮ ವೇಗದಲ್ಲಿ ಆಡಿ"),("family", "ಪರಿಚಿತ ಮುಖಗಳು, ಸಿಹಿ ನೆನಪುಗಳು"),
+        "kn": [("dashboard", "ನಮಸ್ಕಾರ"),("reminders", "ಮೃದುವಾದ ಜ್ಞಾಪನೆಗಳು"),
+               ("games", "ಸ್ವಲ್ಪ ಆಟ ಆಡೋಣ"),("family", "ಪರಿಚಿತ ಮುಖಗಳು, ಸಿಹಿ ನೆನಪುಗಳು"),
                ("help", "ವಾಟ್ಸಾಪ್‌ನಲ್ಲಿ ಕುಟುಂಬಕ್ಕೆ ಕರೆ ಮಾಡಿ"),("settings", "ಕನ್ನಡ")]
     }.items():
         update=client.post("/settings",data={"csrf_token":token(client,"/settings"),
@@ -625,8 +625,8 @@ def test_simple_mode_retains_uncompleted_reminders_after_due_time(client):
         "csrf_token":token(client,"/dashboard"), "simplified":"1"
     },follow_redirects=True)
     assert response.status_code == 200
-    assert b"Early morning breakfast" in response.data
-    assert b"simple-next-time" in response.data
+    assert b"Early morning breakfast" in client.get("/reminders").data
+    assert client.get("/api/reminders/today").json["reminders"][0]["done"] is False
 
 
 def test_patient_pref_translation_and_reminder_alert_scripts_remain_available(client):
@@ -641,7 +641,7 @@ def test_patient_pref_translation_and_reminder_alert_scripts_remain_available(cl
     },follow_redirects=True)
     assert response.status_code == 200
     assert b"reduced-motion" in client.get("/dashboard").data
-    assert "ನನ್ನ ಮುಂದಿನ ಜ್ಞಾಪನೆ" in client.get("/dashboard").get_data(as_text=True)
+    assert "ನನ್ನ ಜ್ಞಾಪನೆಗಳು" in client.get("/dashboard").get_data(as_text=True)
 
 
 # Caregiver Dashboard 2.0: consent, daily summaries, wellbeing and reviews.
@@ -800,35 +800,20 @@ def test_caregiver_v2_multiple_patients_have_independent_states(client):
         "csrf_token": token(client, "/dashboard")}).status_code == 404
 
 
-def test_one_tap_need_support_is_obvious_in_both_patient_views(client):
+def test_orbit_dashboard_only_four_actions_in_both_patient_views(client):
     register(client, "Patient Leela", "quick-support-patient@example.org", "patient")
-    full = client.get("/dashboard")
-    assert full.status_code == 200
-    assert full.data.count(b'data-quick-support-button') == 1
-    assert b'quick_support" value="1"' in full.data
-    assert b'I need support' in full.data
-    assert b"when they open MindCare" in full.data
-    assert b'data-patient-today' in full.data
-    assert b"patient-mode-shortcut" in full.data
-    # No need to find a radio choice or fill a note to ask for support.
-    submitted = client.post("/wellbeing/check-in", data={
-        "csrf_token": token(client, "/dashboard"),
-        "quick_support": "1", "feeling": "need_help"
-    }, follow_redirects=True)
-    assert submitted.status_code == 200
-    assert b'patient-support-quick-saved' in submitted.data
-    assert b'support-help-box' in submitted.data
-    with app.app_context():
-        assert WellbeingCheck.query.one().feeling == "need_help"
-    simple = client.post("/patient/view-mode", data={
-        "csrf_token": token(client, "/dashboard"), "simplified": "1"
-    }, follow_redirects=True)
-    assert simple.status_code == 200
-    assert b"simple-dashboard" in simple.data
-    assert simple.data.count(b'data-quick-support-button') == 1
-    assert b'quick_support" value="1"' in simple.data
-    assert b'patient-support-quick-saved' in simple.data
-    assert b'href="tel:112"' in simple.data
+    for simplified in ("0", "1"):
+        response = client.post("/patient/view-mode", data={
+            "csrf_token": token(client, "/dashboard"), "simplified": simplified
+        }, follow_redirects=True)
+        assert response.status_code == 200
+        assert response.data.count(b'data-orbit-item=') == 4
+        for path in (b'/games', b'/family', b'/reminders', b'/help'):
+            assert b'href="' + path + b'"' in response.data
+        assert b'id="invite-code"' in response.data
+        for removed in (b'data-quick-support-button', b'wellbeing-form', b'simple-checkin', b'patient-top-tiles', b'mc-app-hero-art'):
+            assert removed not in response.data
+    assert b'href="tel:112"' in client.get("/help").data
 
 
 def test_one_tap_support_preserves_patient_note_and_reopens_caregiver_queue(client):
@@ -876,7 +861,7 @@ def test_one_tap_support_preserves_patient_note_and_reopens_caregiver_queue(clie
         "quick_support": "1", "feeling": "need_help"
     }, follow_redirects=True)
     assert one_tap.status_code == 200
-    assert b'patient-support-quick-saved' in one_tap.data
+    assert b'does not send an alert' in one_tap.data
     with app.app_context():
         from app import CaregiverSupportReview
         record = WellbeingCheck.query.filter_by(patient_id=patient_id).one()
@@ -895,9 +880,9 @@ def test_one_tap_support_preserves_patient_note_and_reopens_caregiver_queue(clie
 
 
 @pytest.mark.parametrize("lang,text", [
-    ("en","I need support"),("hi","मुझे मदद चाहिए"),("kn","ನನಗೆ ಸಹಾಯ ಬೇಕು")
+    ("en","Call someone you trust"),("hi","भरोसेमंद व्यक्ति को कॉल करें"),("kn","ನಂಬಿಕೆಯ ವ್ಯಕ್ತಿಗೆ ಕರೆ ಮಾಡಿ")
 ])
-def test_quick_support_button_is_translated_for_patient(client,lang,text):
+def test_trusted_call_button_is_translated_for_patient(client,lang,text):
     register(client,"Patient Leela",f"quick-language-{lang}@example.org","patient")
     updated=client.post("/settings",data={
         "csrf_token":token(client,"/settings"),"language":lang
@@ -1020,7 +1005,7 @@ def test_account_link_and_new_google_role_selection_never_override_existing_user
         "name":"Patient Leela","role":"patient"
     },follow_redirects=True)
     assert created.status_code==200
-    assert b"patient-mode-shortcut" in created.data
+    assert b"data-cosmos-orbit" in created.data
     with app.app_context():
         assert ExternalIdentity.query.one().provider=="google"
         assert User.query.one().invite_code
@@ -1063,11 +1048,11 @@ def test_dark_landing_does_not_replace_private_patient_caregiver_or_auth_ui(clie
     register(client, "Patient Tia", "world-patient@example.org", "patient")
     patient = client.get("/dashboard")
     assert patient.status_code == 200
-    assert b"patient-mode-shortcut" in patient.data
+    assert b"data-cosmos-orbit" in patient.data
     assert b'id="milo-roamer"' not in patient.data
-    assert b'data-quick-support-button' in patient.data
+    assert b'data-quick-support-button' not in patient.data
     assert b'landing-world.js' not in patient.data
-    assert b'class="site-header"' in patient.data
+    assert b'class="site-header"' not in patient.data
     assert client.get("/").location.endswith("/dashboard")
     logout(client)
     login_form = client.get("/login")
@@ -1085,7 +1070,7 @@ def test_dark_landing_does_not_replace_private_patient_caregiver_or_auth_ui(clie
 
 
 @pytest.mark.parametrize("role,main_marker",[
-    ("patient",'class="welcome-banner"'),
+    ("patient",'data-cosmos-orbit'),
     ("caregiver",'class="caregiver-v2"')
 ])
 def test_real_logged_in_application_receives_new_visual_design_without_changing_roles(client,role,main_marker):
@@ -1095,15 +1080,19 @@ def test_real_logged_in_application_receives_new_visual_design_without_changing_
     html=response.get_data(as_text=True)
     assert "mc-app-shell" in html
     assert "app-world.css" in html
-    assert "mindcare-world.svg" in html
-    assert 'class="mc-app-breadcrumb"' in html
     assert main_marker in html
-    assert 'class="site-header"' in html
-    assert 'class="site-footer"' in html
+    if role == "caregiver":
+        assert "mindcare-world.svg" in html
+        assert 'class="mc-app-breadcrumb"' in html
+        assert 'class="site-header"' in html
+        assert 'class="site-footer"' in html
+    else:
+        assert 'class="site-header"' not in html
+        assert 'class="site-footer"' not in html
     assert "auth-world.css" not in html
     assert "landing-world.css" not in html
     if role == "patient":
-        assert 'data-quick-support-button' in html
+        assert 'data-quick-support-button' not in html
         assert 'id="milo-roamer"' not in html
         for path in ("/games","/reminders","/family","/help","/settings"):
             page=client.get(path)
@@ -1136,10 +1125,10 @@ def test_patient_simple_view_preserves_support_emergency_and_dark_ui(client):
     },follow_redirects=True)
     assert toggled.status_code == 200
     assert b'simple-dashboard' in toggled.data
-    assert b'mc-app-hero-art' in toggled.data
+    assert b'mc-app-hero-art' not in toggled.data
     assert b'app-world.css' in toggled.data
-    assert b'data-quick-support-button' in toggled.data
-    assert b'href="tel:112"' in toggled.data
+    assert b'data-quick-support-button' not in toggled.data
+    assert b'href="tel:112"' in client.get('/help').data
 
 
 # v1.0.0 security hardening: safe, disposable SQLite auth-throttle regressions.

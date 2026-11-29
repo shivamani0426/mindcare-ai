@@ -81,12 +81,10 @@ try:
         invite = patient.locator("#invite-code").inner_text().strip()
         verify(len(invite) == 8, "Patient can share approved connection code")
 
-        patient.locator('input[type="radio"][name="feeling"][value="need_help"]').check()
-        patient.locator('textarea[name="note"]').fill("Please call me when you can.")
-        patient.locator('.wellbeing-form button[type="submit"]').click()
-        patient.wait_for_url("**/dashboard*")
-        verify(patient.locator(".support-help-box").count() == 1,
-               "Patient receives explicit contact guidance, no false alert")
+        # Seed a historical support record via the existing authenticated API, not a removed UI.
+        csrf=patient.locator('meta[name="csrf-token"]').get_attribute("content")
+        response=patient.request.post(url+"/wellbeing/check-in",form={"csrf_token":csrf,"feeling":"need_help","note":"Please call me when you can."})
+        verify(response.ok, "Historical support record remains compatible")
 
         patient.goto(url + "/reminders")
         form = patient.locator(".add-panel form")
@@ -143,6 +141,7 @@ try:
                "Pending caregiver cannot view patient check-ins")
 
         patient.goto(url + "/dashboard")
+        patient.locator("#cosmos-connection summary").click()
         patient.locator('.pending-requests form[action*="/approve/"] button').click()
         patient.wait_for_url("**/dashboard")
         caregiver.reload()
@@ -218,15 +217,16 @@ try:
                "Reviewed support entry leaves outstanding queue")
 
         patient.goto(url + "/dashboard")
-        patient.locator('input[type="radio"][name="feeling"][value="need_help"]').check()
-        patient.locator('textarea[name="note"]').fill("Updated support request")
-        patient.locator('.wellbeing-form button[type="submit"]').click()
-        patient.wait_for_url("**/dashboard*")
+        # Seed a historical support record via the existing authenticated API, not a removed UI.
+        csrf=patient.locator('meta[name="csrf-token"]').get_attribute("content")
+        response=patient.request.post(url+"/wellbeing/check-in",form={"csrf_token":csrf,"feeling":"need_help","note":"Updated support request"})
+        verify(response.ok, "Historical support record remains compatible")
         caregiver.reload()
         verify(caregiver.locator(".caregiver-support-item").count() == 1,
                "Updated patient request reopens caregiver review")
 
         patient.goto(url + "/dashboard")
+        patient.locator("#cosmos-connection summary").click()
         patient.once("dialog", lambda dialog: dialog.accept())
         patient.locator('.pending-requests form[action*="/revoke/"] button').click()
         patient.wait_for_url("**/dashboard")
