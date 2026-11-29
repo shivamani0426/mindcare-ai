@@ -124,10 +124,13 @@ try:
         caregiver.wait_for_timeout(250)
         after = orbit.locator("[data-orbit-item]").first.evaluate("(el)=>el.style.transform")
         verify(before != after, "Caregiver actions orbit continuously")
-        orbit.get_by_role("link", name="Connect patient").click(force=True)
+        caregiver.locator("[data-orbit-pause]").click()
+        orbit.get_by_role("link", name="Connect patient").click()
+
         caregiver.wait_for_function("() => location.hash === '#connect-patient' && !document.querySelector('.cosmos-expansion')")
         verify(caregiver.locator("#connect-patient").evaluate("(el)=>document.activeElement===el"),
                "Orbit selection expands and focuses the existing patient connection form")
+        caregiver.evaluate("history.replaceState(null, '', location.pathname)")
         caregiver.emulate_media(reduced_motion="reduce")
         caregiver.reload()
         verify(caregiver.locator(".mc-flight-curtain, .mc-flight-skip").count() == 0,
