@@ -43,6 +43,8 @@ with tempfile.TemporaryDirectory(prefix="mc-ascend-") as tmp:
             assert float(frame.locator("canvas").get_attribute("data-world-scale"))==2.15
             expect(frame.locator("canvas")).to_have_attribute("data-earth-drawn","true")
             expect(frame.locator("canvas")).to_have_attribute("data-entry-opacity","1")
+            expect(frame.locator("canvas")).to_have_attribute("data-landing-glyph-count","112")
+            expect(frame.locator("canvas")).to_have_attribute("data-landing-glyph-drawn","false")
             page.screenshot(path=str(out/"hero.png"))
             page.set_viewport_size({"width":1440,"height":1026})
             page.wait_for_timeout(800)
@@ -86,6 +88,19 @@ with tempfile.TemporaryDirectory(prefix="mc-ascend-") as tmp:
             assert int(ac.get_attribute("data-frames"))>start_frame
             expect(animated.locator("html")).to_have_attribute("data-ascend-intro","complete",timeout=15000)
             expect(animated.locator(".ascend-hero-title")).to_be_visible()
+            expect(ac).to_have_attribute("data-landing-glyph-count","112")
+            expect(ac).to_have_attribute("data-landing-glyph-drawn","true",timeout=20000)
+            glyph_frames=int(ac.get_attribute("data-landing-glyph-frames"))
+            animated.locator(".ascend-nav [data-ascend-motion]").click()
+            animated.wait_for_timeout(500)
+            paused_frames=int(ac.get_attribute("data-landing-glyph-frames"))
+            animated.wait_for_timeout(500)
+            assert int(ac.get_attribute("data-landing-glyph-frames"))==paused_frames
+            animated.locator(".ascend-nav [data-ascend-motion]").click()
+            for _ in range(40):
+                if int(ac.get_attribute("data-landing-glyph-frames"))>paused_frames: break
+                animated.wait_for_timeout(200)
+            assert int(ac.get_attribute("data-landing-glyph-frames"))>paused_frames
             animated.screenshot(path=str(out/"animated-hero.png"))
             animated.evaluate("scrollTo(0,(document.documentElement.scrollHeight-innerHeight)*.32)")
             for _ in range(100):

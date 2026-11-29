@@ -138,3 +138,6 @@ html.ascend-earth-first .ascend-landing .ascend-page{visibility:hidden;pointer-e
 html[data-ascend-intro="complete"] .ascend-landing .ascend-page{animation:ascend-copy-arrival .65s ease-out both}
 @keyframes ascend-copy-arrival{from{opacity:0}to{opacity:1}}
 @media(prefers-reduced-motion:reduce),(forced-colors:active){html[data-ascend-intro="complete"] .ascend-landing .ascend-page{animation:none}}
+
+/* Keep the navigation above the upward-translated hero text at short viewport heights. */
+.ascend-nav{position:relative;z-index:3}
