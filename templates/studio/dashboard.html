@@ -70,11 +70,6 @@
 <article class="connection-card"><span>💛</span><h3>{{ tr('dash_loved') }}</h3><p>{{ tr('dash_invite_explain') }}</p><div class="code-share"><strong id="invite-code">{{ me.invite_code }}</strong><button type="button" class="copy-code" data-copy="{{ me.invite_code }}">{{ tr('dash_copy') }}</button></div>{% if pending_links %}<div class="pending-requests"><strong>{{ tr('dash_pending') }}</strong>{% for item in pending_links %}<form method="post" action="{{ url_for('caregiver_approve', link_id=item.link.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><span>{{ item.caregiver.name }}</span><button class="button button-primary button-small">{{ tr('dash_approve') }}</button></form>{% endfor %}</div>{% endif %}{% if approved_links %}<div class="pending-requests"><strong>{{ tr('dash_approved') }}</strong>{% for item in approved_links %}<form method="post" action="{{ url_for('caregiver_revoke', link_id=item.link.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><span>{{ item.caregiver.name }}</span><button class="delete-link" type="submit" data-confirm="Remove this caregiver’s access?">{{ tr('dash_revoke') }}</button></form>{% endfor %}</div>{% endif %}</article><article class="patient-quick editorial-section"><h2>{{ tr('help_title') }}</h2>
     <p>{{ tr('help_sub') }}</p><a class="button button-danger button-lg button-block" href="{{ url_for('patient_help') }}">☎ {{ tr('quick_help') }}</a>
     <a class="button button-outline button-block" href="{{ url_for('patient_settings') }}">⚙ {{ tr('open_settings') }}</a>
-    <p class="clinical-note">{{ tr('emergency_note') }}</p></article>
-<form method="post" action="{{ url_for('patient_view_mode') }}" class="patient-mode-shortcut">
-  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-  <input type="hidden" name="simplified" value="1">
-  <span>{{ tr('simple_mode_intro') }}</span>
-  <button type="submit" class="button button-outline">{{ tr('simple_enable') }} →</button>
-</form>
+    <a class="button button-outline" href="tel:112">{{ tr('india_emergency') }} 112</a><p class="clinical-note">{{ tr('emergency_note') }}</p></article>
+
 </div></section></div>

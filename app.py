@@ -329,10 +329,8 @@ def patient_preferences(user):
 
 
 def is_simple_view(user):
-    if not user or user.role != "patient":
-        return False
-    mode = db.session.get(PatientViewMode, user.id)
-    return bool(mode and mode.simplified)
+    # Legacy saved flags are deliberately ignored; the editorial workspace is universal.
+    return False
 
 
 def t_for(preference):
@@ -1009,8 +1007,6 @@ def dashboard():
                    now_minute=current_minute,
                    suggested=list(GAMES.items())[:5], pending_links=pending_links,
                    approved_links=approved_links, support_contact=support_contact, support_url=support_url)
-    if is_simple_view(current_user()):
-        return render_template("dashboard_simple.html", **context)
     return render_template("dashboard.html", **context)
 
 
@@ -1018,7 +1014,7 @@ def dashboard():
 @app.route("/patient/view-mode", methods=["POST"])
 @require_login("patient")
 def patient_view_mode():
-    """Opt-in low-distraction dashboard; switching back is always visible."""
+    """Compatibility endpoint for stale forms; always return to the approved workspace."""
     requested = request.form.get("simplified")
     if requested not in ("1", "0"):
         abort(400, "Choose a valid view mode.")
@@ -1026,7 +1022,7 @@ def patient_view_mode():
     if not mode:
         mode = PatientViewMode(patient_id=current_user().id)
         db.session.add(mode)
-    mode.simplified = requested == "1"
+    mode.simplified = False
     db.session.commit()
     return redirect(url_for("dashboard"))
 
@@ -1165,7 +1161,7 @@ def patient_settings():
         if not mode:
             mode = PatientViewMode(patient_id=current_user().id)
             db.session.add(mode)
-        mode.simplified = request.form.get("simplified_mode") == "on"
+        mode.simplified = False
         db.session.commit()
         flash(t_for(patient_preferences(current_user()))("flash_settings_saved"), "success")
         return redirect(url_for("patient_settings"))

@@ -32,7 +32,7 @@ thread = threading.Thread(target=server.serve_forever, daemon=True)
 thread.start()
 url = "http://127.0.0.1:" + str(server.socket.getsockname()[1])
 results = []
-STUDIO = os.getenv("MC_STUDIO_TEST") == "1"
+STUDIO = True
 
 
 def verify(condition, message):
