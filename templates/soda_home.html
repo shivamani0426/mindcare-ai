@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% block title %}Care in motion{% endblock %}
+{% block body_class %}soda-landing{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='soda-world.css') }}">
+<script type="module" src="{{ url_for('static', filename='soda-world.js') }}"></script>
+{% endblock %}
+{% block content %}
+<section class="soda-world" data-soda-world data-scene="0" data-paused="false">
+ <div class="soda-bubbles" aria-hidden="true"></div>
+ <header class="soda-header">
+  <a class="soda-brand" href="{{ url_for('home', soda=1) }}"><span class="soda-brand-mark" aria-hidden="true">✦</span> MindCare <b>AI</b></a>
+  <nav class="soda-nav" aria-label="Explore MindCare">
+   {% for label in ['Home','Brain games','Memories','Reminders','Caregivers','Video calls'] %}
+   <button type="button" data-soda-index="{{ loop.index0 }}" {% if loop.first %}aria-current="true"{% endif %}>{{ label }}</button>
+   {% endfor %}
+  </nav>
+  <a class="soda-sign" href="{{ url_for('login', soda=1) }}">Sign in <span aria-hidden="true">↗</span></a>
+ </header>
+ <div class="soda-stage">
+  <div class="soda-particles" aria-hidden="true"></div>
+  <div class="soda-product" aria-hidden="true"><span class="soda-fallback">♡</span><canvas data-soda-canvas hidden></canvas></div>
+  <div class="soda-left">
+   <p class="soda-eyebrow" data-soda-kicker>01 / EVERY MEMORY MATTERS</p>
+   <h1 data-soda-title>Care.<br><em>Always.</em></h1>
+   <p class="soda-description" data-soda-description>A little care changes everything. Support your memory, find comforting routines and stay close to the people who matter.</p>
+   <a class="soda-cta" data-soda-cta href="{{ url_for('register', soda=1) }}" data-register="{{ url_for('register', soda=1) }}" data-login="{{ url_for('login', soda=1) }}">Get started <span aria-hidden="true">+</span></a>
+   <div class="soda-note"><span aria-hidden="true">✧</span><div><small>DESIGNED FOR CONNECTION</small><strong>Every small step matters.</strong></div></div>
+  </div>
+  <div class="soda-right">
+   <div class="soda-carousel" aria-label="Next experiences">
+    <p class="soda-eyebrow">EXPLORE YOUR WORLD</p>
+    <div class="soda-cards">
+     <button class="soda-card" type="button" data-soda-card="0"><span class="soda-mini">♡</span><strong>Home</strong><small>01 / CARE</small></button>
+     <button class="soda-card" type="button" data-soda-card="1"><span class="soda-mini">◇</span><strong>Brain games</strong><small>02 / PLAY</small></button>
+    </div>
+    <div class="soda-arrows"><button type="button" data-soda-prev aria-label="Previous experience">←</button><span data-soda-count aria-live="polite">01 / 06</span><button type="button" data-soda-next aria-label="Next experience">→</button></div>
+   </div>
+   <p class="soda-side-title" data-soda-side>Brighter<br><em>days.</em></p>
+  </div>
+ </div>
+ <footer class="soda-footer"><a href="{{ url_for('home', soda=0, cinema=0) }}">Classic view</a><button type="button" data-soda-motion aria-pressed="false">Pause motion</button><span>Supportive, non-diagnostic care. Not an emergency service.</span></footer>
+ <noscript><p class="soda-nojs">Explore the <a href="{{ url_for('home', soda=0) }}">classic site</a> or <a href="{{ url_for('login') }}">sign in</a>.</p></noscript>
+</section>
+{% endblock %}
