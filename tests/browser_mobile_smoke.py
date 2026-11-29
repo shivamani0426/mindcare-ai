@@ -30,60 +30,11 @@ with tempfile.TemporaryDirectory(prefix="mindcare-mobile-") as tmp:
                 page = ctx.new_page()
                 errors = []
                 page.on("pageerror", lambda error: errors.append(str(error)))
-                page.emulate_media(reduced_motion="no-preference")
-                page.add_init_script("""(() => {
-                    window.__mobileComet={starts:[],ends:[]};
-                    document.addEventListener('mindcare:comet-started',e=>{
-                        const el=document.getElementById('mc-carpet-intro');
-                        window.__mobileComet.starts.push({...e.detail,
-                            particles:el.querySelectorAll('.mc-comet-spark').length,
-                            filter:getComputedStyle(el.querySelector('.mc-comet-blade')).filter,
-                            covered:document.querySelector('.mc-world-root').inert});
-                    });
-                    document.addEventListener('mindcare:comet-finished',e=>window.__mobileComet.ends.push(e.detail));
-                })()""")
-                page.goto(base + "/?ascend=0")
-                portal = page.locator("#mc-carpet-intro")
-                portal.wait_for(state="hidden", timeout=6000)
-                trace = page.evaluate("window.__mobileComet")
-                assert len(trace["starts"]) == 1 and len(trace["ends"]) == 1, (engine, trace)
-                start = trace["starts"][0]
-                assert start["covered"] and start["particles"] == 14 and start["filter"] == "none", (engine, trace)
-                assert start["x0"] > 0 > start["x1"] and start["y0"] < 0 < start["y1"] and start["travel"] <= 500, (engine, trace)
-                assert trace["ends"][0]["reason"] in ("complete","deadline") and trace["ends"][0]["elapsed"] < 4000, (engine, trace)
-                assert page.locator("#mc-carpet-enter,#mc-carpet-skip,.mc-comet-spark").count() == 0
-                assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 3")
-                print(engine, device, "automatic comet:", trace, flush=True)
-                assert page.locator(".mc-hero-enter").is_visible()
-                assert not page.locator(".mc-world-root").evaluate("el => el.inert")
-                page.evaluate("window.MindcareGravity=undefined")
-                page.evaluate("window.__portalNode = document.getElementById(\"mc-vortex\")")
-                page.evaluate("""() => {
-                    window.__openingTerminal = null;
-                    window.__motionPhases = [];
-                    document.addEventListener("mindcare:vortex-motion", event => {
-                        const scene = document.querySelector(".mc-vacuum-scene");
-                        const a = scene.getAnimations()[0];
-                        const b = document.querySelector(".mc-vortex-space").getAnimations()[0];
-                        window.__motionPhases.push({phase:event.detail.phase, shared:a.startTime === b.startTime, duration:a.effect.getTiming().duration,path:a.effect.getKeyframes().map(k=>({transform:k.transform,offset:k.computedOffset}))});
-                    });
-                    document.addEventListener('mindcare:vortex-opened', event => {
-                        window.__openingTerminal = event.detail;
-                    });
-                }""")
-                page.locator(".mc-hero-enter").click()
-                assert page.locator("#mc-vortex").is_visible()
-                page.wait_for_url("**/login", timeout=10000)
-                assert page.evaluate("window.__portalNode === document.getElementById('mc-vortex')")
-                terminal = page.evaluate("window.__openingTerminal")
-                assert terminal is not None and terminal["landingOpacity"] <= .01 and abs(terminal["portalScale"] - 1) <= .01, (engine, "incomplete synchronized opening", terminal)
-                page.wait_for_function("() => !document.documentElement.classList.contains('mc-vortex-arriving')", timeout=10000)
-                assert page.locator("#auth-email").is_visible()
-                assert page.locator("#mc-vortex").is_hidden()
-                phases = page.evaluate("window.__motionPhases")
-                assert [phase["phase"] for phase in phases] == ["absorbing", "emitting"] and all(phase["shared"] and phase["duration"] == 1650 for phase in phases), (engine, phases)
-                assert len(phases[0]["path"]) == 33 and len(phases[1]["path"]) == 33 and all(a["transform"] == b["transform"] and abs(a["offset"] + b["offset"] - 1) < .00001 for a,b in zip(phases[0]["path"],reversed(phases[1]["path"]))), (engine, "spiral must reverse exactly")
-                page.emulate_media(reduced_motion="reduce")
+                ctx.route("**/static/ascend/scene.html*", lambda route: route.abort())
+                page.goto(base+"/?cinema=1")
+                assert page.locator(".ascend-hero-title").is_visible()
+                assert page.locator("#mc-vortex,.mc-world-hero").count()==0
+                assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+3")
                 page.goto(base + "/register")
                 assert page.locator("#main").get_attribute("tabindex") == "-1"
                 assert page.locator(".skip").count() == 1
@@ -92,7 +43,7 @@ with tempfile.TemporaryDirectory(prefix="mindcare-mobile-") as tmp:
                 page.locator('input[name="name"]').fill("Synthetic " + role)
                 page.locator('input[name="email"]').fill(role + "@example.invalid")
                 page.locator('input[name="password"]').fill("demo-only-strong-password-2026")
-                page.locator(f'input[name="role"][value="{role}"]').check(force=True)
+                page.locator(f'label.auth-role-choice:has(input[value="{role}"])').click()
                 page.get_by_role("button", name="Create my account", exact=False).click()
                 page.wait_for_url("**/dashboard")
                 paths = ["/dashboard", "/reminders", "/family", "/account/security"]
@@ -103,6 +54,7 @@ with tempfile.TemporaryDirectory(prefix="mindcare-mobile-") as tmp:
                     assert response.status == 200, (engine, path, response.status)
                     page.wait_for_load_state("domcontentloaded")
                     assert page.locator("#main").is_visible()
+                    assert page.locator("[data-ascend-toggle],[data-cinema-toggle],.simple-dashboard").count()==0
                     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 3"), (engine, path)
                     assert page.evaluate("matchMedia('(prefers-reduced-motion: reduce)').matches")
                 assert not errors, (engine, errors)

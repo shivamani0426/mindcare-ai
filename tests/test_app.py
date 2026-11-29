@@ -416,47 +416,43 @@ def test_whatsapp_chat_url_does_not_guess_non_indian_country_code(phone, expecte
     assert whatsapp_chat_url(phone) == expected
 
 
-def test_simple_dashboard_persists_and_returns_to_full_view(client):
+def test_legacy_simple_preference_cannot_restore_retired_dashboard(client):
     register(client, "Patient Asha", "simple@example.org", "patient")
-    full = client.get("/dashboard")
-    assert b"patient-mode-shortcut" in full.data
-    assert b"Your activity" in full.data
-    bad = client.post("/patient/view-mode", data={
-        "csrf_token": token(client, "/dashboard"), "simplified": "sometimes"})
+    from app import PatientViewMode
+    with app.app_context():
+        user = User.query.filter_by(email="simple@example.org").one()
+        mode = db.session.get(PatientViewMode, user.id)
+        if not mode:
+            mode = PatientViewMode(patient_id=user.id)
+            db.session.add(mode)
+        mode.simplified = True
+        db.session.commit()
+    client.set_cookie("mcLayout", "classic")
+    for route in ("/dashboard", "/dashboard?ascend=0", "/dashboard?cinema=1"):
+        html=client.get(route).data
+        assert b"editorial-journal" in html and b"simple-dashboard" not in html
+        assert b"data-quick-support-button" in html
+        assert b"href=\"tel:112\"" in html
+        assert b"data-ascend-toggle" not in html and b"data-cinema-toggle" not in html
+    bad = client.post("/patient/view-mode", data={"csrf_token":token(client,"/dashboard"),"simplified":"sometimes"})
     assert bad.status_code == 400
-    response = client.post("/patient/view-mode", data={
-        "csrf_token": token(client, "/dashboard"), "simplified": "1"},follow_redirects=True)
-    assert response.status_code == 200
-    assert b"simple-dashboard" in response.data
-    assert b"simple-feelings" in response.data
-    assert b"Your activity" not in response.data
-    assert b"href=\"tel:112\"" in response.data
-    assert b"patient-notifications.js" in response.data
+    response=client.post("/patient/view-mode",data={"csrf_token":token(client,"/dashboard"),"simplified":"1"},follow_redirects=True)
+    assert b"editorial-journal" in response.data
     logout(client)
-    login(client, "simple@example.org")
-    assert b"simple-dashboard" in client.get("/dashboard").data
-    response = client.post("/patient/view-mode", data={
-        "csrf_token": token(client, "/dashboard"), "simplified": "0"},follow_redirects=True)
-    assert b"patient-mode-shortcut" in response.data
-    assert b"simple-dashboard" not in response.data
+    login(client,"simple@example.org")
+    assert b"editorial-journal" in client.get("/dashboard").data
 
 
-def test_simple_mode_settings_and_caregiver_separation(client):
-    register(client, "Patient Asha", "simple-prefs@example.org", "patient")
-    response = client.post("/settings", data={
-        "csrf_token": token(client, "/settings"), "language": "hi",
-        "large_text": "on", "simplified_mode": "on", "high_contrast":"on",
-    }, follow_redirects=True)
-    assert response.status_code == 200
-    assert b'name="simplified_mode" checked' in response.data
-    assert "आसान मरीज डैशबोर्ड" in response.get_data(as_text=True)
-    assert "मेरी याद दिलाने वाली बातें" in client.get("/dashboard").get_data(as_text=True)
+def test_accessibility_settings_keep_editorial_and_caregiver_separation(client):
+    register(client,"Patient Asha","simple-prefs@example.org","patient")
+    response=client.post("/settings",data={"csrf_token":token(client,"/settings"),"language":"hi","large_text":"on","simplified_mode":"on","high_contrast":"on"},follow_redirects=True)
+    assert response.status_code==200 and b'name="simplified_mode"' not in response.data
+    html=client.get("/dashboard").get_data(as_text=True)
+    assert "editorial-journal" in html and "large-text" in html and "high-contrast" in html
+    assert "नमस्ते" in html
     logout(client)
-    register(client, "Caregiver Test", "simple-caregiver@example.org", "caregiver")
-    assert client.post("/patient/view-mode", data={
-        "csrf_token": token(client, "/dashboard"), "simplified": "1"
-    }).status_code == 403
-    assert b"simple-dashboard" not in client.get("/dashboard").data
+    register(client,"Caregiver Test","simple-caregiver@example.org","caregiver")
+    assert client.post("/patient/view-mode",data={"csrf_token":token(client,"/dashboard"),"simplified":"1"}).status_code==403
 
 
 def test_patient_can_edit_own_contact_without_breaking_whatsapp(client):
@@ -548,7 +544,7 @@ def test_need_support_shows_explicit_contact_action_not_false_alert(client):
     assert b"support-help-box" in result.data
     assert b"wa.me/919876543210" in result.data
     assert b"did not notify anyone" in result.data
-    assert b"patient-mode-shortcut" in result.data
+    assert b"editorial-journal" in result.data
     with app.app_context():
         from app import WellbeingCheck
         assert WellbeingCheck.query.one().feeling == "need_help"
@@ -626,7 +622,7 @@ def test_simple_mode_retains_uncompleted_reminders_after_due_time(client):
     },follow_redirects=True)
     assert response.status_code == 200
     assert b"Early morning breakfast" in response.data
-    assert b"simple-next-time" in response.data
+    assert b"today-next" in response.data
 
 
 def test_patient_pref_translation_and_reminder_alert_scripts_remain_available(client):
@@ -641,7 +637,7 @@ def test_patient_pref_translation_and_reminder_alert_scripts_remain_available(cl
     },follow_redirects=True)
     assert response.status_code == 200
     assert b"reduced-motion" in client.get("/dashboard").data
-    assert "ನನ್ನ ಮುಂದಿನ ಜ್ಞಾಪನೆ" in client.get("/dashboard").get_data(as_text=True)
+    assert "ನಮಸ್ಕಾರ" in client.get("/dashboard").get_data(as_text=True)
 
 
 # Caregiver Dashboard 2.0: consent, daily summaries, wellbeing and reviews.
@@ -809,7 +805,7 @@ def test_one_tap_need_support_is_obvious_in_both_patient_views(client):
     assert b'I need support' in full.data
     assert b"when they open MindCare" in full.data
     assert b'data-patient-today' in full.data
-    assert b"patient-mode-shortcut" in full.data
+    assert b"editorial-journal" in full.data
     # No need to find a radio choice or fill a note to ask for support.
     submitted = client.post("/wellbeing/check-in", data={
         "csrf_token": token(client, "/dashboard"),
@@ -824,7 +820,7 @@ def test_one_tap_need_support_is_obvious_in_both_patient_views(client):
         "csrf_token": token(client, "/dashboard"), "simplified": "1"
     }, follow_redirects=True)
     assert simple.status_code == 200
-    assert b"simple-dashboard" in simple.data
+    assert b"editorial-journal" in simple.data
     assert simple.data.count(b'data-quick-support-button') == 1
     assert b'quick_support" value="1"' in simple.data
     assert b'patient-support-quick-saved' in simple.data
@@ -1020,7 +1016,7 @@ def test_account_link_and_new_google_role_selection_never_override_existing_user
         "name":"Patient Leela","role":"patient"
     },follow_redirects=True)
     assert created.status_code==200
-    assert b"patient-mode-shortcut" in created.data
+    assert b"editorial-journal" in created.data
     with app.app_context():
         assert ExternalIdentity.query.one().provider=="google"
         assert User.query.one().invite_code
@@ -1041,40 +1037,23 @@ def test_removed_mascot_does_not_change_care_data(client, path):
     logout(client)
 
 
-def test_public_landing_world_has_original_art_accessible_sections_and_real_entry_links(client):
-    response = client.get("/?ascend=0")
-    assert response.status_code == 200
-    html = response.get_data(as_text=True)
-    assert "mc-world-hero" in html
-    assert "mc-world-nav" in html
-    assert "MINDCARE" in html
-    assert "landing-world.css" in html and "landing-world.js" in html
-    assert "mindcare-world.svg" in html
-    for anchor in ('id="overview"', 'id="capabilities"', 'id="discover"', 'id="access"'):
-        assert anchor in html
-    for selector in ('role="tablist"', 'role="tabpanel"', 'data-mc-slide="0"',
-                     'data-mc-slide="1"', 'mc-gallery-row-offset', 'mc-world-footer'):
-        assert selector in html
-    assert html.count('class="mc-gallery-card ') == 6
-    assert 'href="/register"' in html
-    assert 'href="/login"' in html
-    assert 'screen images simulated' not in html.lower()
-    assert "simulated" in html.lower()
-    assert "non-diagnostic" in html.lower()
-    # Public landing supplies its own header, sticky nav and footer, with no duplicate.
-    assert 'class="site-header"' not in html
-    assert 'class="site-footer"' not in html
-    assert 'id="milo-roamer"' not in html
-    assert client.get("/static/mindcare-world.svg").status_code == 200
-    assert client.get("/static/landing-world.css").status_code == 200
-    assert client.get("/static/landing-world.js").status_code == 200
+def test_retired_public_view_urls_use_the_same_earth_landing(client):
+    for route in ("/", "/?ascend=0", "/?cinema=1", "/?cinema=0"):
+        response=client.get(route)
+        assert response.status_code==200
+        html=response.get_data(as_text=True)
+        assert 'class="ascend-planet"' in html
+        assert "mc-world-hero" not in html and "cinema-world" not in html
+        assert "cinema-preference.js" not in html
+        assert 'id="cta"' in html
+        assert 'class="site-header"' not in html
 
 
 def test_dark_landing_does_not_replace_private_patient_caregiver_or_auth_ui(client):
     register(client, "Patient Tia", "world-patient@example.org", "patient")
     patient = client.get("/dashboard")
     assert patient.status_code == 200
-    assert b"patient-mode-shortcut" in patient.data
+    assert b"editorial-journal" in patient.data
     assert b'id="milo-roamer"' not in patient.data
     assert b'data-quick-support-button' in patient.data
     assert b'landing-world.js' not in patient.data
@@ -1096,8 +1075,8 @@ def test_dark_landing_does_not_replace_private_patient_caregiver_or_auth_ui(clie
 
 
 @pytest.mark.parametrize("role,main_marker",[
-    ("patient",'class="welcome-banner"'),
-    ("caregiver",'class="caregiver-v2"')
+    ("patient",'class="editorial-journal"'),
+    ("caregiver",'class="caregiver-v2 editorial-journal"')
 ])
 def test_real_logged_in_application_receives_new_visual_design_without_changing_roles(client,role,main_marker):
     client.set_cookie('mcLayout', 'classic')
@@ -1107,7 +1086,7 @@ def test_real_logged_in_application_receives_new_visual_design_without_changing_
     html=response.get_data(as_text=True)
     assert "mc-app-shell" in html
     assert "app-world.css" in html
-    assert "mindcare-world.svg" in html
+    assert "editorial-journal" in html
     assert 'class="mc-app-breadcrumb"' in html
     assert main_marker in html
     assert 'class="site-header"' in html
@@ -1128,7 +1107,7 @@ def test_real_logged_in_application_receives_new_visual_design_without_changing_
 
 def test_public_and_auth_designs_coexist_without_leaking_private_navigation(client):
     home=client.get("/?ascend=0")
-    assert home.status_code == 200 and b"landing-world.css" in home.data
+    assert home.status_code == 200 and b"ascend-planet" in home.data
     assert b"app-world.css" not in home.data
     for route in ("/login","/register"):
         response=client.get(route)
@@ -1147,8 +1126,8 @@ def test_patient_simple_view_preserves_support_emergency_and_dark_ui(client):
         "csrf_token":csrf,"simplified":"1"
     },follow_redirects=True)
     assert toggled.status_code == 200
-    assert b'simple-dashboard' in toggled.data
-    assert b'mc-app-hero-art' in toggled.data
+    assert b'editorial-journal' in toggled.data
+    assert b'mc-app-hero-art' not in toggled.data
     assert b'app-world.css' in toggled.data
     assert b'data-quick-support-button' in toggled.data
     assert b'href="tel:112"' in toggled.data
@@ -1345,4 +1324,4 @@ def test_editorial_overview_preserves_functional_sections(client):
     assert 'id="invite-code"' in html and 'call-contact-panel' in html
     assert 'editorial-activities' in client.get("/games").get_data(as_text=True)
     classic = client.get("/dashboard?ascend=0").get_data(as_text=True)
-    assert 'class="welcome-banner"' in classic
+    assert 'editorial-journal' in classic

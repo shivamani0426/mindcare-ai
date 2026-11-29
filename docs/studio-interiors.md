@@ -23,3 +23,6 @@ Authentication scene uses the left-hand Earth stop rather than placing the globe
 
 ## Browser screenshot review
 Both initial commits passed all eight automated jobs. Actual screenshots revealed inherited authentication ordering and low contrast in the emergency section. Third pass explicitly places the Earth/story left and form right on desktop (form first on mobile), replaces old bright emergency surface with high-contrast red-accented area, removes leftover settings/game-start boxes, and aligns notification/support colors. Added direct mobile overflow and emergency visibility assertions; runs the original caregiver approval, support, photo, filtering and revocation workflow again with the Studio interface active, separately from GPU rendering. Public Earth remains unmodified. Final checks pending.
+
+## Single approved UI
+All accounts now render the editorial workspace regardless of legacy simple-view flags, old cookies or old cinema/classic query parameters. Retired switch controls and alternate scene scripts are not served. Large-text, high-contrast and reduced-motion preferences remain available on the same template. Old source remains in Git history for recovery. Replaced retired visual-path CI jobs with universal-layout regressions; patient, caregiver, reminder, game, emergency, translation, mobile and recovery checks remain active.

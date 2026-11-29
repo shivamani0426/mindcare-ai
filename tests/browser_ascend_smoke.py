@@ -158,7 +158,9 @@ with tempfile.TemporaryDirectory(prefix="mc-ascend-") as tmp:
             caregiver.screenshot(path=str(out/"caregiver.png"))
             caregiver.close()
             page.goto(base+"/dashboard?ascend=0&cinema=0")
-            expect(page.locator(".ascend-planet")).to_have_count(0)
+            expect(page.locator(".editorial-journal")).to_be_visible()
+            expect(page.locator("[data-ascend-toggle],[data-cinema-toggle],.simple-dashboard")).to_have_count(0)
+            expect(page.locator(".ascend-planet")).to_have_count(1)
             assert not errors,errors
             assert not shader_errors,shader_errors
             browser.close()
