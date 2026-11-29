@@ -45,7 +45,7 @@ def main():
                     if not target.startswith("../"): queue.append(target)
                 write(root,module_path,source.encode())
             for name in ["draco_decoder.js","draco_wasm_wrapper.js","draco_decoder.wasm"]:
-                write(root,"draco/"+name,get(t,"examples/jsm/libs/draco/gltf/"+name))
+                write(root,"draco/"+name,download("https://www.gstatic.com/draco/versioned/decoders/1.5.5/"+name))
         with archive("https://registry.npmjs.org/lenis/-/lenis-1.3.23.tgz") as t:
             write(root,"lenis.mjs",get(t,"dist/lenis.mjs"))
             write(root,"LENIS-LICENSE",get(t,"LICENSE"))

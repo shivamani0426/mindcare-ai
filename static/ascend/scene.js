@@ -92,7 +92,7 @@ async function main(){
  vec3 warp(vec3 p,float t){float c=.9,a=1.9,b=.02,s=.05;p*=2.;p.x+=c*sin(s*t+a*p.y)+t*b;p.y+=c*cos(s*t+a*p.x);p.y+=c*sin(s*t+a*p.z)+t*b;p.z+=c*cos(s*t+a*p.y);p.z+=c*sin(s*t+a*p.x)+t*b;p.x+=c*cos(s*t+a*p.z);return cos(p+vec3(1,2,4));}
  void main(){vec3 v=position*4.+warp(position,uTime)*1.2;vec4 mv=modelViewMatrix*vec4(v,1.);float r=length(v);float farF=1.-smoothstep(5.,6.5,r);float nearF=smoothstep(0.,.5,-mv.z);vA=farF*nearF;gl_PointSize=max(size*uRes.y/900./-mv.z,1.);gl_Position=projectionMatrix*mv;}`,`
  uniform vec3 uColor;varying float vA;void main(){vec2 p=gl_PointCoord-.5;float l=length(p);if(l>.5)discard;float tex=smoothstep(.5,0.,l);gl_FragColor=vec4(uColor*tex,tex*vA*.55);}`,false,LAYERS.BLOOM_SCENE);scene.add(mote);
- const draco=new DRACOLoader();draco.setDecoderPath('./assets/draco/');const loader=new GLTFLoader();loader.setDRACOLoader(draco);
+ const draco=new DRACOLoader();draco.setDecoderPath('./assets/draco/');draco.setDecoderConfig({type:'wasm'});const loader=new GLTFLoader();loader.setDRACOLoader(draco);
  const firstMesh=gltf=>{let m;gltf.scene.traverse(o=>{if(!m&&o.isMesh)m=o});if(!m)throw Error('Original Earth mesh missing');return m};
  const night=firstMesh(await loader.loadAsync('./assets/planet-lights.glb')),nightTex=night.material.map;
  const mesh=firstMesh(await loader.loadAsync('./assets/planet.glb'));if(!mesh.material.map||!nightTex)throw Error('Original Earth textures missing');

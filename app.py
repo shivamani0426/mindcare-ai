@@ -593,7 +593,7 @@ def security_headers(response):
                       "script-src 'self'; font-src 'self'; connect-src 'self' stun: turn: turns:; "
                       "media-src 'self' blob:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'")
     if request.endpoint == "static" and request.view_args.get("filename") == "ascend/scene.html":
-        content_policy = content_policy.replace("script-src 'self'", "script-src 'self' 'wasm-unsafe-eval'").replace("frame-ancestors 'none'", "worker-src 'self' blob:; frame-ancestors 'self'")
+        content_policy = content_policy.replace("script-src 'self'", "script-src 'self' 'wasm-unsafe-eval'").replace("frame-ancestors 'none'", "worker-src 'self' blob:; frame-ancestors 'self'").replace("img-src 'self' data:", "img-src 'self' data: blob:").replace("connect-src 'self' stun: turn: turns:", "connect-src 'self' blob:")
         response.headers["X-Frame-Options"] = "SAMEORIGIN"
     response.headers["Content-Security-Policy"] = content_policy
     if current_user():
