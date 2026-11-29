@@ -213,3 +213,38 @@ html.mc-ascend body.mc-studio-interior:not(.simple-view):not(.high-contrast):not
 html.mc-ascend body.mc-studio-interior:not(.simple-view):not(.high-contrast):not(.large-text) .patient-support-quick .patient-support-action :is(span,strong){color:inherit!important}
 html.mc-ascend body.mc-studio-interior:not(.simple-view):not(.high-contrast):not(.large-text) .caregiver-detail-kpis .stat-card:last-child,html.mc-ascend body.mc-studio-interior:not(.simple-view):not(.high-contrast):not(.large-text) .caregiver-stats .caregiver-stat:last-child,html.mc-ascend body.mc-studio-interior:not(.simple-view):not(.high-contrast):not(.large-text) .stats-row .stat-card:last-child{border-right:0!important}
 @media(max-width:850px){html.mc-ascend body.mc-studio-interior:not(.simple-view):not(.high-contrast):not(.large-text).mindcare-auth-route .auth-v2-form-panel{order:0}html.mc-ascend body.mc-studio-interior:not(.simple-view):not(.high-contrast):not(.large-text).mindcare-auth-route .auth-v2-story{order:1;min-height:0;justify-content:start!important}html.mc-ascend body.mc-studio-interior:not(.simple-view):not(.high-contrast):not(.large-text).mindcare-auth-route .site-shell{background:rgba(8,12,22,.92)}}
+
+/* Actual new template flow: continuous reading canvas, not a dashboard grid. */
+body.mc-editorial .editorial-journal{max-width:1080px;margin:auto}
+body.mc-editorial .editorial-title{padding:20px 0 38px!important;margin:0!important;border:0!important;max-width:950px}
+body.mc-editorial .editorial-title h1{font-size:clamp(42px,6vw,82px)!important;font-weight:500!important;line-height:1.05;letter-spacing:-.055em;margin:18px 0}
+body.mc-editorial .editorial-title p{max-width:60ch;font-size:18px;color:#b4c0d3}
+body.mc-editorial .editorial-title .eyebrow{font-size:11px;color:#5df0a8}
+.editorial-local{display:flex;flex-wrap:wrap;gap:22px;padding:12px 0;border-bottom:1px solid #354155;margin:20px 0 30px}
+.editorial-local a{color:#b9c5d7;font-size:14px;min-height:44px;display:flex;align-items:center}
+.editorial-local a:hover{color:#5df0a8}
+.editorial-chapter{display:grid;grid-template-columns:110px minmax(0,1fr);gap:clamp(18px,4vw,52px);padding:clamp(34px,6vw,76px) 0;border-top:1px solid #354155;scroll-margin-top:100px}
+.editorial-index,.editorial-number{font-size:11px;letter-spacing:.12em;font-variant-numeric:tabular-nums;color:#5df0a8!important;font-weight:600}
+.editorial-copy{min-width:0;max-width:850px}
+body.mc-editorial .editorial-section,body.mc-editorial .editorial-copy :is(.patient-today,.patient-checkin,.patient-quick,.routine-panel,.call-contact-panel,.connection-card,.caregiver-support-section,.caregiver-directory,.caregiver-connect-panel,.caregiver-guidance-panel){background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;padding:0!important;min-height:0;margin:0 0 30px}
+body.mc-editorial .editorial-copy .editorial-section+.editorial-section{border-top:1px solid #354155!important;padding-top:30px!important}
+body.mc-editorial .editorial-copy .today-date{font-size:clamp(30px,4.5vw,58px);font-weight:500;letter-spacing:-.05em}
+body.mc-editorial .editorial-copy .today-facts{display:flex;flex-wrap:wrap;gap:28px}
+body.mc-editorial .editorial-copy .today-facts>*{padding:0;background:none!important;border:0!important;box-shadow:none!important}
+body.mc-editorial .editorial-copy .game-shortcut{display:grid;grid-template-columns:32px minmax(100px,1fr) minmax(120px,1fr) 20px;gap:12px}
+body.mc-editorial .editorial-copy .wellbeing-form{max-width:650px}
+body.mc-editorial .editorial-copy .feeling-choices{display:flex;flex-wrap:wrap}
+body.mc-editorial .editorial-copy .feeling-choice{flex:1 1 115px}
+body.mc-editorial .editorial-copy .patient-quick .button-block{width:auto}
+.editorial-activities{margin:0;padding:0;list-style:none;border-top:1px solid #354155}
+.editorial-activity{display:grid;grid-template-columns:54px minmax(0,1fr) auto;align-items:center;gap:18px;padding:30px 0;border-bottom:1px solid #354155}
+.editorial-activity h2{font-size:clamp(22px,3vw,36px);margin:0 0 5px;font-weight:500}
+.editorial-activity p{margin:0 0 5px}.editorial-activity small{color:#5df0a8!important}
+.editorial-action{display:inline-flex;gap:12px;align-items:center;min-height:44px;color:#5df0a8!important;font-size:15px;font-weight:600}
+.editorial-action span{font-size:25px;transition:transform .2s}.editorial-action:hover span{transform:translate(3px,-3px)}
+body.mc-editorial .editorial-auth{grid-template-columns:minmax(0,1fr) minmax(320px,.85fr)!important;gap:clamp(35px,7vw,110px)!important}
+body.mc-editorial .editorial-story{order:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:none!important;justify-content:flex-end!important;padding:30px 0!important}
+body.mc-editorial .editorial-story .editorial-display{font-size:clamp(34px,5vw,72px)!important;line-height:1.05!important;letter-spacing:-.055em!important;font-weight:500!important;color:#f0f4fc!important}
+body.mc-editorial .editorial-auth .auth-v2-form-panel{order:1!important;border:0!important}
+body.mc-editorial .editorial-story::before,body.mc-editorial .editorial-story::after{display:none!important}
+@media(max-width:760px){.editorial-chapter{display:block}.editorial-index{margin-bottom:20px}.editorial-activity{grid-template-columns:28px minmax(0,1fr);gap:12px}.editorial-activity .editorial-action{grid-column:2}.editorial-local{gap:12px}body.mc-editorial .editorial-copy .game-shortcut{grid-template-columns:25px minmax(0,1fr) 20px}body.mc-editorial .editorial-copy .game-shortcut small{grid-column:2;grid-row:2}body.mc-editorial .editorial-copy .game-shortcut .shortcut-arrow{grid-column:3;grid-row:1}body.mc-editorial .editorial-auth{grid-template-columns:1fr!important}body.mc-editorial .editorial-story{order:1!important}body.mc-editorial .editorial-auth .auth-v2-form-panel{order:0!important}}

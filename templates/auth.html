@@ -7,7 +7,7 @@
   {% endif %}
   <script src="{{ url_for('static',filename='auth-ui.js') }}" defer></script>
 {% endblock %}
-{% block content %}
+{% block content %}{% if editorial %}{% include "studio/auth.html" %}{% else %}
 <section class="auth-v2" data-auth-mode="{{ mode }}" aria-labelledby="auth-title">
   <aside class="auth-v2-story" aria-label="MindCare world illustration">
     <div class="auth-story-top">
@@ -64,6 +64,6 @@
     </div>
   </div>
 </section>
-{% endblock %}
+{% endif %}{% endblock %}
 
 {% block scripts %}{% if mode == 'login' %}{% include 'partials/mindcare_vortex.html' %}{% endif %}{% endblock %}

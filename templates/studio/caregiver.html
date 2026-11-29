@@ -1,0 +1,140 @@
+<section class="caregiver-v2 editorial-journal" aria-labelledby="caregiver-title"><header class="editorial-title caregiver-hero">
+    <div class="caregiver-hero-copy">
+      <span class="eyebrow">YOUR CARE CIRCLE · MINDFUL SUPPORT</span>
+      <h1 id="caregiver-title">Welcome back, {{ me.name.split(' ')[0] }} <span aria-hidden="true">💛</span></h1>
+      <p>See how your connected loved ones are doing, notice check-ins, and help with the next small step.</p>
+      <div class="caregiver-hero-tags"><span>🔒 Only patients who approved you</span><span>📅 {{ today_date.strftime('%A, %d %B %Y') }}</span></div>
+    </div>
+    
+  </header>
+
+  <nav class="editorial-local" aria-label="Care circle"><a href="#support-requests">Support</a><a href="#caregiver-directory-title">People</a><a href="#caregiver-connect-title">Connect</a></nav><section class="caregiver-stats" aria-label="Care circle overview">
+    <article class="caregiver-stat caregiver-stat-people"><span>Connected people</span><strong>{{ counts.patients }}</strong><small>Approved connections</small></article>
+    <article class="caregiver-stat"><span>Today's check-ins</span><strong>{{ counts.checkins }} <small>/ {{ counts.patients }}</small></strong><small>Voluntary wellbeing reports</small></article>
+    <article class="caregiver-stat {{ 'caregiver-stat-attention' if counts.support else '' }}"><span>Support check-ins to review</span><strong>{{ counts.support }}</strong><small>Within the last seven days</small></article>
+    <article class="caregiver-stat"><span>Past-due reminders</span><strong>{{ counts.overdue }}</strong><small>Not self-marked complete today</small></article>
+  </section>
+
+  <section class="editorial-chapter"><p class="editorial-index" aria-hidden="true">01 / SUPPORT</p><div class="editorial-copy"><section class="caregiver-support-section" id="support-requests" aria-labelledby="caregiver-support-title">
+    <div class="caregiver-section-heading">
+      <div><span class="eyebrow">WHEN SOMEONE NEEDS A HAND</span><h2 id="caregiver-support-title">Support check-ins</h2><p>Requests appear here when you visit or refresh MindCare. This is <strong>not</strong> an emergency alert service.</p></div>
+      <span class="caregiver-soft-count">{{ counts.support }} awaiting review</span>
+    </div>
+    {% if support_queue %}
+    <div class="caregiver-support-list">
+      {% for item in support_queue %}
+      <article class="caregiver-support-item">
+        <span class="caregiver-support-avatar" aria-hidden="true">{{ item.patient.name[0]|upper }}</span>
+        <div class="caregiver-support-copy">
+          <h3>{{ item.patient.name }}</h3>
+          <p class="caregiver-support-when">{{ item.checkin.checked_date.strftime('%d %b %Y') }} · Patient selected "Need support"</p>
+          {% if item.checkin.note %}<p class="caregiver-support-note">{{ item.checkin.note }}</p>{% endif %}
+          <p class="caregiver-small-print">Marking reviewed only records that you saw this entry. It does not notify or contact the patient.</p>
+        </div>
+        <div class="caregiver-support-actions">
+          <a class="button button-outline" href="{{ url_for('caregiver_detail', patient_id=item.patient.id, _anchor='wellbeing') }}">View details</a>
+          <form method="post" action="{{ url_for('caregiver_support_review', checkin_id=item.checkin.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <button type="submit" class="button button-primary">✓ Mark reviewed</button>
+          </form>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="caregiver-support-empty" role="status"><span aria-hidden="true">🌼</span><div><strong>No unreviewed support check-ins</strong><p>Patients can request support with their daily wellbeing check-in. Nothing is sent automatically; check back when you visit.</p></div></div>
+    {% endif %}
+  </section>
+
+  </div></section><section class="editorial-chapter"><p class="editorial-index" aria-hidden="true">02 / PEOPLE</p><div class="editorial-copy"><section class="caregiver-directory" aria-labelledby="caregiver-directory-title">
+    <div class="caregiver-section-heading">
+      <div><span class="eyebrow">THE PEOPLE YOU CARE FOR</span><h2 id="caregiver-directory-title">Your care circle</h2><p>Small, meaningful updates for every approved connection.</p></div>
+      <span class="caregiver-soft-count">{{ summaries|length }} connected</span>
+    </div>
+    {% if summaries %}
+    <div class="caregiver-directory-tools">
+      <label class="caregiver-search-label" for="caregiver-patient-search"><span aria-hidden="true">⌕</span><span class="sr-only">Find a patient</span><input id="caregiver-patient-search" type="search" placeholder="Find a loved one by name…" autocomplete="off"></label>
+      <div class="caregiver-filter-pills" role="group" aria-label="Filter people">
+        <button type="button" class="caregiver-filter-button" data-care-filter="all" aria-pressed="true">Everyone</button>
+        <button type="button" class="caregiver-filter-button" data-care-filter="support" aria-pressed="false">Needs follow-up</button>
+        <button type="button" class="caregiver-filter-button" data-care-filter="overdue" aria-pressed="false">Past-due reminders</button>
+        <button type="button" class="caregiver-filter-button" data-care-filter="unchecked" aria-pressed="false">No check-in today</button>
+      </div>
+      <p class="caregiver-filter-status" id="caregiver-filter-status" role="status" aria-live="polite">Showing {{ summaries|length }} people</p>
+    </div>
+    <div class="caregiver-patient-grid">
+    {% for row in summaries %}
+      <article class="caregiver-patient-card" data-care-patient data-patient-name="{{ row.patient.name|lower }}" data-care-support="{{ '1' if row.pending_support else '0' }}" data-care-overdue="{{ '1' if row.overdue_count else '0' }}" data-care-unchecked="{{ '0' if row.checkin else '1' }}">
+        <div class="caregiver-patient-header">
+          <span class="caregiver-patient-avatar" aria-hidden="true">{{ row.patient.name[0]|upper }}</span>
+          <div class="caregiver-patient-identity"><h3>{{ row.patient.name }}</h3><p>{{ row.patient.region or 'Your care circle' }}</p></div>
+          {% if row.pending_support %}<span class="caregiver-patient-status caregiver-patient-status-support">Support to review</span>
+          {% elif row.checkin %}<span class="caregiver-patient-status">Checked in today</span>
+          {% else %}<span class="caregiver-patient-status caregiver-patient-status-neutral">No check-in today</span>{% endif %}
+        </div>
+        <div class="caregiver-patient-wellbeing">
+          <span class="caregiver-mini-label">Wellbeing</span>
+          {% if row.checkin %}
+            <strong>{{ {'happy':'😊 Feeling happy','okay':'🙂 Feeling okay','tired':'😴 Feeling tired','need_help':'🤝 Needs support'}.get(row.checkin.feeling, 'Daily check-in') }}</strong>
+            {% if row.checkin.note %}<p>{{ row.checkin.note }}</p>{% endif %}
+          {% elif row.latest_checkin %}
+            <strong>No check-in today</strong><p>Last check-in on {{ row.latest_checkin.checked_date.strftime('%d %b') }}. No check-in is not proof of a problem.</p>
+          {% else %}
+            <strong>Not checked in yet</strong><p>The patient can share their wellbeing voluntarily.</p>
+          {% endif %}
+        </div>
+        <div class="caregiver-patient-metrics" aria-label="Today and activity statistics">
+          <div><strong>{{ row.done_count }} / {{ row.reminders|length }}</strong><span>Reminders self-marked</span></div>
+          <div><strong>{{ row.stats.count }}</strong><span>Games played</span></div>
+          <div><strong>{{ row.family_count }}</strong><span>Family photos</span></div>
+        </div>
+        {% if row.overdue_count %}
+        <p class="caregiver-overdue-note">🔔 {{ row.overdue_count }} reminder{{ 's' if row.overdue_count != 1 else '' }} past the scheduled time and not marked done.</p>
+        {% elif row.upcoming %}
+        <p class="caregiver-next-note">Next reminder: {{ row.upcoming.item.scheduled_time }} · {{ row.upcoming.item.title }}</p>
+        {% else %}
+        <p class="caregiver-next-note">No outstanding reminders scheduled for today.</p>
+        {% endif %}
+        <div class="caregiver-patient-actions">
+          <a class="button button-primary" href="{{ url_for('caregiver_detail', patient_id=row.patient.id) }}">View patient overview</a>
+          <a class="button button-outline" href="{{ url_for('reminders_page', patient_id=row.patient.id) }}">Reminders</a>
+          <a class="button button-outline" href="{{ url_for('family_page', patient_id=row.patient.id) }}">Family photos</a>
+          <form action="{{ url_for('start_video_call') }}" method="post">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <input type="hidden" name="contact_id" value="{{ row.patient.id }}">
+            <button type="submit" class="button button-outline">📹 Video call</button>
+          </form>
+        </div>
+      </article>
+    {% endfor %}
+    </div>
+    <p id="caregiver-no-results" class="caregiver-filter-empty" hidden>No matching people. Try another name or filter.</p>
+    {% else %}
+    <div class="caregiver-directory-empty"><span aria-hidden="true">💛</span><h3>Your care circle starts with trust</h3><p>Enter the patient's code above. They decide whether to approve your access.</p></div>
+    {% endif %}
+  </section>
+  </div></section><section class="editorial-chapter"><p class="editorial-index" aria-hidden="true">03 / CONNECT</p><div class="editorial-copy"><section class="caregiver-connect-editorial-section editorial-section" aria-labelledby="caregiver-connect-title">
+      <span class="eyebrow">GROW YOUR CIRCLE</span>
+      <h2 id="caregiver-connect-title">Connect with a loved one</h2>
+      <p>Ask the patient for their connection code. Only after they approve your request can you view their information.</p>
+      <form action="{{ url_for('caregiver_link') }}" method="post" class="caregiver-connect-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <label for="caregiver-invite-code">Patient connection code</label>
+        <div class="caregiver-connect-controls">
+          <input type="text" id="caregiver-invite-code" name="invite_code" placeholder="e.g. A1B2C3D4" maxlength="16" autocomplete="off" spellcheck="false" required>
+          <button type="submit" class="button button-primary">Request access</button>
+        </div>
+      </form>
+      {% if pending %}
+      <div class="caregiver-pending">
+        <h3>Waiting for approval</h3>
+        {% for entry in pending %}<p>⏳ {{ entry.patient.name }} — request sent</p>{% endfor %}
+      </div>
+      {% endif %}
+    </section>
+    <aside class="caregiver-guidance-editorial-section" aria-label="Caregiving guidance">
+      <span aria-hidden="true" class="caregiver-guidance-symbol">🌱</span>
+      <h2>Support, not scores</h2>
+      <p>Game scores and reminder checkmarks are helpful context, not a diagnosis or proof that medicine was taken.</p>
+      <p>When someone asks for support, try reaching them directly. An in-app review mark is not a reply.</p>
+    </aside></div></section><p class="caregiver-disclaimer">MindCare is a non-medical support tool. Entries reflect voluntary patient check-ins and self-reported reminders. This page updates when opened or refreshed; it does not send emergency or push alerts.</p></section>

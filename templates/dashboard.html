@@ -1,5 +1,5 @@
 {% extends 'base.html' %}{% block title %}{{ tr('dash_page_title') }}{% endblock %}
-{% block content %}
+{% block content %}{% if editorial %}{% include "studio/dashboard.html" %}{% else %}
 <section class="welcome-banner"><div><span class="eyebrow">{{ tr('dash_eyebrow') }}</span><h1>{{ tr('dash_hello') }}, {{ me.name.split(' ')[0] }} <span>👋</span></h1><p>{{ tr('dash_intro') }}</p><div class="welcome-actions"><a class="button button-primary" href="{{ url_for('games') }}">{{ tr('dash_play') }} →</a><a class="button button-outline" href="{{ url_for('reminders_page') }}">{{ tr('dash_routine') }}</a></div></div><img class="mc-app-hero-art" src="{{ url_for('static', filename='mindcare-world.svg') }}" alt="" aria-hidden="true" loading="eager"><div class="mc-app-hero-sticker" aria-hidden="true">✳ MINDCARE WORLD / 01</div></section>
 <section class="patient-support-quick" aria-labelledby="patient-support-quick-title" data-quick-support-panel>
   <div class="patient-support-quick-content">
@@ -83,4 +83,4 @@
 </form>{% endfor %}{% else %}<p class="muted">{{ tr('dash_video_empty') }}</p>{% endif %}
 </article>
 <article class="connection-card"><span>💛</span><h3>{{ tr('dash_loved') }}</h3><p>{{ tr('dash_invite_explain') }}</p><div class="code-share"><strong id="invite-code">{{ me.invite_code }}</strong><button type="button" class="copy-code" data-copy="{{ me.invite_code }}">{{ tr('dash_copy') }}</button></div>{% if pending_links %}<div class="pending-requests"><strong>{{ tr('dash_pending') }}</strong>{% for item in pending_links %}<form method="post" action="{{ url_for('caregiver_approve', link_id=item.link.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><span>{{ item.caregiver.name }}</span><button class="button button-primary button-small">{{ tr('dash_approve') }}</button></form>{% endfor %}</div>{% endif %}{% if approved_links %}<div class="pending-requests"><strong>{{ tr('dash_approved') }}</strong>{% for item in approved_links %}<form method="post" action="{{ url_for('caregiver_revoke', link_id=item.link.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><span>{{ item.caregiver.name }}</span><button class="delete-link" type="submit" data-confirm="Remove this caregiver’s access?">{{ tr('dash_revoke') }}</button></form>{% endfor %}</div>{% endif %}</article></aside></div>
-{% endblock %}
+{% endif %}{% endblock %}
