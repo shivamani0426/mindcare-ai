@@ -97,6 +97,10 @@ try:
         register(caregiver, "caregiver", "Caregiver Maya", "qa-maya-caregiver@example.org")
         verify(caregiver.locator(".caregiver-v2").count() == 1,
                "Caregiver 2.0 overview loads")
+        verify(caregiver.locator("[data-caregiver-orbit] [data-orbit-item]").count() == 4,
+               "Caregiver dashboard has four orbit actions")
+        verify(caregiver.locator("[data-caregiver-orbit]").get_attribute("data-ready") is None,
+               "Reduced motion caregiver has a static orbit action grid")
         verify(caregiver.locator("[data-bounce-stack], .dashboard-stack-open").count() == 0,
                "Caregiver has no stacked or touch-to-spread cards")
         caregiver.emulate_media(reduced_motion="no-preference")
@@ -113,6 +117,17 @@ try:
         verify(not caregiver.locator(".caregiver-stats").evaluate("(el) => el.inert"),
                "Caregiver controls never require an extra spread action")
         caregiver.locator(".mc-flight-skip").click()
+        orbit = caregiver.locator("[data-caregiver-orbit]")
+        caregiver.wait_for_function("() => document.querySelector('[data-caregiver-orbit]').hasAttribute('data-ready')")
+        caregiver.mouse.move(1, 1)
+        before = orbit.locator("[data-orbit-item]").first.evaluate("(el)=>el.style.transform")
+        caregiver.wait_for_timeout(250)
+        after = orbit.locator("[data-orbit-item]").first.evaluate("(el)=>el.style.transform")
+        verify(before != after, "Caregiver actions orbit continuously")
+        orbit.get_by_role("link", name="Connect patient").click(force=True)
+        caregiver.wait_for_function("() => location.hash === '#connect-patient' && !document.querySelector('.cosmos-expansion')")
+        verify(caregiver.locator("#connect-patient").evaluate("(el)=>document.activeElement===el"),
+               "Orbit selection expands and focuses the existing patient connection form")
         caregiver.emulate_media(reduced_motion="reduce")
         caregiver.reload()
         verify(caregiver.locator(".mc-flight-curtain, .mc-flight-skip").count() == 0,

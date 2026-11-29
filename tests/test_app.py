@@ -1065,6 +1065,11 @@ def test_dark_landing_does_not_replace_private_patient_caregiver_or_auth_ui(clie
     caregiver = client.get("/dashboard")
     assert caregiver.status_code == 200
     assert b"caregiver-v2" in caregiver.data
+    assert b"data-caregiver-orbit" in caregiver.data
+    assert caregiver.data.count(b"data-orbit-item=") == 4
+    assert b'href="#connect-patient"' in caregiver.data
+    assert b'href="#care-circle"' in caregiver.data
+    assert b'href="#support-requests"' in caregiver.data
     assert b"landing-world.css" not in caregiver.data
     assert b'id="milo-roamer"' not in caregiver.data
 

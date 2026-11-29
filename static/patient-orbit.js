@@ -73,9 +73,14 @@
     const layer=document.createElement('div');layer.className='cosmos-expansion';layer.setAttribute('aria-hidden','true');
     const label=document.createElement('strong');label.textContent=item.textContent.trim();layer.append(label);document.body.append(layer);
     const destination=item.href;
-    try{sessionStorage.setItem('mc-orbit-arrival',new URL(destination).pathname)}catch{}
+    const targetURL=new URL(destination);
+    const localTarget=root.hasAttribute('data-caregiver-orbit')&&targetURL.origin===location.origin&&targetURL.pathname===location.pathname&&targetURL.search===location.search&&targetURL.hash?document.getElementById(targetURL.hash.slice(1)):null;
+    if(!localTarget){try{sessionStorage.setItem('mc-orbit-arrival',targetURL.pathname)}catch{}}
     const animation=layer.animate([{clipPath:'circle('+b.width/2+'px at '+x+'px '+y+'px)'},{clipPath:'circle('+radius+'px at '+x+'px '+y+'px)'}],{duration:570,easing:'cubic-bezier(.22,.76,.21,1)',fill:'forwards'});
-    let navigated=false;const go=()=>{if(!navigated){navigated=true;location.assign(destination)}};
+    let navigated=false;const go=()=>{if(navigated)return;navigated=true;
+      if(localTarget){location.hash=targetURL.hash;localTarget.focus({preventScroll:true});localTarget.scrollIntoView({block:'start',behavior:'instant'});layer.remove();opening=false;wake()}
+      else location.assign(destination);
+    };
     animation.finished.then(go,go);setTimeout(go,750);
   });
   window.addEventListener('pageshow',()=>{opening=false;document.querySelectorAll('.cosmos-expansion').forEach(e=>e.remove());wake()});

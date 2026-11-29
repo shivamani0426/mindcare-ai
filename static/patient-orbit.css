@@ -86,3 +86,18 @@ body.patient-cosmos:is(.high-contrast,.large-text,.reduced-motion,.simple-view) 
 @keyframes cosmos-dust-drift{from{transform:translate3d(-3%,-2%,0)}to{transform:translate3d(3%,2%,0)}}
 .cosmos-home[data-atmosphere-paused] .cosmos-wind-fallback::after{animation-play-state:paused}
 @media(prefers-reduced-motion:reduce),(forced-colors:active){.cosmos-wind-fallback::after{animation:none}}
+
+/* Caregiver only: same OrbitImages DOM engine and sizing as patient home.
+   Keep the original care panels below the first screen, available without JS. */
+body.mc-app-shell.caregiver-orbit-home .caregiver-hero{display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:12px;min-height:calc(100svh - 120px);border:0;box-shadow:none;border-radius:0;padding:clamp(12px,3vw,36px) 0;margin:0 0 24px;overflow:visible}
+body.mc-app-shell.caregiver-orbit-home .caregiver-hero>.caregiver-hero-copy{max-width:100%;width:100%;text-align:center}
+body.mc-app-shell.caregiver-orbit-home .caregiver-hero-copy p{margin:0 auto 12px;max-width:640px}
+body.mc-app-shell.caregiver-orbit-home .caregiver-hero-tags{justify-content:center}
+body.mc-app-shell.caregiver-orbit-home .caregiver-hero>.caregiver-orbit-controls{display:flex;justify-content:center;flex-wrap:wrap;gap:12px;max-width:100%;width:100%;z-index:3}
+body.caregiver-orbit-home .caregiver-orbit{margin:auto;flex:none;align-self:center}
+body.caregiver-orbit-home .caregiver-orbit .cosmos-planet{color:#fff}
+body.caregiver-orbit-home .caregiver-orbit .cosmos-planet span:last-child{max-width:100%;font-size:clamp(12px,1.4vw,16px)}
+body.caregiver-orbit-home :is(#caregiver-overview,#care-circle,#connect-patient,#support-requests,#caregiver-title){scroll-margin-top:110px}
+body.caregiver-orbit-home .caregiver-return-orbit{margin-top:20px}
+@media(max-width:600px){body.mc-app-shell.caregiver-orbit-home .caregiver-hero{gap:10px;min-height:calc(100svh - 100px)}body.caregiver-orbit-home .caregiver-orbit[data-ready]{height:clamp(295px,100vw,420px)}body.caregiver-orbit-home .caregiver-hero-copy h1{font-size:clamp(25px,7vw,42px)}}
+@media(prefers-reduced-motion:reduce){body.caregiver-orbit-home .caregiver-orbit{height:auto}}
