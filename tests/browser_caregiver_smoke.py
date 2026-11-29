@@ -189,7 +189,9 @@ try:
                "(el) => getComputedStyle(el).display === 'flex'"),
                "Family library uses a curved horizontal carousel rather than old grid")
         caregiver.locator(".family-gallery-next").click()
-        caregiver.wait_for_timeout(500)
+        from playwright.sync_api import expect
+        import re
+        expect(caregiver.locator(".family-circular-gallery")).to_have_attribute("aria-label", re.compile("image 2 of 2"), timeout=5000)
         verify("image 2 of 2" in caregiver.locator(".family-circular-gallery").get_attribute("aria-label"),
                "Next arrow advances to the next approved family photograph")
         caregiver.locator(".family-photo-trigger").first.click()
