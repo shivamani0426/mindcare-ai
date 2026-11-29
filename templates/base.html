@@ -18,7 +18,7 @@
   {% if me and me.role == 'patient' %}<script src="{{ url_for('static', filename='patient-notifications.js') }}" defer></script>{% endif %}
   <script src="{{ url_for('static', filename='voice.js') }}" defer></script>
   {% if me %}<script src="{{ url_for('static', filename='calls.js') }}" defer></script>{% endif %}
-  <script src="{{ url_for('static', filename='ascend/preference.js', v='studio1') }}"></script>
+  <script src="{{ url_for('static', filename='ascend/preference.js', v='editorial2') }}"></script>
   {% block head %}{% endblock %}
   <script src="{{ url_for('static', filename='cinema-preference.js') }}"{% if request.endpoint in ('games','play_game','family_page','reminders_page') and me and not simple_view and not (patient_prefs and (patient_prefs.reduced_motion or patient_prefs.high_contrast or patient_prefs.large_text)) %} data-transition-css="{{ url_for('static', filename='cinema-navigation.css') }}"{% endif %}></script>
   {% if request.endpoint != 'home' or request.args.get('cinema') == '1' %}

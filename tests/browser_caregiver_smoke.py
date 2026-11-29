@@ -108,7 +108,7 @@ try:
                "Caregiver has no stacked or touch-to-spread cards")
         if STUDIO:
             verify(caregiver.locator("html").evaluate("el=>el.classList.contains('mc-ascend')"),"Studio is active")
-            verify(caregiver.locator(".site-shell").evaluate("el=>getComputedStyle(el).display==='grid'"),"Studio workspace navigation rail")
+            verify(caregiver.locator(".editorial-journal").count()==1,"Editorial caregiver workspace")
             verify(caregiver.locator(".caregiver-hero .mc-app-hero-art").count()==0,"No legacy decorative hero")
             verify(caregiver.locator(".caregiver-stats").evaluate("el=>!el.inert"),"Metrics stay available")
             verify(caregiver.locator(".mc-flight-curtain").count()==0,"No blocking entrance")

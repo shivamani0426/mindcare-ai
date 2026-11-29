@@ -124,7 +124,7 @@ with tempfile.TemporaryDirectory(prefix="mc-ascend-") as tmp:
                 if route=="/help":
                     assert page.locator(".sos-callout h2").evaluate("el=>getComputedStyle(el).color")=="rgb(255, 180, 181)"
                     assert page.locator(".sos-callout").evaluate("el=>getComputedStyle(el).backgroundColor")=="rgb(36, 23, 30)"
-                    expect(page.locator("a[href='tel:112']")).to_be_visible()
+                    expect(page.locator(".sos-callout a[href='tel:112']")).to_be_visible()
                 if route=="/settings":
                     assert page.locator(".settings-options").evaluate("el=>getComputedStyle(el).backgroundColor")=="rgba(0, 0, 0, 0)"
                 page.screenshot(path=str(out/(route[1:]+".png")))
