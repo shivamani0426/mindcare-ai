@@ -46,6 +46,7 @@ with tempfile.TemporaryDirectory(prefix="mc-soda-") as tmp:
             page.locator(".soda-sign").click()
             expect(page.locator("#auth-email")).to_be_visible()
             expect(page.locator(".soda-interior-art canvas")).to_have_attribute("data-rendered","true")
+            assert page.evaluate("getComputedStyle(document.body).backgroundColor !== 'rgba(0, 0, 0, 0)' && getComputedStyle(document.body).backgroundAttachment === 'scroll'")
             if out: page.screenshot(path=str(Path(out)/"auth.png"),full_page=True)
             page.goto(base+"/register?soda=1")
             page.locator("#auth-full-name").fill("Soda Test")
@@ -57,6 +58,7 @@ with tempfile.TemporaryDirectory(prefix="mc-soda-") as tmp:
             expect(page.locator("#milo-roamer, #milo-panel, #milo-nav-toggle")).to_have_count(0)
             assert page.evaluate("document.documentElement.classList.contains('mc-soda')")
             expect(page.locator(".soda-interior-art canvas")).to_have_attribute("data-rendered","true")
+            assert page.evaluate("getComputedStyle(document.body).backgroundColor !== 'rgba(0, 0, 0, 0)' && getComputedStyle(document.body).backgroundAttachment === 'scroll'")
             if out: page.screenshot(path=str(Path(out)/"patient.png"),full_page=True)
             for route in ("/games","/reminders","/family","/help","/settings"):
                 page.goto(base+route)
@@ -64,6 +66,7 @@ with tempfile.TemporaryDirectory(prefix="mc-soda-") as tmp:
                 expect(page.locator("#milo-roamer")).to_have_count(0)
                 if route in ("/games","/reminders","/family"):
                     expect(page.locator(".soda-interior-art canvas")).to_have_attribute("data-rendered","true")
+                    assert page.evaluate("getComputedStyle(document.body).backgroundColor !== 'rgba(0, 0, 0, 0)' && getComputedStyle(document.body).backgroundAttachment === 'scroll'")
                     if out: page.screenshot(path=str(Path(out)/(route[1:]+".png")),full_page=True)
             page.goto(base+"/dashboard")
             page.set_viewport_size({"width":800,"height":768})

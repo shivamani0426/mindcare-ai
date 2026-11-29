@@ -1,6 +1,6 @@
 /* Soda care workspace: scope strictly to opt-in, never alter data or control behavior. */
 .soda-mode-toggle[hidden]{display:none!important}
-html.mc-soda:not(.mc-cinema) body:not(.soda-landing):not(.simple-view):not(.large-text):not(.high-contrast){--soda-bg:#011411;--soda-mid:#044e3b;--soda-light:#0b8a78;background:radial-gradient(ellipse at 60% 15%,var(--soda-mid),var(--soda-bg) 72%);background-attachment:fixed}
+html.mc-soda:not(.mc-cinema) body:not(.soda-landing):not(.simple-view):not(.large-text):not(.high-contrast){--soda-bg:#011411;--soda-mid:#044e3b;--soda-light:#0b8a78;background-color:var(--soda-bg);background-image:radial-gradient(ellipse at 60% 15%,var(--soda-mid),var(--soda-bg) 72%);background-size:100% 100vh;background-repeat:no-repeat;background-attachment:scroll;min-height:100vh}
 html.mc-soda body[data-cinema-route="games"],html.mc-soda body[data-cinema-route="play_game"]{--soda-mid:#38235e!important;--soda-bg:#170d29!important;--soda-light:#7148a1!important}
 html.mc-soda body[data-cinema-route="family_page"]{--soda-mid:#67382f!important;--soda-bg:#281714!important;--soda-light:#b66d59!important}
 html.mc-soda body[data-cinema-route="reminders_page"]{--soda-mid:#17504b!important;--soda-bg:#071e1c!important;--soda-light:#168b83!important}
@@ -52,3 +52,7 @@ html.mc-soda:not(.mc-cinema) body[data-cinema-route="video_call_page"]:not(.simp
 html.mc-soda:not(.mc-cinema) body[data-cinema-route="video_call_page"]:not(.simple-view):not(.large-text):not(.high-contrast) .remote-frame{aspect-ratio:16/9;min-height:0;max-height:65vh}
 html.mc-soda:not(.mc-cinema) body[data-cinema-route="video_call_page"]:not(.simple-view):not(.large-text):not(.high-contrast) .local-frame{aspect-ratio:4/3;min-height:0}
 }
+
+/* Keep full-page painting opaque beyond the first viewport, including print/screenshot captures. */
+html.mc-soda:not(.mc-cinema) body:not(.soda-landing):not(.simple-view):not(.large-text):not(.high-contrast) .site-shell{background:transparent;min-height:100vh}
+html.mc-soda:not(.mc-cinema) body:not(.soda-landing):not(.simple-view):not(.large-text):not(.high-contrast) .site-footer{background-color:var(--soda-bg);border-top:1px solid #ffffff25}
