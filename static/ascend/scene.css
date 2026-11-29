@@ -1,1 +1,3 @@
 *{box-sizing:border-box;margin:0;padding:0}html,body{width:100%;height:100%;overflow:hidden;background:#040a1e}canvas{display:block;width:100vw;height:100vh;pointer-events:none}
+/* The first fully rendered frame is revealed by the scene's real animation, not a loading flash. */
+canvas{opacity:0} @media(prefers-reduced-motion:reduce){canvas{opacity:1}}
