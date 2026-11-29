@@ -25,7 +25,7 @@ os.environ["SECURE_COOKIES"] = "0"
 os.environ["FLASK_DEBUG"] = "0"
 
 from app import app, db  # noqa: E402
-from playwright.sync_api import sync_playwright  # noqa: E402
+from playwright.sync_api import sync_playwright, expect  # noqa: E402
 from werkzeug.serving import make_server  # noqa: E402
 
 app.config.update(TESTING=True, SESSION_COOKIE_SECURE=False)
@@ -91,10 +91,10 @@ try:
         verify(page.locator(".editorial-journal").is_visible(),"Approved patient workspace")
         orbit=page.locator("[data-workspace-orbit]")
         verify(orbit.locator("[data-orbit-item]").count()==6,"All six workspace destinations")
-        page.wait_for_function("document.querySelector('[data-workspace-orbit]').dataset.orbitLayout==='static'")
+        expect(orbit).to_have_attribute("data-orbit-layout", "static")
         verify(orbit.get_attribute("data-orbit-layout")=="static","Reduced motion keeps stationary links")
         page.emulate_media(reduced_motion="no-preference")
-        page.wait_for_function("document.querySelector('[data-workspace-orbit]').dataset.orbitLayout==='animated'")
+        expect(orbit).to_have_attribute("data-orbit-layout", "animated")
         orbit.scroll_into_view_if_needed()
         page.mouse.move(0,0)
         page.wait_for_timeout(1600)
@@ -103,7 +103,7 @@ try:
         page.wait_for_timeout(400)
         verify(before!=first.evaluate("el=>el.style.transform"),"Workspace actually rotates")
         orbit.locator("[data-orbit-pause]").click()
-        page.wait_for_function("document.querySelector('[data-workspace-orbit]').dataset.orbitState==='paused'")
+        expect(orbit).to_have_attribute("data-orbit-state", "paused")
         before=first.evaluate("el=>el.style.transform")
         page.wait_for_timeout(250)
         verify(before==first.evaluate("el=>el.style.transform"),"Pause freezes orbit")
@@ -121,7 +121,7 @@ try:
         page.wait_for_url("**/games")
         page.goto(base+"/dashboard")
         page.emulate_media(reduced_motion="reduce")
-        page.wait_for_function("document.querySelector('[data-workspace-orbit]').dataset.orbitLayout==='static'")
+        expect(orbit).to_have_attribute("data-orbit-layout", "static")
         verify(page.locator(".simple-dashboard,.mc-app-hero-art,[data-ascend-toggle],[data-cinema-toggle]").count()==0,"No retired view controls")
         verify(page.locator("[data-quick-support-button]").is_visible(),"Support stays available")
         verify(page.locator('.wellbeing-form input[name="feeling"]').count()==4,"Four feeling options")
