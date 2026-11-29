@@ -1028,7 +1028,7 @@ def test_account_link_and_new_google_role_selection_never_override_existing_user
     assert client.get("/auth/complete").location.endswith("/login")
 
 
-# Removed mascot must not alter access or care records.
+# Mascot retirement must not alter care records or access.
 @pytest.mark.parametrize("path", ["/dashboard","/games","/reminders","/family","/help","/settings"])
 def test_removed_mascot_does_not_change_care_data(client, path):
     register(client, "Patient Test", "mascot-removal@example.org", "patient")

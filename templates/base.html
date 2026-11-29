@@ -17,9 +17,6 @@
   {% if me and me.role == 'patient' %}<script src="{{ url_for('static', filename='patient-notifications.js') }}" defer></script>{% endif %}
   <script src="{{ url_for('static', filename='voice.js') }}" defer></script>
   {% if me %}<script src="{{ url_for('static', filename='calls.js') }}" defer></script>{% endif %}
-  <script src="{{ url_for('static', filename='soda-preference.js') }}"></script>
-  <link rel="stylesheet" href="{{ url_for('static', filename='soda-interior.css') }}">
-  <script type="module" src="{{ url_for('static', filename='soda-interior.js') }}"></script>
   {% block head %}{% endblock %}
   <script src="{{ url_for('static', filename='cinema-preference.js') }}"{% if request.endpoint in ('games','play_game','family_page','reminders_page') and me and not simple_view and not (patient_prefs and (patient_prefs.reduced_motion or patient_prefs.high_contrast or patient_prefs.large_text)) %} data-transition-css="{{ url_for('static', filename='cinema-navigation.css') }}"{% endif %}></script>
   {% if request.endpoint != 'home' or request.args.get('cinema') == '1' %}
@@ -46,12 +43,10 @@
           <a class="{{ 'active' if request.endpoint == 'family_page' else '' }}" href="{{ url_for('family_page') }}">{{ tr('people') if me.role == 'patient' else 'My people' }}</a>
           {% if me.role == 'patient' %}<a class="{{ 'active' if request.endpoint == 'patient_help' else '' }}" href="{{ url_for('patient_help') }}">{{ tr('help') }}</a><a class="{{ 'active' if request.endpoint == 'patient_settings' else '' }}" href="{{ url_for('patient_settings') }}">{{ tr('settings') }}</a>{% endif %}
         {% else %}
-          <a href="{{ url_for('home', soda=1) }}">Explore MindCare</a><a href="{{ url_for('home') }}#features">Features</a>
+          <a href="#how-it-works">How it works</a><a href="#features">Features</a>
         {% endif %}
         </nav>
         <div class="nav-right">
-        <button type="button" class="cinema-mode-toggle soda-mode-toggle" data-soda-toggle hidden>Classic view</button>
-        <button type="button" class="cinema-mode-toggle" data-soda-motion-toggle hidden aria-pressed="true">Motion on</button>
         <button type="button" class="cinema-mode-toggle" data-cinema-toggle hidden>Classic view</button>
         <button type="button" class="cinema-mode-toggle" data-cinema-interior-motion hidden aria-pressed="true">Motion on</button>
         {% if me %}<span class="mc-app-role-tag" aria-hidden="true">{{ 'PATIENT' if me.role == 'patient' else 'CAREGIVER' }} / CARE SPACE</span>{% endif %}
