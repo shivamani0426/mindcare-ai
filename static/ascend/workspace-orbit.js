@@ -10,6 +10,7 @@ for(const root of document.querySelectorAll('[data-workspace-orbit]')){
  const staticMode=()=>reduced.matches||forced.matches||document.body.matches('.reduced-motion,.high-contrast,.large-text')||stage.clientWidth<250;
  const stopped=()=>manual||hover||focus||storedOff()||document.hidden;
  function render(){
+  if(root.dataset.orbitLayout!=='animated')return;
   const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;
   const iw=items[0].offsetWidth,ih=items[0].offsetHeight,rx=Math.max(20,(w-iw)/2-12),ry=Math.max(20,(h-ih)/2-15),tilt=w>600?-.07:0,cos=Math.cos(tilt),sin=Math.sin(tilt);
   track.setAttribute('cx',w/2);track.setAttribute('cy',h/2);track.setAttribute('rx',rx);track.setAttribute('ry',ry);track.setAttribute('transform','rotate('+tilt*180/Math.PI+' '+w/2+' '+h/2+')');
@@ -35,7 +36,7 @@ for(const root of document.querySelectorAll('[data-workspace-orbit]')){
  }
  function sync(){
   if(staticMode()){if(raf)cancelAnimationFrame(raf);raf=0;root.dataset.orbitLayout='static';root.dataset.orbitState='paused';items.forEach(el=>{el.style.removeProperty('transform');el.style.removeProperty('opacity');el.style.removeProperty('z-index')});button.hidden=true;hint.hidden=true;elapsed=1.3;return}
-  root.dataset.orbitLayout='animated';button.hidden=false;hint.hidden=false;button.textContent=manual?'Resume orbit':'Pause orbit';button.setAttribute('aria-pressed',String(manual));render();wake();
+  root.dataset.orbitLayout='animated';if(storedOff())elapsed=1.3;button.hidden=false;hint.hidden=false;button.textContent=manual?'Resume orbit':'Pause orbit';button.setAttribute('aria-pressed',String(manual));render();wake();
  }
  button.addEventListener('click',()=>{manual=!manual;sync()});
  stage.addEventListener('pointerenter',()=>{hover=true;wake()});
@@ -47,12 +48,12 @@ for(const root of document.querySelectorAll('[data-workspace-orbit]')){
  function end(e){if(!drag||e.pointerId!==drag.id)return;const active=drag.active;drag=null;delete stage.dataset.orbitDragging;if(active){suppress=performance.now()+450;if(stage.hasPointerCapture(e.pointerId))stage.releasePointerCapture(e.pointerId)}wake()}
  stage.addEventListener('pointerup',end);stage.addEventListener('pointercancel',end);stage.addEventListener('lostpointercapture',end);
  stage.addEventListener('click',e=>{if(e.detail&&performance.now()<suppress){e.preventDefault();e.stopPropagation()}},true);
- const ro=new ResizeObserver(sync);ro.observe(stage);
- const io=new IntersectionObserver(es=>{visible=es[0].isIntersecting;if(!visible&&raf){cancelAnimationFrame(raf);raf=0}if(visible)wake()});io.observe(root);
+ const ro=typeof ResizeObserver==='function'?new ResizeObserver(sync):null;ro?.observe(stage);window.addEventListener('resize',sync);
+ const io=typeof IntersectionObserver==='function'?new IntersectionObserver(es=>{visible=es[0].isIntersecting;if(!visible&&raf){cancelAnimationFrame(raf);raf=0}if(visible)wake()}):null;io?.observe(root);
  const mo=new MutationObserver(sync);mo.observe(document.body,{attributes:true,attributeFilter:['class']});
  reduced.addEventListener('change',sync);forced.addEventListener('change',sync);
  document.addEventListener('visibilitychange',wake);
  document.querySelectorAll('[data-ascend-motion]').forEach(el=>el.addEventListener('click',()=>queueMicrotask(sync)));
- window.addEventListener('pagehide',e=>{if(raf)cancelAnimationFrame(raf);raf=0;if(!e.persisted){dead=true;ro.disconnect();io.disconnect();mo.disconnect()}});
+ window.addEventListener('pagehide',e=>{if(raf)cancelAnimationFrame(raf);raf=0;if(!e.persisted){dead=true;ro?.disconnect();io?.disconnect();mo.disconnect();window.removeEventListener('resize',sync)}});
  window.addEventListener('pageshow',sync);sync();
 }
