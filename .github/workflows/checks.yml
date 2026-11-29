@@ -31,7 +31,9 @@ jobs:
           node --check static/game-i18n.js
           node --check static/caregiver-dashboard.js
           node --check static/auth-ui.js
-          node --check static/milo.js
+          node --check static/soda-preference.js
+          node --input-type=module --check < static/soda-world.js
+          node --input-type=module --check < static/soda-renderer.js
           node --check static/landing-world.js
           node --check static/landing-cinematic.js
           node --check static/vendor/html2canvas-1.4.1.min.js
@@ -69,6 +71,9 @@ jobs:
           python-version: '3.12'
       - run: pip install -r requirements.txt playwright
       - run: python -m playwright install --with-deps chromium
+      - run: python tests/browser_soda_smoke.py
+        env:
+          MC_SODA_SCREENSHOTS: cinema-screenshots/soda
       - run: python tests/browser_cinema_smoke.py
         env:
           MC_CINEMA_SCREENSHOTS: cinema-screenshots

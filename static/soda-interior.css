@@ -1,0 +1,18 @@
+/* Soda care workspace: scope strictly to opt-in, never alter data or control behavior. */
+.soda-mode-toggle[hidden]{display:none!important}
+html.mc-soda:not(.mc-cinema) body:not(.soda-landing):not(.simple-view):not(.large-text):not(.high-contrast){--soda-bg:#011411;--soda-mid:#044e3b;--soda-light:#0b8a78;background:radial-gradient(ellipse at 60% 15%,var(--soda-mid),var(--soda-bg) 72%);background-attachment:fixed}
+html.mc-soda body[data-cinema-route="games"],html.mc-soda body[data-cinema-route="play_game"]{--soda-mid:#38235e!important;--soda-bg:#170d29!important;--soda-light:#7148a1!important}
+html.mc-soda body[data-cinema-route="family_page"]{--soda-mid:#67382f!important;--soda-bg:#281714!important;--soda-light:#b66d59!important}
+html.mc-soda body[data-cinema-route="reminders_page"]{--soda-mid:#17504b!important;--soda-bg:#071e1c!important;--soda-light:#168b83!important}
+html.mc-soda body.mc-app-caregiver{--soda-mid:#04294e!important;--soda-bg:#010c14!important;--soda-light:#0b4f8a!important}
+html.mc-soda body[data-cinema-route="video_call_page"]{--soda-mid:#614729!important;--soda-bg:#21160e!important;--soda-light:#a97b41!important}
+@media(min-width:900px){
+html.mc-soda:not(.mc-cinema) body:not(.simple-view):not(.large-text):not(.high-contrast) .site-header{background:#011411a0;backdrop-filter:blur(20px);box-shadow:none;border-bottom:1px solid #ffffff20}
+html.mc-soda:not(.mc-cinema) body:not(.simple-view):not(.large-text):not(.high-contrast) .main-nav{padding:6px;border-radius:99px;background:#ffffff0c;border:1px solid #ffffff25}
+html.mc-soda:not(.mc-cinema) body:not(.simple-view):not(.large-text):not(.high-contrast) .main-nav a.active{border-radius:99px;background:#fbcfe8;color:#011d17}
+html.mc-soda:not(.mc-cinema) body:not(.simple-view):not(.large-text):not(.high-contrast) .main-container{max-width:1680px;padding-inline:clamp(24px,4vw,76px)}
+html.mc-soda:not(.mc-cinema) body:not(.simple-view):not(.large-text):not(.high-contrast) :is(.welcome-banner,.caregiver-hero,.page-heading){background:radial-gradient(ellipse at 77% 40%,var(--soda-light),transparent 65%);border:0;box-shadow:none}
+html.mc-soda:not(.mc-cinema) body:not(.simple-view):not(.large-text):not(.high-contrast) :is(.welcome-banner,.caregiver-hero,.page-heading) h1{font-family:Georgia,serif;font-style:italic;font-weight:400;letter-spacing:-.035em;color:#fff}
+html.mc-soda:not(.mc-cinema) body:not(.simple-view):not(.large-text):not(.high-contrast) :is(.welcome-banner,.caregiver-hero,.page-heading) p{color:#fff}
+html.mc-soda:not(.mc-cinema) body:not(.simple-view):not(.large-text):not(.high-contrast) .site-footer{background:none}
+}
