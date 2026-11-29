@@ -1,6 +1,7 @@
 {% extends 'base.html' %}
 {% block title %}Care smarter, stay connected{% endblock %}
 {% block body_class %}ascend-landing{% endblock %}
+{% block scene_backdrop %}<iframe class="ascend-planet" title="Decorative Earth scene" aria-hidden="true" tabindex="-1" loading="eager" src="{{ url_for('static', filename='ascend/scene.html', v='entry2') }}"></iframe>{% endblock %}
 {% block content %}
 {% set icons = [
 '<rect x="3" y="3" width="6" height="6" rx="2"/><rect x="15" y="15" width="6" height="6" rx="2"/><path d="M6 9v3a3 3 0 0 0 3 3h3"/>',
@@ -15,13 +16,12 @@
 <header class="ascend-hero">
  <nav class="ascend-nav" aria-label="Main navigation">
   <a class="ascend-brand" href="#top"><span aria-hidden="true">▲</span> MindCare AI</a>
-  <div class="ascend-nav-links"><a href="#features">Features</a><a href="#solutions">Care</a><a href="#cta">Get started</a><a href="#learning">Learning</a></div>
-  <a class="ascend-btn ascend-ghost" href="{{ url_for('register', ascend=1) }}">Sign Up</a>
+  <div class="ascend-nav-links"><a href="#features">Features</a><a href="#solutions">Care</a><a href="#learning">Learning</a></div>
+  <button class="ascend-btn ascend-ghost" type="button" data-ascend-motion>Pause motion</button>
  </nav>
  <div class="ascend-hero-inner">
   <h1 class="ascend-hero-title" data-reveal data-delay="60">Care Smarter,<br>Stay <em>Connected</em></h1>
   <p class="ascend-hero-sub" data-reveal data-delay="180">Support your memory, build comforting daily routines, and stay close to the people who care — all in one thoughtful space.</p>
-  <div class="ascend-actions" data-reveal data-delay="300"><a class="ascend-btn ascend-primary" href="{{ url_for('register', ascend=1) }}">Get Started Right Now {{ arrow() }}</a><a class="ascend-btn ascend-outline" href="{{ url_for('login', ascend=1) }}">Sign In</a></div>
  </div>
  <div class="ascend-logos" data-reveal data-delay="420"><p>Designed around everyday care</p><div class="ascend-logos-row"><span>Memory</span><span>Routine</span><span>Family</span><span>Connection</span><span>Wellbeing</span><span>Support</span></div></div>
 </header>
@@ -34,13 +34,13 @@
  </div>
 </section>
 <section class="ascend-section ascend-showcase" id="solutions">
- <div class="ascend-showcase-grid"><div class="ascend-showcase-copy"><span class="ascend-eyebrow" data-reveal>Built for connection</span><h2 data-reveal data-delay="90">See your daily care come together</h2><p data-reveal data-delay="180">From your daily routines to your favorite activities, MindCare brings the small steps and familiar connections that matter into one space.</p><a class="ascend-btn ascend-primary" data-reveal data-delay="270" href="{{ url_for('register', ascend=1) }}">Explore MindCare {{ arrow() }}</a></div>
+ <div class="ascend-showcase-grid"><div class="ascend-showcase-copy"><span class="ascend-eyebrow" data-reveal>Built for connection</span><h2 data-reveal data-delay="90">See your daily care come together</h2><p data-reveal data-delay="180">From your daily routines to your favorite activities, MindCare brings the small steps and familiar connections that matter into one space.</p></div>
  <div class="ascend-dashboard" data-reveal data-delay="160" aria-label="Illustrative activity preview, not live patient data"><div class="ascend-dash-top"><strong>Daily care · Example</strong><span class="ascend-live"><i></i> Preview</span></div><div class="ascend-dash-bars" aria-hidden="true">{% for h in [62,88,47,95,71,80,58] %}<div class="ascend-bar bar-{{ loop.index0 }}"></div>{% endfor %}</div><div class="ascend-dash-rows">{% for name in ['Daily routine','Brain games','Family time','Wellbeing'] %}<div class="ascend-dash-row"><span>{{ name }}</span><span class="ascend-track"><i class="fill-{{ loop.index0 }}"></i></span></div>{% endfor %}</div></div></div>
  <div class="ascend-stats" id="learning">{% for value,label in [('6','Cognitive games'),('2','Patient and caregiver roles'),('1','Connected care space'),('112','Emergency number in India')] %}<div class="ascend-stat" data-reveal data-delay="{{ loop.index0*80 }}"><strong>{{ value }}</strong><p>{{ label }}</p></div>{% endfor %}</div>
 </section>
 <section class="ascend-section ascend-cta" id="cta">
- <div class="ascend-cta-card"><span class="ascend-eyebrow" data-reveal data-delay="60">Ready when you are</span><h2 data-reveal data-delay="140">Put your care on a brighter trajectory</h2><p data-reveal data-delay="220">Create your space for daily care, cognitive activities, and staying connected with family. MindCare offers supportive, non-diagnostic care.</p><div class="ascend-actions" data-reveal data-delay="300"><a class="ascend-btn ascend-primary" href="{{ url_for('register', ascend=1) }}">Get Started Right Now {{ arrow() }}</a><a class="ascend-btn ascend-outline" href="{{ url_for('login', ascend=1) }}">Sign In</a></div></div>
- <footer class="ascend-footer"><div class="ascend-footer-brand"><a class="ascend-brand" href="#top"><span aria-hidden="true">▲</span> MindCare AI</a><p>A thoughtful space for everyday care.</p></div><div class="ascend-footer-cols"><div><h3>Product</h3><a href="#features">Features</a><a href="#solutions">Care</a><a href="#learning">Learning</a></div><div><h3>Access</h3><a href="{{ url_for('register', ascend=1) }}">Create account</a><a href="{{ url_for('login', ascend=1) }}">Sign in</a><a href="{{ url_for('home', ascend=0, cinema=0) }}">Classic view</a></div><div><h3>Support</h3><a href="tel:112">Emergency 112</a><button type="button" data-ascend-motion>Pause motion</button><span>Not a medical or emergency service.</span></div></div></footer>
+ <div class="ascend-cta-card"><span class="ascend-eyebrow" data-reveal data-delay="60">Ready when you are</span><h2 data-reveal data-delay="140">Put your care on a brighter trajectory</h2><p data-reveal data-delay="220">Create your space for daily care, cognitive activities, and staying connected with family. MindCare offers supportive, non-diagnostic care.</p><div class="ascend-actions" data-reveal data-delay="300"><a class="ascend-btn ascend-primary" href="{{ url_for('register', ascend=1) }}">Create Account {{ arrow() }}</a><a class="ascend-btn ascend-outline" href="{{ url_for('login', ascend=1) }}">Sign In</a></div></div>
+ <footer class="ascend-footer"><div class="ascend-footer-brand"><a class="ascend-brand" href="#top"><span aria-hidden="true">▲</span> MindCare AI</a><p>A thoughtful space for everyday care.</p></div><div class="ascend-footer-cols"><div><h3>Product</h3><a href="#features">Features</a><a href="#solutions">Care</a><a href="#learning">Learning</a></div><div><h3>Care</h3><span>Memory and routine</span><span>Family and connection</span></div><div><h3>Support</h3><a href="tel:112">Emergency 112</a><span>Not a medical or emergency service.</span></div></div></footer>
  <p class="ascend-copyright">© <span data-ascend-year></span> MindCare AI — Every memory matters.</p>
 </section>
 </div>

@@ -87,7 +87,7 @@ with tempfile.TemporaryDirectory(prefix="mindcare-gravity-") as tmp:
                     console.log('GRAVITY:'+JSON.stringify(event.detail));
                 });
             })()""")
-            page.goto(base + "/#overview")
+            page.goto(base + "/?ascend=0#overview")
             assert page.evaluate("!!window.gravityTrace"), "Test instrumentation did not initialize"
             document_id = page.evaluate("window.gravityTrace.documentId")
             page.locator("#mc-carpet-intro").wait_for(state="hidden", timeout=6000)
@@ -197,7 +197,7 @@ with tempfile.TemporaryDirectory(prefix="mindcare-gravity-") as tmp:
             page.close()
             # No WebGL/capture: the already tested stable DOM spiral must remain usable.
             fallback=browser.new_page(viewport={"width":1024,"height":700}, reduced_motion="no-preference")
-            fallback.goto(base+"/")
+            fallback.goto(base+"/?ascend=0")
             fallback.locator("#mc-carpet-intro").wait_for(state="hidden", timeout=6000)
             fallback.evaluate("window.MindcareGravity=undefined")
             fallback.locator(".mc-hero-enter").click()

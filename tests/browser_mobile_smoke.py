@@ -42,7 +42,7 @@ with tempfile.TemporaryDirectory(prefix="mindcare-mobile-") as tmp:
                     });
                     document.addEventListener('mindcare:comet-finished',e=>window.__mobileComet.ends.push(e.detail));
                 })()""")
-                page.goto(base + "/")
+                page.goto(base + "/?ascend=0")
                 portal = page.locator("#mc-carpet-intro")
                 portal.wait_for(state="hidden", timeout=6000)
                 trace = page.evaluate("window.__mobileComet")

@@ -94,8 +94,10 @@ async function main(){
  uniform vec3 uColor;varying float vA;void main(){vec2 p=gl_PointCoord-.5;float l=length(p);if(l>.5)discard;float tex=smoothstep(.5,0.,l);gl_FragColor=vec4(uColor*tex,tex*vA*.55);}`,false,LAYERS.BLOOM_SCENE);scene.add(mote);
  const draco=new DRACOLoader();draco.setDecoderPath('./assets/draco/');draco.setDecoderConfig({type:'wasm'});const loader=new GLTFLoader();loader.setDRACOLoader(draco);
  const firstMesh=gltf=>{let m;gltf.scene.traverse(o=>{if(!m&&o.isMesh)m=o});if(!m)throw Error('Original Earth mesh missing');return m};
- const night=firstMesh(await loader.loadAsync('./assets/planet-lights.glb')),nightTex=night.material.map;
- const mesh=firstMesh(await loader.loadAsync('./assets/planet.glb'));if(!mesh.material.map||!nightTex)throw Error('Original Earth textures missing');
+ draco.preload();
+ const [nightGLTF,earthGLTF,cloudTexture]=await Promise.all([loader.loadAsync('./assets/planet-lights.glb'),loader.loadAsync('./assets/planet.glb'),new THREE.TextureLoader().loadAsync('./assets/planet-clouds.png')]);
+ const night=firstMesh(nightGLTF),nightTex=night.material.map;
+ const mesh=firstMesh(earthGLTF);if(!mesh.material.map||!nightTex)throw Error('Original Earth textures missing');
  mesh.geometry.computeBoundingSphere();const r=mesh.geometry.boundingSphere.radius;mesh.scale.setScalar(CONFIG.planetRadius/r);mesh.position.copy(mesh.geometry.boundingSphere.center).multiplyScalar(-CONFIG.planetRadius/r);
  mesh.material=mesh.material.clone();Object.assign(mesh.material,{metalness:0,roughness:1,envMapIntensity:0});mesh.material.extensions={derivatives:true};
  mesh.material.onBeforeCompile=shader=>{
@@ -126,7 +128,7 @@ async function main(){
  // the additive billboard covers the continents and ocean even in front of the planet.
  const haloOccluder=assignLayer(new THREE.Mesh(mesh.geometry,new THREE.MeshBasicMaterial({color:0x000000,toneMapped:false,depthWrite:true})),LAYERS.TORUS_SCENE);
  mesh.add(haloOccluder);
- const tex=await new THREE.TextureLoader().loadAsync('./assets/planet-clouds.png');tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.repeat.set(5,5);
+ const tex=cloudTexture;tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.repeat.set(5,5);
  const shells=[];
  for(const [h,o,s,ry,phase] of [[CONFIG.cloud1Height,CONFIG.cloud1Opacity,CONFIG.cloud1Spin,0,0],[CONFIG.cloud2Height,CONFIG.cloud2Opacity,CONFIG.cloud2Spin,2.2,13],[CONFIG.cloud3Height,CONFIG.cloud3Opacity,CONFIG.cloud3Spin,4.3,27]]){
  const m=new THREE.MeshStandardMaterial({map:tex,transparent:true,depthWrite:false});
@@ -164,10 +166,10 @@ async function main(){
  const pixelRatio=()=>Math.max(.5,Math.min(devicePixelRatio,2)*resolutionScale);
  function setProgress(p){const next=clamp(p,0,1),changed=Math.abs(next-pTarget)>.000001;pTarget=next;if(paused&&(changed||first)){curP=pTarget;curX=sample(STOPS_X,curP)*clamp(innerWidth/1200,.5,1);curY=sample(STOPS_Y,curP);curS=sample(STOPS_S,curP);render(performance.now(),true)}}
  function render(t,force=false){if(stopped)return;const elapsed=previous?Math.max(0,(t-previous)/1000):0,dt=Math.min(elapsed,.25);previous=t;if(!paused){let remaining=dt;while(remaining>0.000001){const step=Math.min(remaining,.05);remaining-=step;curP+=(pTarget-curP)*Math.min(1,step*4.5);const k=Math.min(1,step*3.2);curX=Lerp(curX,sample(STOPS_X,curP)*clamp(innerWidth/1200,.5,1),k);curY=Lerp(curY,sample(STOPS_Y,curP),k);curS=Lerp(curS,sample(STOPS_S,curP),k)}spinPhase+=dt*CONFIG.spin;entry+=dt;planetTime.value+=dt/12;cloudTime.value+=dt/20;starTime.value+=dt;markerTime.value+=dt;atmoTime.value+=dt*CONFIG.atmoSpeed*8;for(const {shell,s} of shells)shell.rotation.y+=dt*s}
- const entryY=paused?0:-6.5*Math.pow(1-clamp(entry/1.9,0,1),3);worldGroup.position.set(curX,curY+entryY,0);worldGroup.scale.setScalar(curS);planetGroup.rotation.y=CONFIG.initRotation+spinPhase+curP*Math.PI*1.6;glowMesh.quaternion.copy(camera.quaternion);mote.position.copy(camera.position);finalPass.uniforms.iTime.value=atmoTime.value;
+ const entryY=paused?0:-.65*Math.pow(1-clamp(entry/.72,0,1),3);worldGroup.position.set(curX,curY+entryY,0);worldGroup.scale.setScalar(curS);planetGroup.rotation.y=CONFIG.initRotation+spinPhase+curP*Math.PI*1.6;glowMesh.quaternion.copy(camera.quaternion);mote.position.copy(camera.position);finalPass.uniforms.iTime.value=atmoTime.value;
  earthDraws=0;camera.layers.set(LAYERS.TORUS_SCENE);torus.render();camera.layers.set(LAYERS.BLOOM_SCENE);bloom.render();camera.layers.set(LAYERS.ENTIRE_SCENE);final.render();
  renderedFrames++;canvas.dataset.frames=String(renderedFrames);canvas.dataset.entry=entry.toFixed(3);canvas.dataset.resolutionScale=resolutionScale.toFixed(2);
- canvas.dataset.earthDrawn=String(earthDraws>0);canvas.dataset.progress=curP.toFixed(4);canvas.dataset.worldX=curX.toFixed(4);canvas.dataset.worldY=(curY+entryY).toFixed(4);canvas.dataset.worldScale=curS.toFixed(4);if(first){first=false;canvas.dataset.ready='true';notify('ascend-ready',{markers:mseeds.length,clouds:shells.length})}}
+ canvas.dataset.earthDrawn=String(earthDraws>0);canvas.dataset.progress=curP.toFixed(4);canvas.dataset.worldX=curX.toFixed(4);canvas.dataset.worldY=(curY+entryY).toFixed(4);canvas.dataset.worldScale=curS.toFixed(4);if(first){first=false;canvas.dataset.firstWorldY=(curY+entryY).toFixed(4);canvas.dataset.ready='true';notify('ascend-ready',{markers:mseeds.length,clouds:shells.length})}}
  function tick(t){frame=0;if(paused||!visible||stopped)return;
  if(lastDrawTime){const interval=t-lastDrawTime;if(interval>0)frameWindow.push(Math.min(interval,1000))}lastDrawTime=t;
  if(frameWindow.length>=12&&t-lastQualityChange>1400){const sorted=frameWindow.slice().sort((a,b)=>a-b),median=sorted[Math.floor(sorted.length/2)];canvas.dataset.medianFrameMs=median.toFixed(1);frameWindow=[];const next=median>65?Math.max(.40,resolutionScale*.72):median>27?Math.max(.55,resolutionScale-.15):median<17.5&&t-lastQualityChange>6000?Math.min(1,resolutionScale+.05):resolutionScale;if(next!==resolutionScale){resolutionScale=next;lastQualityChange=t;sizeComposers()}}
@@ -176,7 +178,7 @@ async function main(){
  function sizeComposers(){const w=innerWidth,h=Math.max(innerHeight,1),dpr=pixelRatio();camera.aspect=w/h;camera.updateProjectionMatrix();res.set(w,h);renderer.setPixelRatio(dpr);renderer.setSize(w,h,false);for(const c of [torus,bloom,final]){const auxiliary=c!==final&&resolutionScale<.9?.65:1;c.setPixelRatio(dpr*auxiliary);c.setSize(w,h)}}
  function resize(){sizeComposers();if(paused){curX=sample(STOPS_X,curP)*clamp(innerWidth/1200,.5,1);curY=sample(STOPS_Y,curP);curS=sample(STOPS_S,curP)}render(performance.now(),true)}
  function pause(v){const next=v||mq.matches;if(next===paused){if(!paused)schedule();return}paused=next;previous=0;lastDrawTime=0;frameWindow=[];if(frame)cancelAnimationFrame(frame);frame=0;if(paused){curP=pTarget;curX=sample(STOPS_X,curP)*clamp(innerWidth/1200,.5,1);curY=sample(STOPS_Y,curP);curS=sample(STOPS_S,curP);entry=1.9;render(performance.now(),true)}else schedule()}
- window.addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==parent)return;const d=e.data;if(d?.type==='ascend-progress'&&Number.isFinite(d.progress))setProgress(d.progress);if(d?.type==='ascend-pause')pause(d.paused===true)});
+ window.addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==parent)return;const d=e.data;if(d?.type==='ascend-progress'&&Number.isFinite(d.progress))setProgress(d.progress);if(d?.type==='ascend-pause')pause(d.paused===true);if(d?.type==='ascend-status'&&!first)notify('ascend-ready',{markers:mseeds.length,clouds:shells.length})});
  document.addEventListener('visibilitychange',()=>{visible=!document.hidden;if(!visible&&frame){cancelAnimationFrame(frame);frame=0}previous=0;lastDrawTime=0;frameWindow=[];schedule()});
  mq.addEventListener?.('change',()=>pause(mq.matches));window.addEventListener('resize',resize);window.addEventListener('pagehide',e=>{if(!e.persisted){stopped=true;if(frame)cancelAnimationFrame(frame);controls.dispose();draco.dispose();renderer.dispose()}});
  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();stopped=true;if(frame)cancelAnimationFrame(frame);notify('ascend-error',{reason:'WebGL context lost'})});
