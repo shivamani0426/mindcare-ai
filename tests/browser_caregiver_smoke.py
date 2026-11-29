@@ -123,11 +123,10 @@ try:
                "Caregiver loads the app-level redesign stylesheet")
         verify(caregiver.evaluate("getComputedStyle(document.body).backgroundColor") == "rgb(10, 10, 10)",
                "Real caregiver dashboard has dark arcade background")
-        verify(caregiver.locator(".caregiver-hero .mc-app-hero-art").count() == 1,
-               "Caregiver overview includes original illustrated hero")
-        caregiver.wait_for_function(
-            "() => document.querySelector('.caregiver-hero .mc-app-hero-art')?.complete && document.querySelector('.caregiver-hero .mc-app-hero-art')?.naturalWidth > 0"
-        )
+        verify(caregiver.locator(".caregiver-hero .mc-app-hero-art").is_hidden(),
+               "Previous illustrated hero no longer covers NeonGlyphs")
+        verify(caregiver.locator(".caregiver-hero").evaluate("(el)=>getComputedStyle(el).backgroundImage")=="none",
+               "Caregiver hero uses shared background")
         verify(caregiver.locator(".caregiver-hero h1").evaluate(
                "(el) => getComputedStyle(el).fontFamily.includes('Courier')"),
                "Caregiver greeting renders bold display typography")

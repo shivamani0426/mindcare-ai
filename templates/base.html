@@ -21,10 +21,10 @@
   <script src="{{ url_for('static', filename='voice.js') }}" defer></script>
   {% if me %}<script src="{{ url_for('static', filename='calls.js') }}" defer></script>{% endif %}
   {% if patient_space %}<link rel="stylesheet" href="{{ url_for('static', filename='patient-orbit.css', v='2') }}"><script src="{{ url_for('static', filename='patient-orbit.js', v='3') }}" defer></script>{% endif %}
-  {% if orbit_home %}<script src="{{ url_for('static', filename='patient-atmosphere.js', v='1') }}" defer></script>{% endif %}
-  {% if neon_space %}<link rel="stylesheet" href="{{ url_for('static', filename='neon-glyphs.css', v='2') }}"><script src="{{ url_for('static', filename='neon-glyphs.js', v='2') }}" defer></script>{% endif %}
+  {% if neon_space %}<script src="{{ url_for('static', filename='neon-glyphs.js', v='2') }}" defer></script>{% endif %}
   {% block head %}{% endblock %}
   <link rel="stylesheet" href="{{ url_for('static', filename='accessibility.css') }}">
+  {% if neon_space %}<link rel="stylesheet" href="{{ url_for('static', filename='neon-glyphs.css', v='3') }}">{% endif %}
 </head>
 <body class="{{ 'neon-space' if neon_space else '' }} {{ 'patient-cosmos' if patient_space else '' }} {{ 'patient-orbit-home' if orbit_home else '' }} {% block body_class %}{% endblock %} {{ ('mc-app-shell mc-app-patient' if me.role == 'patient' else 'mc-app-shell mc-app-caregiver') if me else '' }} {{ 'large-text' if patient_prefs and patient_prefs.large_text else '' }} {{ 'high-contrast' if patient_prefs and patient_prefs.high_contrast else '' }} {{ 'reduced-motion' if patient_prefs and patient_prefs.reduced_motion else '' }} {{ 'simple-view' if simple_view else '' }}" data-cinema-route="{{ request.endpoint }}" data-patient="{{ '1' if me and me.role == 'patient' else '0' }}">
   {% if neon_space %}<div class="mc-neon-glyphs" data-neon-glyphs aria-hidden="true"><div class="mc-neon-fallback"></div><canvas aria-hidden="true"></canvas></div>{% endif %}

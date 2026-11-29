@@ -98,64 +98,29 @@ try:
         verify(page.locator(".auth-v2-story .auth-story-main p").count() == 1,
                "MindCare artwork includes a concise care-focused caption")
 
-        glow = page.locator(".auth-v2-form-panel").evaluate("""(el) => ({
-            before: getComputedStyle(el, '::before').backgroundImage,
-            animation: getComputedStyle(el, '::before').animationName,
-            pointerEvents: getComputedStyle(el, '::before').pointerEvents,
-            after: getComputedStyle(el, '::after').backgroundImage
-        })""")
-        verify("radial-gradient" in glow["before"] and "radial-gradient" in glow["after"],
-               "Original CSS blue bloom decorates both auth layouts")
-        verify(glow["pointerEvents"] == "none",
-               "Animated glow cannot intercept login or registration interactions")
-        verify(glow["animation"] == "none",
-               "Reduced-motion preference stops the atmospheric animation")
-
-        expanded = page.locator(".auth-v2").evaluate("""(el) => ({
-            stageWidth: el.getBoundingClientRect().width,
-            glowWidth: getComputedStyle(el, '::before').width,
-            background: getComputedStyle(el, '::before').backgroundImage,
-            motion: getComputedStyle(el, '::before').animationName,
-            pointerEvents: getComputedStyle(el, '::before').pointerEvents
-        })""")
-        verify(float(expanded["glowWidth"].replace("px","")) >=
-               .74 * expanded["stageWidth"],
-               "Blue aura covers at least 75 percent of the desktop auth stage")
-        verify("radial-gradient" in expanded["background"] and
-               expanded["pointerEvents"] == "none",
-               "Bright decorative bloom cannot block auth inputs")
-        verify(expanded["motion"] == "none",
-               "Expanded bloom respects reduced motion")
+        # NeonGlyphs is the only decorative background; the former glow, web,
+        # and illustration must not paint over it even with motion enabled.
         page.emulate_media(reduced_motion="no-preference")
-        animated_aura = page.locator(".auth-v2").evaluate("""(el) => ({
-            name: getComputedStyle(el, '::before').animationName,
-            duration: getComputedStyle(el, '::before').animationDuration,
-            pointerEvents: getComputedStyle(el, '::before').pointerEvents
-        })""")
-        verify(animated_aura["name"] == "mindcare-aura-expand" and
-               animated_aura["duration"] == "22s",
-               "Blue aura expands continuously over a slow 22-second cycle")
-        verify(animated_aura["pointerEvents"] == "none",
-               "Expanding blue animation cannot block the login form")
+        verify(page.locator("[data-neon-glyphs]").is_visible(), "Neon background visible on registration")
+        for selector in (".auth-v2", ".auth-v2-form-panel", ".auth-v2-story"):
+            paint=page.locator(selector).evaluate("""el=>({
+              bg:getComputedStyle(el).backgroundColor,
+              image:getComputedStyle(el).backgroundImage,
+              before:getComputedStyle(el,'::before').content,
+              after:getComputedStyle(el,'::after').content
+            })""")
+            verify(paint["bg"]=="rgba(0, 0, 0, 0)" and paint["image"]=="none"
+                   and paint["before"]=="none" and paint["after"]=="none",
+                   "No previous background on "+selector+": "+repr(paint))
         page.emulate_media(reduced_motion="reduce")
-
-        web_corner = page.locator(".auth-v2-story").evaluate("""(el) => ({
-            background: getComputedStyle(el, '::before').backgroundImage,
-            pointerEvents: getComputedStyle(el, '::before').pointerEvents
-        })""")
-        verify("data:image/svg+xml" in web_corner["background"] and
-               web_corner["pointerEvents"] == "none",
-               "Decorative corner web is present and cannot block forms")
-
-
+        verify(page.locator("[data-neon-glyphs]").is_hidden(), "Reduced motion hides background animation")
 
         verify(page.locator('link[href*="auth-world.css"]').count() == 1,
                "Real registration screen loads the matching dark visual theme")
         verify(page.evaluate("getComputedStyle(document.body).backgroundColor") == "rgb(10, 10, 10)",
                "Real registration page has near-black design background")
-        verify("mindcare-world.svg" in page.locator(".auth-v2-story").evaluate(
-            "(el) => getComputedStyle(el).backgroundImage"),
-            "Real login and registration story uses original illustrated MindCare artwork")
+        verify(page.locator(".auth-v2-story").evaluate("(el)=>getComputedStyle(el).backgroundImage")=="none",
+               "Previous illustrated auth background removed")
         verify(page.locator('[data-auth-tab="phone"], [data-phone-auth]').count() == 0, "Removed phone sign-in controls are absent")
         for width, height in [(320, 780), (375, 812), (768, 1024), (1280, 900)]:
             page.set_viewport_size({"width": width, "height": height})
@@ -184,15 +149,15 @@ try:
         verify(page.locator("[data-neon-glyphs]").count()==1, "Shared NeonGlyphs layer on patient dashboard")
         verify(page.locator("[data-neon-glyphs]").is_hidden(), "Reduced motion hides NeonGlyphs")
         verify(page.locator(".cosmos-logout").is_visible(), "Visible corner logout")
-        verify(page.locator(".cosmos-atmosphere").is_hidden(), "Reduced motion hides moving wind and particles")
+        verify(page.locator(".cosmos-atmosphere,.cosmos-stars,[data-cosmos-air]").count()==0, "Old orbit atmosphere removed from DOM")
         verify(page.locator("[data-quick-support-button], .patient-checkin, .patient-top-tiles, .mc-app-hero-art").count() == 0, "Old dashboard clutter removed")
         page.emulate_media(reduced_motion="no-preference")
         page.reload()
         page.wait_for_selector("[data-cosmos-orbit][data-ready]")
-        verify(page.locator(".cosmos-atmosphere").is_visible(), "Cinematic atmospheric layer visible")
+        verify(page.locator(".cosmos-atmosphere,.cosmos-stars,[data-cosmos-air]").count()==0, "Only NeonGlyphs supplies orbit background")
+        verify(page.locator(".cosmos-home").evaluate("(el)=>getComputedStyle(el).backgroundColor")=="rgba(0, 0, 0, 0)", "Orbit foreground does not conceal neon")
         verify(page.locator("[data-neon-glyphs]").is_visible(), "Animated glyph background visible")
         verify(page.locator("[data-neon-glyphs]").evaluate("(el)=>getComputedStyle(el).pointerEvents")=="none", "Glyph layer cannot intercept navigation")
-        verify(page.locator(".cosmos-atmosphere").evaluate("(el)=>getComputedStyle(el).pointerEvents")=="none", "Wind and particles cannot intercept controls")
         tile=page.locator("[data-orbit-item]").first
         before=tile.evaluate("el => el.style.transform")
         page.wait_for_timeout(600)
