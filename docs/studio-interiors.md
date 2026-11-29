@@ -20,3 +20,6 @@ Approved boundary: do not modify public landing HTML, Earth scene, asset prepara
 Release gate: inspect actual desktop/mobile screenshots; run full CI; do not merge draft until reviewed. This first implementation is not a claim that every pixel is final.
 
 Authentication scene uses the left-hand Earth stop rather than placing the globe behind the password fields. The scene renderer, model, animation entrance, and public stop values are untouched. All private layout rules are scoped to the interior theme; explicit Classic and accessibility modes remain unchanged.
+
+## Browser screenshot review
+Both initial commits passed all eight automated jobs. Actual screenshots revealed inherited authentication ordering and low contrast in the emergency section. Third pass explicitly places the Earth/story left and form right on desktop (form first on mobile), replaces old bright emergency surface with high-contrast red-accented area, removes leftover settings/game-start boxes, and aligns notification/support colors. Added direct mobile overflow and emergency visibility assertions; runs the original caregiver approval, support, photo, filtering and revocation workflow again with the Studio interface active, separately from GPU rendering. Public Earth remains unmodified. Final checks pending.

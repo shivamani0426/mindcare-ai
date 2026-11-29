@@ -32,6 +32,7 @@ thread = threading.Thread(target=server.serve_forever, daemon=True)
 thread.start()
 url = "http://127.0.0.1:" + str(server.socket.getsockname()[1])
 results = []
+STUDIO = os.getenv("MC_STUDIO_TEST") == "1"
 
 
 def verify(condition, message):
@@ -41,7 +42,7 @@ def verify(condition, message):
 
 
 def register(page, role, name, email):
-    page.goto(url + "/register?ascend=0")
+    page.goto(url + ("/register?ascend=1" if STUDIO else "/register?ascend=0"))
     page.locator('input[name="name"]').fill(name)
     page.locator('input[name="email"]').fill(email)
     page.locator('input[name="password"]').fill("safe-e2e-only-test-password-1234")
@@ -71,6 +72,10 @@ try:
                                               reduced_motion="reduce")
         caregiver_context = browser.new_context(viewport={"width": 1280, "height": 800},
                                                 reduced_motion="reduce")
+        if STUDIO:
+            # Isolate care interaction tests from decorative GPU work. The separate Ascend browser test verifies actual rendering.
+            for context in (patient_context, caregiver_context):
+                context.route("**/static/ascend/scene.html*", lambda route: route.abort())
         patient = patient_context.new_page()
         caregiver = caregiver_context.new_page()
         patient.set_default_timeout(12000)
@@ -101,38 +106,45 @@ try:
                "Caregiver 2.0 overview loads")
         verify(caregiver.locator("[data-bounce-stack], .dashboard-stack-open").count() == 0,
                "Caregiver has no stacked or touch-to-spread cards")
-        caregiver.emulate_media(reduced_motion="no-preference")
-        caregiver.reload()
-        caregiver.wait_for_function("() => document.body.dataset.flightState === 'arriving'")
-        verify(caregiver.locator(".mc-flight-curtain").count() == 1,
-               "Caregiver dashboard starts with a brief dark screen")
-        verify(caregiver.locator(".caregiver-hero h1").evaluate(
-               "(el) => el.hasAttribute('data-flight-item')"),
-               "Caregiver greeting text flies in individually")
-        verify(caregiver.locator(".caregiver-stats > *").first.evaluate(
-               "(el) => el.hasAttribute('data-flight-item')"),
-               "Caregiver statistic cards arrive at their original positions")
-        verify(not caregiver.locator(".caregiver-stats").evaluate("(el) => el.inert"),
-               "Caregiver controls never require an extra spread action")
-        caregiver.locator(".mc-flight-skip").click()
-        caregiver.emulate_media(reduced_motion="reduce")
-        caregiver.reload()
-        verify(caregiver.locator(".mc-flight-curtain, .mc-flight-skip").count() == 0,
-               "Reduced-motion caregiver sees original static layout")
-        verify("mc-app-shell" in caregiver.locator("body").get_attribute("class"),
-               "Real caregiver dashboard uses the new design system")
-        verify(caregiver.locator('link[href*="app-world.css"]').count() == 1,
-               "Caregiver loads the app-level redesign stylesheet")
-        verify(caregiver.evaluate("getComputedStyle(document.body).backgroundColor") == "rgb(10, 10, 10)",
-               "Real caregiver dashboard has dark arcade background")
-        verify(caregiver.locator(".caregiver-hero .mc-app-hero-art").count() == 1,
-               "Caregiver overview includes original illustrated hero")
-        caregiver.wait_for_function(
-            "() => document.querySelector('.caregiver-hero .mc-app-hero-art')?.complete && document.querySelector('.caregiver-hero .mc-app-hero-art')?.naturalWidth > 0"
-        )
-        verify(caregiver.locator(".caregiver-hero h1").evaluate(
-               "(el) => getComputedStyle(el).fontFamily.includes('Courier')"),
-               "Caregiver greeting renders bold display typography")
+        if STUDIO:
+            verify(caregiver.locator("html").evaluate("el=>el.classList.contains('mc-ascend')"),"Studio is active")
+            verify(caregiver.locator(".site-shell").evaluate("el=>getComputedStyle(el).display==='grid'"),"Studio workspace navigation rail")
+            verify(caregiver.locator(".caregiver-hero .mc-app-hero-art").is_hidden(),"No legacy decorative hero")
+            verify(caregiver.locator(".caregiver-stats").evaluate("el=>!el.inert"),"Metrics stay available")
+            verify(caregiver.locator(".mc-flight-curtain").count()==0,"No blocking entrance")
+        else:
+            caregiver.emulate_media(reduced_motion="no-preference")
+            caregiver.reload()
+            caregiver.wait_for_function("() => document.body.dataset.flightState === 'arriving'")
+            verify(caregiver.locator(".mc-flight-curtain").count() == 1,
+                   "Caregiver dashboard starts with a brief dark screen")
+            verify(caregiver.locator(".caregiver-hero h1").evaluate(
+                   "(el) => el.hasAttribute('data-flight-item')"),
+                   "Caregiver greeting text flies in individually")
+            verify(caregiver.locator(".caregiver-stats > *").first.evaluate(
+                   "(el) => el.hasAttribute('data-flight-item')"),
+                   "Caregiver statistic cards arrive at their original positions")
+            verify(not caregiver.locator(".caregiver-stats").evaluate("(el) => el.inert"),
+                   "Caregiver controls never require an extra spread action")
+            caregiver.locator(".mc-flight-skip").click()
+            caregiver.emulate_media(reduced_motion="reduce")
+            caregiver.reload()
+            verify(caregiver.locator(".mc-flight-curtain, .mc-flight-skip").count() == 0,
+                   "Reduced-motion caregiver sees original static layout")
+            verify("mc-app-shell" in caregiver.locator("body").get_attribute("class"),
+                   "Real caregiver dashboard uses the new design system")
+            verify(caregiver.locator('link[href*="app-world.css"]').count() == 1,
+                   "Caregiver loads the app-level redesign stylesheet")
+            verify(caregiver.evaluate("getComputedStyle(document.body).backgroundColor") == "rgb(10, 10, 10)",
+                   "Real caregiver dashboard has dark arcade background")
+            verify(caregiver.locator(".caregiver-hero .mc-app-hero-art").count() == 1,
+                   "Caregiver overview includes original illustrated hero")
+            caregiver.wait_for_function(
+                "() => document.querySelector('.caregiver-hero .mc-app-hero-art')?.complete && document.querySelector('.caregiver-hero .mc-app-hero-art')?.naturalWidth > 0"
+            )
+            verify(caregiver.locator(".caregiver-hero h1").evaluate(
+                   "(el) => getComputedStyle(el).fontFamily.includes('Courier')"),
+                   "Caregiver greeting renders bold display typography")
 
         verify(caregiver.locator(".caregiver-patient-card").count() == 0,
                "No private patient data appears before approval")
