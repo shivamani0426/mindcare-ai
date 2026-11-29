@@ -1,0 +1,35 @@
+/* V3 reference assets are decorative only; all care actions retain their native HTML. */
+.cinema-feature-photo[hidden],.interior-photo[hidden]{display:none!important}
+.cinema-feature-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;mask-image:radial-gradient(ellipse 73% 74% at 50% 48%,#000 48%,transparent 95%)}
+.cinema-world[data-feature-art="photo"] :is(.cinema-ground,.cinema-light,.cinema-leaves){display:none}
+@media(min-width:900px){
+html.mc-cinema body[data-cinema-palette] .interior-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center;mask-image:radial-gradient(ellipse 76% 77% at 50% 48%,#000 50%,transparent 96%);pointer-events:none}
+html.mc-cinema body[data-cinema-palette] .interior-sculpture[data-render="photo"]::before{display:none}
+html.mc-cinema body[data-cinema-palette] .interior-sculpture[data-render="photo"]{overflow:hidden}
+html.mc-cinema body[data-cinema-palette] .auth-v2-story .interior-sculpture[data-render="photo"]{top:9%;bottom:22%;width:100%}
+html.mc-cinema body[data-cinema-palette] .auth-v2-story .interior-photo{object-fit:cover;object-position:center 40%}
+html.mc-cinema body[data-cinema-palette] .site-header{background:linear-gradient(90deg,var(--c-dark),#14211df5);box-shadow:none}
+html.mc-cinema body[data-cinema-palette] .main-container{padding-top:clamp(12px,2vw,28px)}
+html.mc-cinema body[data-open-world="dashboard"] .welcome-banner .interior-sculpture[data-render="photo"]{width:53%}
+html.mc-cinema body[data-open-world="games"] .catalog-art{background:radial-gradient(ellipse at 50% 48%,#bb9dd940,transparent 67%)!important}
+html.mc-cinema body[data-open-world="games"] .catalog-art .catalog-sculpture::before{background:linear-gradient(165deg,#e8d6f1,#8e71ac);box-shadow:0 25px 45px #160d2166}
+html.mc-cinema body[data-open-world="family_page"] .page-heading.interior-hero{min-height:clamp(280px,39vh,470px)}
+html.mc-cinema body[data-open-world="family_page"] .family-layout{align-items:start}
+html.mc-cinema body[data-open-world="family_page"] .family-gallery-wrap{background:radial-gradient(ellipse at center,#e4ad8d28,transparent 75%);padding:20px 0}
+html.mc-cinema body[data-open-world="reminders_page"] .reminders-layout>section.panel{padding:0;background:none!important;box-shadow:none!important;border:0!important}
+html.mc-cinema body[data-open-world="reminders_page"] .reminder-cards{display:block}
+html.mc-cinema body[data-open-world="reminders_page"] .reminder-row{border:0!important;border-bottom:1px solid var(--c-line)!important;box-shadow:none!important;background:none!important;border-radius:0!important;padding:20px 0;min-height:80px}
+html.mc-cinema body[data-open-world="reminders_page"] .reminder-notification-panel{display:flex;align-items:center;gap:20px;flex-wrap:wrap;border:0!important;border-block:1px solid var(--c-line)!important;background:none!important;box-shadow:none!important;border-radius:0!important;padding:16px 0}
+html.mc-cinema body[data-open-world="dashboard"][data-cinema-palette="4"] .caregiver-hero{background:radial-gradient(ellipse at 75% 45%,#9bb7d655,transparent 64%)!important}
+html.mc-cinema body[data-cinema-palette="5"] .call-page{max-width:none;width:100%;margin:0 auto;padding:0;background:none;box-shadow:none;border:0}
+html.mc-cinema body[data-cinema-palette="5"] .call-heading{padding:8px 0 12px;text-align:left}
+html.mc-cinema body[data-cinema-palette="5"] .call-heading h1{font:400 clamp(32px,3.8vw,64px)/1.1 Georgia,serif;color:#fff4de}
+html.mc-cinema body[data-cinema-palette="5"] .call-video-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(160px,.31fr);gap:20px;align-items:start}
+html.mc-cinema body[data-cinema-palette="5"] .remote-frame{min-height:0;aspect-ratio:16/9;max-height:65vh;background:#151710}
+html.mc-cinema body[data-cinema-palette="5"] .local-frame{min-height:0;aspect-ratio:4/3;background:#151710}
+html.mc-cinema body[data-cinema-palette="5"] .call-video-frame video{object-fit:contain}
+html.mc-cinema body[data-cinema-palette="5"] .call-actions{position:relative;display:flex;flex-wrap:wrap;justify-content:center;gap:12px;padding:16px 0;margin:0 auto}
+html.mc-cinema body[data-cinema-palette="5"] .call-help{max-width:95ch;margin:0 auto;color:#f2e9d4}
+}
+@media(prefers-reduced-motion:reduce){.interior-photo,.cinema-feature-photo{animation:none!important;transition:none!important}}
+@media(forced-colors:active){.interior-photo,.cinema-feature-photo{opacity:.25}}

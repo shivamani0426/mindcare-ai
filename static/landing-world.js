@@ -18,6 +18,7 @@
   const notify=(phase,detail={})=>document.dispatchEvent(new CustomEvent('mindcare:comet-'+phase,{detail}));
   function finish(reason='complete'){
     const wasActive=active;
+    const elapsed=performance.now()-started;
     active=false;clearTimeout(timer);timer=0;
     // Release the real interface before touching GPU animation objects.
     if(intro)intro.hidden=true;
@@ -28,7 +29,7 @@
     if(sparks)sparks.replaceChildren();
     document.body.classList.remove('mc-carpet-active','mc-carpet-arrival','mc-hero-assembling');
     if(!disposed)document.body.classList.add('mc-hero-resting');
-    if(wasActive)notify('finished',{reason,elapsed:performance.now()-started});
+    if(wasActive)notify('finished',{reason,elapsed});
   }
   function play(){
     if(!intro||!flight||!sparks||!world||!motionAllowed()||typeof flight.animate!=='function'){finish('unsupported');return;}
@@ -49,7 +50,7 @@
     document.body.classList.remove('mc-hero-assembling','mc-hero-resting','mc-carpet-arrival');
     document.body.classList.add('mc-carpet-active');
     // A hard wall-clock release protects WebKit and interrupted animations.
-    timer=setTimeout(()=>finish('deadline'),1600);
+    timer=setTimeout(()=>finish('deadline'),mobile.matches?1100:1600);
     try{
       const comet=flight.animate([
         {transform:startPose,opacity:1,offset:0},
@@ -79,7 +80,7 @@
       const reveal=intro.animate([{opacity:1},{opacity:0}],{delay:revealStart,duration:revealDuration,fill:'both',easing:'ease-out'});
       animations.push(reveal);
       // A shared document timeline prevents the 30 sparks from drifting under load.
-      const epoch=document.timeline.currentTime;if(epoch!==null)for(const animation of animations)animation.startTime=epoch;
+      const epoch=document.timeline.currentTime;if(!mobile.matches&&epoch!==null)for(const animation of animations)animation.startTime=epoch;
       notify('started',{x0,y0,x1,y1,angle,travel,delay,revealStart,revealDuration,count});
       reveal.addEventListener('finish',()=>{if(active)finish();},{once:true});
       reveal.finished.then(()=>{if(active)finish();},()=>{if(active)finish('cancelled');});
