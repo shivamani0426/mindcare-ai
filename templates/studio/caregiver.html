@@ -8,7 +8,7 @@
     
   </header>
 
-  <nav class="editorial-local" aria-label="Care circle"><a href="#support-requests">Support</a><a href="#caregiver-directory-title">People</a><a href="#caregiver-connect-title">Connect</a></nav><section class="caregiver-stats" aria-label="Care circle overview">
+  <nav class="editorial-local" aria-label="Care circle"><a href="#support-requests">Support</a><a href="#caregiver-directory-title">People</a><a href="#caregiver-connect-title">Connect</a></nav>{% include "studio/workspace_orbit.html" %}<section class="caregiver-stats" id="care-overview" aria-label="Care circle overview">
     <article class="caregiver-stat caregiver-stat-people"><span>Connected people</span><strong>{{ counts.patients }}</strong><small>Approved connections</small></article>
     <article class="caregiver-stat"><span>Today's check-ins</span><strong>{{ counts.checkins }} <small>/ {{ counts.patients }}</small></strong><small>Voluntary wellbeing reports</small></article>
     <article class="caregiver-stat {{ 'caregiver-stat-attention' if counts.support else '' }}"><span>Support check-ins to review</span><strong>{{ counts.support }}</strong><small>Within the last seven days</small></article>

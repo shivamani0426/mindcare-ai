@@ -22,6 +22,7 @@
     {% endif %}
   </div>
 </section>
+{% include "studio/workspace_orbit.html" %}
 <section class="editorial-chapter"><p class="editorial-index" aria-hidden="true">01 / DAY</p><div class="editorial-copy"><article class="patient-today editorial-section" id="today" data-patient-today data-language="{{ patient_prefs.language if patient_prefs else 'en' }}">
     <div class="patient-panel-heading"><div><span class="eyebrow">{{ tr('view_today') }}</span><h2>{{ tr('today') }}</h2><p>{{ tr('today_sub') }}</p></div></div>
     <div class="today-date" data-ist-date>{{ today_pretty }}</div>

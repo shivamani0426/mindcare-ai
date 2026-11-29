@@ -26,3 +26,6 @@ Both initial commits passed all eight automated jobs. Actual screenshots reveale
 
 ## Single approved UI
 All accounts now render the editorial workspace regardless of legacy simple-view flags, old cookies or old cinema/classic query parameters. Retired switch controls and alternate scene scripts are not served. Large-text, high-contrast and reduced-motion preferences remain available on the same template. Old source remains in Git history for recovery. Replaced retired visual-path CI jobs with universal-layout regressions; patient, caregiver, reminder, game, emergency, translation, mobile and recovery checks remain active.
+
+## Orbit workspace navigation
+Adapted the user-supplied React Bits OrbitImages motion design (Dominik Koch, https://reactbits.dev/animations/orbit-images) to existing Flask/Jinja using native SVG and DOM. Actual role-specific links, elliptical depth, 1.3s fan-out, hover/focus pause, drag and a dedicated pause control. No new React runtime or placeholder stock images. Patient support remains above the launcher; existing account controls and all routes remain. Reduced motion, contrast, large text and JS-disabled users receive stationary links. Only the dashboard navigation changes, not the approved Earth landing. Browser tests verify movement, pause and keyboard navigation.
