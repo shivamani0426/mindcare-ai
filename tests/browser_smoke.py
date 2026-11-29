@@ -78,10 +78,12 @@ try:
         page.on("pageerror", lambda error: errors.append(str(error)))
         # Public landing is now the approved Earth page; care flows below are unchanged.
         page.goto(base + "/")
+        page.evaluate("document.fonts.ready")
         verify(page.locator(".ascend-hero-title").count() == 1, "Approved Earth landing renders")
         verify(page.locator("#cta a[href^='/login']").count() == 1, "Landing sign-in link remains")
         for width, height in [(320, 780), (375, 812), (768, 1024), (1280, 860)]:
             page.set_viewport_size({"width": width, "height": height})
+            page.wait_for_timeout(150)
             no_horizontal_scroll(page, width)
         page.goto(base + "/register")
         verify(page.locator(".auth-v2").count() == 1, "Professional registration page renders")

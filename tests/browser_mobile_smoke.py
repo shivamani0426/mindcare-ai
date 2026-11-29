@@ -31,6 +31,7 @@ with tempfile.TemporaryDirectory(prefix="mindcare-mobile-") as tmp:
                 errors = []
                 page.on("pageerror", lambda error: errors.append(str(error)))
                 page.goto(base + "/")
+                page.evaluate("document.fonts.ready")
                 assert page.locator(".ascend-hero-title").is_visible()
                 assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 3")
                 page.locator("#cta a[href^='/login']").click()
