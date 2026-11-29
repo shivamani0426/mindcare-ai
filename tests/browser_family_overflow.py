@@ -1,6 +1,7 @@
 """Regression: seven photos must scroll inside My people, not the document."""
 import base64
 import os
+import re
 import sys
 import tempfile
 import threading
@@ -14,7 +15,7 @@ with tempfile.TemporaryDirectory(prefix="mindcare-family-overflow-") as tmp:
     from app import app, db, User, FamilyMember
     from werkzeug.security import generate_password_hash
     from werkzeug.serving import make_server
-    from playwright.sync_api import sync_playwright
+    from playwright.sync_api import sync_playwright, expect
     app.config.update(TESTING=True, SESSION_COOKIE_SECURE=False)
     with app.app_context():
         db.create_all()
@@ -67,10 +68,10 @@ with tempfile.TemporaryDirectory(prefix="mindcare-family-overflow-") as tmp:
                     assert metrics["headingLeft"] >= 0 and metrics["headingRight"] <= width+1 and metrics["backLeft"] >= 0, (engine,width,metrics)
                     assert metrics["centerError"] <= 4, (engine,width,metrics)
                     page.locator(".family-gallery-next").click()
-                    page.wait_for_function("document.querySelector('.family-circular-gallery').getAttribute('aria-label').includes('image 2 of 7')")
+                    expect(gallery).to_have_attribute("aria-label", re.compile("image 2 of 7"), timeout=10000)
                     gallery.focus()
                     page.keyboard.press("End")
-                    page.wait_for_function("document.querySelector('.family-circular-gallery').getAttribute('aria-label').includes('image 7 of 7')")
+                    expect(gallery).to_have_attribute("aria-label", re.compile("image 7 of 7"), timeout=10000)
                     gallery.locator(".family-photo-trigger").last.click()
                     assert page.locator(".family-photo-viewer").is_visible()
                     page.locator(".family-viewer-close").click()
