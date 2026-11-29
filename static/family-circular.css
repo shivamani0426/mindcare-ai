@@ -24,9 +24,10 @@ body.mc-app-shell .family-gallery-controls button:hover{background:#3c5651}
 body.mc-app-shell .family-gallery-controls button:disabled{opacity:.4}
 body.mc-app-shell .family-circular-gallery {
   --family-card-width:clamp(186px,27vw,264px);
+  --family-gap:22px;
   position:relative;display:flex!important;grid-template-columns:none!important;
-  align-items:center;gap:22px;width:100%;min-width:0;max-width:100%;
-  min-height:355px;padding:28px max(12px,calc((100% - var(--family-card-width))/2)) 38px;
+  align-items:center;gap:var(--family-gap);width:100%;min-width:0;max-width:100%;
+  min-height:355px;padding:28px 0 38px;
   overflow-x:auto;overflow-y:hidden;
   overscroll-behavior-x:contain;
   scroll-snap-type:x mandatory;
@@ -34,11 +35,18 @@ body.mc-app-shell .family-circular-gallery {
   perspective:1100px;transform-style:preserve-3d;
   touch-action:pan-x pan-y
 }
+/* Explicit flex spacers make the last card reachable even in browsers that
+   omit trailing scroll-container padding from the scrollable extent. */
+body.mc-app-shell .family-circular-gallery::before,
+body.mc-app-shell .family-circular-gallery::after{
+  content:"";display:block;flex:0 0 max(0px,calc((100% - var(--family-card-width))/2 - var(--family-gap)));
+  min-width:0;height:1px;pointer-events:none;
+}
 body.mc-app-shell .family-circular-gallery .family-card {
   flex:0 0 var(--family-card-width);
   width:var(--family-card-width);
   min-width:0;max-width:none;margin:0;
-  scroll-snap-align:center;scroll-snap-stop:always;
+  scroll-snap-align:center;scroll-snap-stop:normal;
   transform:perspective(1000px) rotateY(var(--gallery-angle,0deg))
     translateY(var(--gallery-lift,0px)) scale(var(--gallery-scale,1));
   transform-origin:center center;will-change:transform;
@@ -63,9 +71,9 @@ body.mc-app-shell .family-circular-gallery .family-card h3{
 body.mc-app-shell .family-circular-gallery .family-card p{margin-bottom:9px}
 @media(max-width:600px){
   body.mc-app-shell .family-circular-gallery{
-    --family-card-width:190px;
-    min-height:300px;gap:15px;
-    padding:22px max(12px,calc((100% - var(--family-card-width))/2)) 27px
+    --family-card-width:190px;--family-gap:15px;
+    min-height:300px;
+    padding:22px 0 27px
   }
   body.mc-app-shell .family-circular-gallery .family-card{
     flex-basis:190px;width:190px
