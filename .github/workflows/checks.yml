@@ -26,6 +26,7 @@ jobs:
           node --check static/voice.js
           node --check static/calls.js
           node --check static/family-lightbox.js
+          node --check static/family-circular.js
           node --check static/patient-today.js
           node --check static/patient-help-calls.js
           node --check static/patient-notifications.js
@@ -59,9 +60,10 @@ jobs:
           python-version: '3.12'
       - run: pip install -r requirements.txt playwright
       - run: python scripts/prepare_ascend_assets.py
-      - run: python -m playwright install --with-deps chromium
+      - run: python -m playwright install --with-deps chromium firefox
       - run: python tests/browser_smoke.py
       - run: python tests/browser_caregiver_smoke.py
+      - run: python tests/browser_family_overflow.py
 
 
 
