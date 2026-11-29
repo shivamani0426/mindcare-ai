@@ -46,7 +46,7 @@
           <a class="{{ 'active' if request.endpoint == 'family_page' else '' }}" href="{{ url_for('family_page') }}">{{ tr('people') if me.role == 'patient' else 'My people' }}</a>
           {% if me.role == 'patient' %}<a class="{{ 'active' if request.endpoint == 'patient_help' else '' }}" href="{{ url_for('patient_help') }}">{{ tr('help') }}</a><a class="{{ 'active' if request.endpoint == 'patient_settings' else '' }}" href="{{ url_for('patient_settings') }}">{{ tr('settings') }}</a>{% endif %}
         {% else %}
-          <a href="#how-it-works">How it works</a><a href="#features">Features</a>
+          <a href="{{ url_for('home') }}#how-it-works" data-ascend-link="solutions">How it works</a><a href="{{ url_for('home') }}#features" data-ascend-link="features">Features</a>
         {% endif %}
         </nav>
         <div class="nav-right">

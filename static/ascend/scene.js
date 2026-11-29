@@ -134,7 +134,7 @@ async function main(){
  float cloudNoise=snoise(vec3(vCloudUv.x*noiseScale+uTime*uSpeedX+uPhase,vCloudUv.y*noiseScale-uTime*uSpeedY+uPhase,uTime*uSpeedZ+uPhase));
  float cloudNdv=max(dot(normalize(vNormal),normalize(vViewPosition)),0.0);float cloudEdge=pow(1.0-cloudNdv,3.0);float cloudMod=mix(cloudNoise,1.0,cloudEdge);
  float cloudNdl=dot(normalize(vNormal),normalize(vec3(-0.9,0.18,0.4)));float cloudDay=1.0-smoothstep(0.30,-0.30,cloudNdl)*0.9;gl_FragColor.a*=cloudMod*uOpacity*cloudDay;
- `)};m.customProgramCacheKey=()=> 'ascend-cloud';
+ `)};m.customProgramCacheKey=()=> 'ascend-cloud-'+phase;
  const shell=assignLayer(new THREE.Mesh(new THREE.SphereGeometry(CONFIG.planetRadius*h,64,64),m),LAYERS.ENTIRE_SCENE);shell.rotation.y=ry;shell.renderOrder=2;cloudGroup.add(shell);shells.push({shell,s});}
  cloudGroup.visible=true;
  // Area-weighted sampling on the actual Earth geometry, rejecting ocean pixels from its base texture.
@@ -152,12 +152,13 @@ async function main(){
  void main(){vSeed=seed;vec4 mv=modelViewMatrix*vec4(position,1.);vec3 vn=normalize(normalMatrix*normalize(position));vec3 vd=normalize(-mv.xyz);vFade=smoothstep(.15,.5,dot(vn,vd));gl_PointSize=max(uSize*uRes.y/900.*(7./max(-mv.z,1.)),2.);gl_Position=projectionMatrix*mv;}`,`
  uniform vec3 uColor;uniform float uTime;uniform float uSpeed;varying float vSeed;varying float vFade;
  void main(){if(vFade<=.001)discard;vec2 p=gl_PointCoord-.5;float d=length(p)*2.;if(d>1.)discard;float core=smoothstep(.30,0.,d)*1.2;float ph=fract(uTime*uSpeed+vSeed);float ring=smoothstep(.07,0.,abs(d-ph))*(1.-ph);gl_FragColor=vec4(uColor,clamp(core+ring,0.,1.)*vFade);}`,true,LAYERS.ENTIRE_SCENE));
+ let earthDraws=0;mesh.onAfterRender=()=>{earthDraws++};
  const mq=matchMedia('(prefers-reduced-motion: reduce)');let pTarget=0,curP=0,curX=0,curY=-4.5,curS=2.15,spinPhase=0,entry=0,previous=0,paused=mq.matches,visible=!document.hidden,first=true;
  function setProgress(p){pTarget=clamp(p,0,1);if(paused){curP=pTarget;curX=sample(STOPS_X,curP)*clamp(innerWidth/1200,.5,1);curY=sample(STOPS_Y,curP);curS=sample(STOPS_S,curP);render(performance.now(),true)}}
  function render(t,force=false){if(stopped)return;const dt=previous?Math.min((t-previous)/1000,.05):0;previous=t;if(!paused){curP+=(pTarget-curP)*Math.min(1,dt*4.5);const k=Math.min(1,dt*3.2);curX=Lerp(curX,sample(STOPS_X,curP)*clamp(innerWidth/1200,.5,1),k);curY=Lerp(curY,sample(STOPS_Y,curP),k);curS=Lerp(curS,sample(STOPS_S,curP),k);spinPhase+=dt*CONFIG.spin;entry+=dt;planetTime.value+=dt/12;cloudTime.value+=dt/20;starTime.value+=dt;markerTime.value+=dt;atmoTime.value+=dt*CONFIG.atmoSpeed*8;for(const {shell,s} of shells)shell.rotation.y+=dt*s}
  const entryY=paused?0:-6.5*Math.pow(1-clamp(entry/1.9,0,1),3);worldGroup.position.set(curX,curY+entryY,0);worldGroup.scale.setScalar(curS);planetGroup.rotation.y=CONFIG.initRotation+spinPhase+curP*Math.PI*1.6;glowMesh.quaternion.copy(camera.quaternion);mote.position.copy(camera.position);finalPass.uniforms.iTime.value=atmoTime.value;
- camera.layers.set(LAYERS.TORUS_SCENE);torus.render();camera.layers.set(LAYERS.BLOOM_SCENE);bloom.render();camera.layers.set(LAYERS.ENTIRE_SCENE);final.render();
- canvas.dataset.progress=curP.toFixed(4);canvas.dataset.worldX=curX.toFixed(4);canvas.dataset.worldY=(curY+entryY).toFixed(4);canvas.dataset.worldScale=curS.toFixed(4);if(first){first=false;canvas.dataset.ready='true';notify('ascend-ready',{markers:mseeds.length,clouds:shells.length})}}
+ earthDraws=0;camera.layers.set(LAYERS.TORUS_SCENE);torus.render();camera.layers.set(LAYERS.BLOOM_SCENE);bloom.render();camera.layers.set(LAYERS.ENTIRE_SCENE);final.render();
+ canvas.dataset.earthDrawn=String(earthDraws>0);canvas.dataset.progress=curP.toFixed(4);canvas.dataset.worldX=curX.toFixed(4);canvas.dataset.worldY=(curY+entryY).toFixed(4);canvas.dataset.worldScale=curS.toFixed(4);if(first){first=false;canvas.dataset.ready='true';notify('ascend-ready',{markers:mseeds.length,clouds:shells.length})}}
  function tick(t){frame=0;if(paused||!visible||stopped)return;render(t);schedule()}
  function schedule(){if(!frame&&!paused&&visible&&!stopped)frame=requestAnimationFrame(tick)}
  function resize(){const w=innerWidth,h=Math.max(innerHeight,1);camera.aspect=w/h;camera.updateProjectionMatrix();res.set(w,h);renderer.setPixelRatio(devicePixelRatio);renderer.setSize(w,h,false);for(const c of [torus,bloom,final]){c.setPixelRatio(devicePixelRatio);c.setSize(w,h)}render(performance.now(),true)}

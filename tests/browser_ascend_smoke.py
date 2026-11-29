@@ -21,21 +21,31 @@ with tempfile.TemporaryDirectory(prefix="mc-ascend-") as tmp:
             browser=p.chromium.launch(headless=True,args=["--no-sandbox","--enable-webgl","--use-gl=angle","--use-angle=swiftshader","--enable-unsafe-swiftshader"])
             page=browser.new_page(viewport={"width":1366,"height":768},reduced_motion="reduce")
             errors=[]
+            shader_errors=[]
             page.on("pageerror",lambda e:errors.append(str(e)))
-            page.on("console",lambda m: print("CONSOLE",m.text) if m.type=="error" else None)
+            def console(m):
+                if m.type=="error":
+                    print("CONSOLE",m.text)
+                    if "Shader Error" in m.text or "VALIDATE_STATUS" in m.text or "THREE.WebGLProgram" in m.text: shader_errors.append(m.text)
+            page.on("console",console)
             page.goto(base+"/?ascend=1")
             expect(page.locator(".ascend-hero-title")).to_be_visible()
-            page.wait_for_function("document.body.dataset.ascendScene === 'ready' || document.body.dataset.ascendScene === 'error'",timeout=120000)
+            page.locator("body[data-ascend-scene=ready], body[data-ascend-scene=error]").wait_for(timeout=120000)
             assert page.locator("body").get_attribute("data-ascend-scene")=="ready",page.locator("body").get_attribute("data-ascend-error")
             expect(page.locator("body")).to_have_attribute("data-ascend-markers","60")
             expect(page.locator("body")).to_have_attribute("data-ascend-clouds","3")
             frame=page.frame_locator(".ascend-planet")
             expect(frame.locator("canvas")).to_have_attribute("data-ready","true")
             assert float(frame.locator("canvas").get_attribute("data-world-scale"))==2.15
+            expect(frame.locator("canvas")).to_have_attribute("data-earth-drawn","true")
+            page.screenshot(path=str(out/"hero.png"))
             for percent in (0,.32,.64,1):
                 page.evaluate("(p)=>scrollTo(0,(document.documentElement.scrollHeight-innerHeight)*p)",percent)
-                page.wait_for_function("p=>Math.abs(scrollY/Math.max(1,document.documentElement.scrollHeight-innerHeight)-p)<.015",arg=percent)
-                page.wait_for_timeout(700)
+                page.wait_for_function("p=>Math.abs(scrollY/Math.max(1,document.documentElement.scrollHeight-innerHeight)-p)<.015",arg=percent,timeout=15000)
+                expect(frame.locator("canvas")).to_have_attribute("data-progress",f"{percent:.4f}",timeout=30000) if percent in (0,1) else None
+                for _ in range(60):
+                    if abs(float(frame.locator("canvas").get_attribute("data-progress"))-percent)<.03: break
+                    page.wait_for_timeout(250)
                 assert abs(float(frame.locator("canvas").get_attribute("data-progress"))-percent)<.03
                 page.screenshot(path=str(out/f"scroll-{percent}.png"))
             for w,h in [(390,844),(320,780),(1920,1080)]:
@@ -43,6 +53,10 @@ with tempfile.TemporaryDirectory(prefix="mc-ascend-") as tmp:
                 assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+3")
                 if w==390: page.screenshot(path=str(out/"mobile.png"))
             page.set_viewport_size({"width":1366,"height":768})
+            page.goto(base+"/login?ascend=1")
+            expect(page.locator("#auth-email")).to_be_visible()
+            expect(page.locator("body")).to_have_attribute("data-ascend-scene","ready",timeout=90000)
+            page.screenshot(path=str(out/"login.png"))
             page.goto(base+"/register?ascend=1")
             expect(page.locator("#auth-email")).to_be_visible()
             page.locator("#auth-full-name").fill("Ascend Test")
@@ -52,13 +66,18 @@ with tempfile.TemporaryDirectory(prefix="mc-ascend-") as tmp:
             page.wait_for_url("**/dashboard")
             expect(page.locator("[data-quick-support-button]")).to_be_visible()
             expect(page.locator(".ascend-planet")).to_have_count(1)
+            expect(page.locator("body")).to_have_attribute("data-ascend-scene","ready",timeout=90000)
+            page.screenshot(path=str(out/"patient.png"))
             expect(page.locator("#milo-roamer")).to_have_count(0)
             for route in ("/games","/family","/reminders","/help","/settings"):
                 page.goto(base+route)
                 expect(page.locator("main")).to_be_visible()
                 assert page.evaluate("document.documentElement.classList.contains('mc-ascend')")
+                expect(page.locator("body")).to_have_attribute("data-ascend-scene","ready",timeout=90000)
+                page.screenshot(path=str(out/(route[1:]+".png")))
             page.goto(base+"/dashboard?ascend=0&cinema=0")
             expect(page.locator(".ascend-planet")).to_have_count(0)
             assert not errors,errors
+            assert not shader_errors,shader_errors
             browser.close()
     finally: server.shutdown()
