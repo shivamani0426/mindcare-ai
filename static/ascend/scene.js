@@ -9,7 +9,7 @@ import {GLTFLoader} from './assets/three/examples/jsm/loaders/GLTFLoader.js';
 import {DRACOLoader} from './assets/three/examples/jsm/loaders/DRACOLoader.js';
 import {OrbitControls} from './assets/three/examples/jsm/controls/OrbitControls.js';
 
-const CONFIG={rimColor:'#c1faff',rimPower:2.4,nightLights:10,terrainDepth:0.33,terrainShade:1.3,oceanGlint:0.45,oceanDeep:0.12,oceanFlow:3,oceanFlowSpeed:0.8,oceanFlowScale:2.1,glowColor:'#3a6cff',glowIntensity:3.35,planetRadius:1.95,spin:0.03,initRotation:2.07,tilt:0.37,autoRotate:0,cloud1Height:1.005,cloud1Opacity:0.6,cloud1Spin:0.06,cloud2Height:1.03,cloud2Opacity:0.5,cloud2Spin:0.14,cloud3Height:1.075,cloud3Opacity:0.5,cloud3Spin:0.1,bgColor:'#040a1e',flameColor:'#3a6cff',flameColor2:'#c1faff',flameAmt:0.15,atmoColor:'#9fc4ff',atmoCount:320,atmoSize:22,atmoSpeed:0.8,starColor:'#cfe0ff',starCount:1400,starSize:1.6,starFlicker:1,markerColor:'#ffd27a',markerCount:60,markerSize:16,markerSpeed:0.5};
+const CONFIG={rimColor:'#89bdff',rimPower:3.2,nightLights:4.8,terrainDepth:0.25,terrainShade:0.95,oceanGlint:0.25,oceanDeep:0.16,oceanFlow:0.38,oceanFlowSpeed:0.8,oceanFlowScale:2.1,glowColor:'#3a6cff',glowIntensity:3.35,planetRadius:1.95,spin:0.03,initRotation:2.07,tilt:0.37,autoRotate:0,cloud1Height:1.005,cloud1Opacity:0.64,cloud1Spin:0.06,cloud2Height:1.014,cloud2Opacity:0.24,cloud2Spin:0.14,cloud3Height:1.025,cloud3Opacity:0.12,cloud3Spin:0.1,bgColor:'#040a1e',flameColor:'#3a6cff',flameColor2:'#c1faff',flameAmt:0.15,atmoColor:'#9fc4ff',atmoCount:320,atmoSize:22,atmoSpeed:0.8,starColor:'#cfe0ff',starCount:1400,starSize:1.6,starFlicker:1,markerColor:'#ffd27a',markerCount:60,markerSize:16,markerSpeed:0.5};
 const LAYERS={NONE:0,TORUS_SCENE:1,BLOOM_SCENE:2,ENTIRE_SCENE:3};
 const Lerp=(a,b,t)=>a+(b-a)*t,clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
 const hexToVec3=hex=>new THREE.Vector3(...[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255));
@@ -52,7 +52,7 @@ async function main(){
  const scene=new THREE.Scene();scene.background=new THREE.Color(0x000000);
  const camera=new THREE.PerspectiveCamera(40,innerWidth/innerHeight,.1,200);camera.position.set(0,0,8);
  camera.layers.enable(LAYERS.TORUS_SCENE);camera.layers.enable(LAYERS.BLOOM_SCENE);camera.layers.enable(LAYERS.ENTIRE_SCENE);scene.add(camera);
- const ambient=new THREE.AmbientLight(0xffffff,1.8),sun=new THREE.DirectionalLight(0xffffff,.8);sun.position.set(0,10,2);for(const o of [ambient,sun]){o.layers.set(LAYERS.ENTIRE_SCENE);scene.add(o)}
+ const ambient=new THREE.AmbientLight(0xdde8ff,.68),sun=new THREE.DirectionalLight(0xfff4e5,1.7);sun.position.set(-9,1.8,4);for(const o of [ambient,sun]){o.layers.set(LAYERS.ENTIRE_SCENE);scene.add(o)}
  const controls=new OrbitControls(camera,canvas);controls.enableDamping=true;controls.dampingFactor=.06;controls.enablePan=false;controls.enabled=false;controls.autoRotate=true;controls.autoRotateSpeed=CONFIG.autoRotate;controls.minDistance=3.5;controls.maxDistance=16;controls.target.set(0,0,0);
  const res=new THREE.Vector2(innerWidth,innerHeight),planetTime=value(0),cloudTime=value(0),starTime=value(0),markerTime=value(0);
  const torus=new EffectComposer(renderer);torus.renderToScreen=false;torus.addPass(new RenderPass(scene,camera));torus.addPass(new ShaderPass(GammaCorrectionShader));torus.addPass(new UnrealBloomPass(res,.22,.2,0));torus.addPass(new ShaderPass(CopyShader));
@@ -99,7 +99,7 @@ async function main(){
  const night=firstMesh(nightGLTF),nightTex=night.material.map;
  const mesh=firstMesh(earthGLTF);if(!mesh.material.map||!nightTex)throw Error('Original Earth textures missing');
  mesh.geometry.computeBoundingSphere();const r=mesh.geometry.boundingSphere.radius;mesh.scale.setScalar(CONFIG.planetRadius/r);mesh.position.copy(mesh.geometry.boundingSphere.center).multiplyScalar(-CONFIG.planetRadius/r);
- mesh.material=mesh.material.clone();Object.assign(mesh.material,{metalness:0,roughness:1,envMapIntensity:0});mesh.material.extensions={derivatives:true};
+ mesh.material=mesh.material.clone();mesh.material.map.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());Object.assign(mesh.material,{metalness:0,roughness:1,envMapIntensity:0});mesh.material.extensions={derivatives:true};
  mesh.material.onBeforeCompile=shader=>{
  Object.assign(shader.uniforms,{time:planetTime,noiseScale:value(30),speedX:value(1.5),speedY:value(2),speedZ:value(2.5),rimColor:value(hexToVec3(CONFIG.rimColor)),rimPower:value(CONFIG.rimPower),nightBlendTexture:value(nightTex),nightLights:value(CONFIG.nightLights),terrainDepth:value(CONFIG.terrainDepth),terrainShade:value(CONFIG.terrainShade),oceanGlint:value(CONFIG.oceanGlint),oceanDeep:value(CONFIG.oceanDeep),oceanFlow:value(CONFIG.oceanFlow),oceanFlowSpeed:value(CONFIG.oceanFlowSpeed),oceanFlowScale:value(CONFIG.oceanFlowScale)});
  shader.vertexShader='varying vec2 vCustomUv;\n'+shader.vertexShader.replace(/void main\s*\(\s*\)\s*\{/,'void main() { vCustomUv = uv;');
@@ -107,28 +107,29 @@ async function main(){
  ${SNOISE}\n`+shader.fragmentShader.replace('#include <dithering_fragment>',`
  #include <dithering_fragment>
  vec3 normalizedNormal=normalize(vNormal);vec3 viewDir=normalize(vViewPosition);
- float rim=1.0-max(dot(viewDir,normalizedNormal),0.0);rim=pow(rim,rimPower);rim=pow(rim,1.5);rim*=0.7;
- vec3 currentColor=gl_FragColor.rgb;float blueDom=currentColor.b-max(currentColor.r,currentColor.g);float waterMask=clamp(smoothstep(-0.005,0.03,blueDom),0.0,1.0);
- float shimmer=snoise(vec3(vCustomUv.x*noiseScale+time*speedX,vCustomUv.y*noiseScale-time*speedY,time*speedZ));gl_FragColor.rgb+=waterMask*shimmer*0.025;
+ float rim=pow(1.0-max(dot(viewDir,normalizedNormal),0.0),rimPower)*0.40;
+ vec3 surfaceColor=texture2D(map,vCustomUv).rgb;float blueDom=surfaceColor.b-max(surfaceColor.r,surfaceColor.g);float waterMask=smoothstep(0.008,0.075,blueDom);vec3 currentColor=gl_FragColor.rgb;float lum=dot(currentColor,vec3(0.2126,0.7152,0.0722));gl_FragColor.rgb=mix(currentColor,vec3(lum*0.48,lum*0.86,lum*1.18),waterMask*0.48);
+ float shimmer=snoise(vec3(vCustomUv.x*noiseScale+time*speedX,vCustomUv.y*noiseScale-time*speedY,time*speedZ));gl_FragColor.rgb+=waterMask*shimmer*0.005;
  float fT=time*oceanFlowSpeed*4.0;float fS=4.0*oceanFlowScale;
  float warp=snoise(vec3(vCustomUv.x*fS-fT*0.5,vCustomUv.y*fS+fT*0.4,fT*0.5));
  float flow=snoise(vec3(vCustomUv.x*fS*2.0+fT*0.6+warp,vCustomUv.y*fS*2.0-fT*0.5,fT*0.7));flow=warp*0.6+flow*0.4;
- gl_FragColor.rgb+=waterMask*flow*0.12*oceanFlow;gl_FragColor.rgb=mix(gl_FragColor.rgb,vec3(0.01,0.06,0.16),waterMask*oceanDeep);
+ gl_FragColor.rgb+=waterMask*flow*0.025*oceanFlow;gl_FragColor.rgb=mix(gl_FragColor.rgb,vec3(0.01,0.06,0.16),waterMask*oceanDeep);
  vec3 finalColor=mix(gl_FragColor.rgb,rimColor,rim);gl_FragColor=vec4(finalColor,1.0);
  vec3 surfPos=-vViewPosition;float terrH=dot(texture2D(map,vCustomUv).rgb,vec3(0.299,0.587,0.114));
  vec3 sigX=dFdx(surfPos),sigY=dFdy(surfPos);vec3 vR1=cross(sigY,normalizedNormal),vR2=cross(normalizedNormal,sigX);
  float fDet=dot(sigX,vR1);vec3 vGrad=sign(fDet)*(dFdx(terrH)*vR1+dFdy(terrH)*vR2);vec3 bumpedNormal=normalize(abs(fDet)*normalizedNormal-terrainDepth*vGrad);vec3 shadeNormal=mix(bumpedNormal,normalizedNormal,waterMask);
- vec3 cityLights=texture2D(nightBlendTexture,vCustomUv).rgb*gl_FragColor.rgb*nightLights;vec3 viewSunDir=normalize(vec3(-0.9,0.18,0.4));float ndl=dot(normalizedNormal,viewSunDir);
+ vec3 lightTex=texture2D(nightBlendTexture,vCustomUv).rgb;float lightLum=dot(lightTex,vec3(0.2126,0.7152,0.0722));vec3 cityLights=vec3(1.0,0.72,0.38)*pow(max(lightLum,0.0),1.4)*nightLights*0.32*(1.0-waterMask);vec3 viewSunDir=normalize(vec3(-0.9,0.18,0.4));float ndl=dot(normalizedNormal,viewSunDir);
  float dayAmt=smoothstep(-0.05,0.35,ndl);float relief=dot(shadeNormal,viewSunDir)-ndl;gl_FragColor.rgb*=clamp(1.0+relief*terrainShade*dayAmt,0.55,1.6);
- float nightFactor=smoothstep(0.18,-0.30,ndl);float lightsFactor=smoothstep(0.30,-0.35,ndl);gl_FragColor.rgb=mix(gl_FragColor.rgb,gl_FragColor.rgb*0.08,nightFactor);gl_FragColor.rgb+=cityLights*lightsFactor;
+ float nightFactor=1.0-smoothstep(-0.24,0.18,ndl);float lightsFactor=1.0-smoothstep(-0.32,0.10,ndl);gl_FragColor.rgb=mix(gl_FragColor.rgb,gl_FragColor.rgb*0.16,nightFactor);gl_FragColor.rgb+=cityLights*lightsFactor;
  vec3 halfDir=normalize(viewSunDir+viewDir);float ripple=snoise(vec3(vCustomUv*240.0,time*4.0));float ndh=max(dot(normalizedNormal,halfDir)+ripple*0.02,0.0);float glint=pow(ndh,140.0);gl_FragColor.rgb+=glint*waterMask*dayAmt*oceanGlint*vec3(1.0,0.97,0.88);
+ gl_FragColor.rgb=max(gl_FragColor.rgb,vec3(0.0));gl_FragColor.rgb=gl_FragColor.rgb/(1.0+0.20*gl_FragColor.rgb);
  `)};
  assignLayer(mesh,LAYERS.ENTIRE_SCENE);planetGroup.add(mesh);
  // The torus/halo composer sees the same solid Earth silhouette. Without this depth occluder
  // the additive billboard covers the continents and ocean even in front of the planet.
  const haloOccluder=assignLayer(new THREE.Mesh(mesh.geometry,new THREE.MeshBasicMaterial({color:0x000000,toneMapped:false,depthWrite:true})),LAYERS.TORUS_SCENE);
  mesh.add(haloOccluder);
- const tex=cloudTexture;tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.repeat.set(5,5);
+ const tex=cloudTexture;tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.repeat.set(3,3);tex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
  const shells=[];
  for(const [h,o,s,ry,phase] of [[CONFIG.cloud1Height,CONFIG.cloud1Opacity,CONFIG.cloud1Spin,0,0],[CONFIG.cloud2Height,CONFIG.cloud2Opacity,CONFIG.cloud2Spin,2.2,13],[CONFIG.cloud3Height,CONFIG.cloud3Opacity,CONFIG.cloud3Spin,4.3,27]]){
  const m=new THREE.MeshStandardMaterial({map:tex,transparent:true,depthWrite:false});
@@ -136,10 +137,10 @@ async function main(){
  shader.vertexShader='varying vec2 vCloudUv;\n'+shader.vertexShader.replace(/void main\s*\(\s*\)\s*\{/,'void main() {vCloudUv=uv;');
  shader.fragmentShader=`varying vec2 vCloudUv;uniform float uTime,noiseScale,uSpeedX,uSpeedY,uSpeedZ,uOpacity,uPhase;\n${SNOISE}\n`+shader.fragmentShader.replace('#include <dithering_fragment>',`
  #include <dithering_fragment>
- gl_FragColor.rgb=vec3(1.0);
+ float cloudTex=dot(texture2D(map,vCloudUv*3.0).rgb,vec3(.299,.587,.114));
  float cloudNoise=snoise(vec3(vCloudUv.x*noiseScale+uTime*uSpeedX+uPhase,vCloudUv.y*noiseScale-uTime*uSpeedY+uPhase,uTime*uSpeedZ+uPhase));
- float cloudNdv=max(dot(normalize(vNormal),normalize(vViewPosition)),0.0);float cloudEdge=pow(1.0-cloudNdv,3.0);float cloudMod=mix(cloudNoise,1.0,cloudEdge);
- float cloudNdl=dot(normalize(vNormal),normalize(vec3(-0.9,0.18,0.4)));float cloudDay=1.0-smoothstep(0.30,-0.30,cloudNdl)*0.9;gl_FragColor.a*=cloudMod*uOpacity*cloudDay;
+ float cloudNdv=max(dot(normalize(vNormal),normalize(vViewPosition)),0.0);float cloudEdge=pow(1.0-cloudNdv,3.0);float cloudMod=mix(smoothstep(-0.25,0.65,cloudNoise),0.75,cloudEdge);
+ float cloudNdl=dot(normalize(vNormal),normalize(vec3(-0.9,0.18,0.4)));float cloudDay=smoothstep(-0.30,0.30,cloudNdl);gl_FragColor.rgb=mix(vec3(.12,.18,.27),vec3(.94,.96,.99),cloudDay);gl_FragColor.a*=cloudMod*uOpacity*smoothstep(.08,.72,cloudTex)*mix(.28,1.0,cloudDay);
  `)};m.customProgramCacheKey=()=> 'ascend-cloud-'+phase;
  const shell=assignLayer(new THREE.Mesh(new THREE.SphereGeometry(CONFIG.planetRadius*h,64,64),m),LAYERS.ENTIRE_SCENE);shell.rotation.y=ry;shell.renderOrder=2;cloudGroup.add(shell);shells.push({shell,s});}
  cloudGroup.visible=true;
@@ -161,12 +162,12 @@ async function main(){
  let earthDraws=0;mesh.onAfterRender=()=>{earthDraws++};
  const mq=matchMedia('(prefers-reduced-motion: reduce)');let pTarget=0,curP=0,curX=0,curY=-4.5,curS=2.15,spinPhase=0,entry=0,previous=0,paused=mq.matches,visible=!document.hidden,first=true;
  let resolutionScale=1,frameWindow=[],lastQualityChange=0,renderedFrames=0,lastDrawTime=0;
- const params=new URLSearchParams(location.search);if(params.get('workspace')==='1'){pTarget=curP=clamp(Number(params.get('progress'))||.64,0,1);curX=sample(STOPS_X,curP)*clamp(innerWidth/1200,.5,1);curY=sample(STOPS_Y,curP);curS=sample(STOPS_S,curP);entry=1.9;}
+ const params=new URLSearchParams(location.search),workspace=params.get('workspace')==='1',ENTRY_SECONDS=1.18;if(workspace){pTarget=curP=clamp(Number(params.get('progress'))||.64,0,1);curX=sample(STOPS_X,curP)*clamp(innerWidth/1200,.5,1);curY=sample(STOPS_Y,curP);curS=sample(STOPS_S,curP);entry=ENTRY_SECONDS;}
  // Static screenshots and reduced motion retain full resolution. On slow hardware reduce only GPU buffers, not the CSS or geometry.
  const pixelRatio=()=>Math.max(.5,Math.min(devicePixelRatio,2)*resolutionScale);
  function setProgress(p){const next=clamp(p,0,1),changed=Math.abs(next-pTarget)>.000001;pTarget=next;if(paused&&(changed||first)){curP=pTarget;curX=sample(STOPS_X,curP)*clamp(innerWidth/1200,.5,1);curY=sample(STOPS_Y,curP);curS=sample(STOPS_S,curP);render(performance.now(),true)}}
  function render(t,force=false){if(stopped)return;const elapsed=previous?Math.max(0,(t-previous)/1000):0,dt=Math.min(elapsed,.25);previous=t;if(!paused){let remaining=dt;while(remaining>0.000001){const step=Math.min(remaining,.05);remaining-=step;curP+=(pTarget-curP)*Math.min(1,step*4.5);const k=Math.min(1,step*3.2);curX=Lerp(curX,sample(STOPS_X,curP)*clamp(innerWidth/1200,.5,1),k);curY=Lerp(curY,sample(STOPS_Y,curP),k);curS=Lerp(curS,sample(STOPS_S,curP),k)}spinPhase+=dt*CONFIG.spin;entry+=dt;planetTime.value+=dt/12;cloudTime.value+=dt/20;starTime.value+=dt;markerTime.value+=dt;atmoTime.value+=dt*CONFIG.atmoSpeed*8;for(const {shell,s} of shells)shell.rotation.y+=dt*s}
- const entryY=paused?0:-.65*Math.pow(1-clamp(entry/.72,0,1),3);worldGroup.position.set(curX,curY+entryY,0);worldGroup.scale.setScalar(curS);planetGroup.rotation.y=CONFIG.initRotation+spinPhase+curP*Math.PI*1.6;glowMesh.quaternion.copy(camera.quaternion);mote.position.copy(camera.position);finalPass.uniforms.iTime.value=atmoTime.value;
+ const enter=paused||workspace?1:clamp(entry/ENTRY_SECONDS,0,1),ease=1-Math.pow(1-enter,3);const entryY=-1.55*(1-ease);canvas.style.opacity=String(enter===1?1:Math.min(1,enter*2.8));canvas.dataset.entryOpacity=canvas.style.opacity;canvas.dataset.entryComplete=String(enter>=1);worldGroup.position.set(curX,curY+entryY,0);worldGroup.scale.setScalar(curS);planetGroup.rotation.y=CONFIG.initRotation+spinPhase+curP*Math.PI*1.6-.12*(1-ease);glowMesh.quaternion.copy(camera.quaternion);mote.position.copy(camera.position);finalPass.uniforms.iTime.value=atmoTime.value;
  earthDraws=0;camera.layers.set(LAYERS.TORUS_SCENE);torus.render();camera.layers.set(LAYERS.BLOOM_SCENE);bloom.render();camera.layers.set(LAYERS.ENTIRE_SCENE);final.render();
  renderedFrames++;canvas.dataset.frames=String(renderedFrames);canvas.dataset.entry=entry.toFixed(3);canvas.dataset.resolutionScale=resolutionScale.toFixed(2);
  canvas.dataset.earthDrawn=String(earthDraws>0);canvas.dataset.progress=curP.toFixed(4);canvas.dataset.worldX=curX.toFixed(4);canvas.dataset.worldY=(curY+entryY).toFixed(4);canvas.dataset.worldScale=curS.toFixed(4);if(first){first=false;canvas.dataset.firstWorldY=(curY+entryY).toFixed(4);canvas.dataset.ready='true';notify('ascend-ready',{markers:mseeds.length,clouds:shells.length})}}

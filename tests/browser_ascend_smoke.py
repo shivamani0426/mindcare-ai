@@ -42,6 +42,7 @@ with tempfile.TemporaryDirectory(prefix="mc-ascend-") as tmp:
             expect(frame.locator("canvas")).to_have_attribute("data-ready","true")
             assert float(frame.locator("canvas").get_attribute("data-world-scale"))==2.15
             expect(frame.locator("canvas")).to_have_attribute("data-earth-drawn","true")
+            expect(frame.locator("canvas")).to_have_attribute("data-entry-opacity","1")
             page.screenshot(path=str(out/"hero.png"))
             page.set_viewport_size({"width":1440,"height":1026})
             page.wait_for_timeout(800)
@@ -68,10 +69,12 @@ with tempfile.TemporaryDirectory(prefix="mc-ascend-") as tmp:
             ac=animated.frame_locator(".ascend-planet").locator("canvas")
             start_frame=int(ac.get_attribute("data-frames"))
             for _ in range(100):
-                if float(ac.get_attribute("data-entry"))>=.72: break
+                if ac.get_attribute("data-entry-complete")=="true": break
                 animated.wait_for_timeout(200)
-            assert float(ac.get_attribute("data-entry"))>=.72
-            assert float(ac.get_attribute("data-first-world-y"))>=-5.16
+            assert float(ac.get_attribute("data-entry"))>=1.18
+            assert -6.06<=float(ac.get_attribute("data-first-world-y"))<=-5.95
+            assert float(ac.get_attribute("data-entry-opacity"))==1.0
+            assert ac.get_attribute("data-entry-complete")=="true"
             assert int(ac.get_attribute("data-frames"))>start_frame
             animated.screenshot(path=str(out/"animated-hero.png"))
             animated.evaluate("scrollTo(0,(document.documentElement.scrollHeight-innerHeight)*.32)")
