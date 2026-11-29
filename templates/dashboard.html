@@ -14,6 +14,7 @@
         {% if pending_links %}<div class="pending-requests"><strong>{{ tr('dash_pending') }}</strong>{% for item in pending_links %}<form method="post" action="{{ url_for('caregiver_approve', link_id=item.link.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><span>{{ item.caregiver.name }}</span><button class="button button-primary button-small">{{ tr('dash_approve') }}</button></form>{% endfor %}</div>{% endif %}
         {% if approved_links %}<div class="pending-requests"><strong>{{ tr('dash_approved') }}</strong>{% for item in approved_links %}<form method="post" action="{{ url_for('caregiver_revoke', link_id=item.link.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><span>{{ item.caregiver.name }}</span><button class="delete-link" type="submit" data-confirm="Remove this caregiver’s access?">{{ tr('dash_revoke') }}</button></form>{% endfor %}</div>{% endif %}
         <button class="button button-outline" type="button" data-orbit-pause hidden>Pause orbit</button>
+        <button type="button" class="button button-outline" data-neon-toggle hidden>Pause background</button>
         <button type="button" id="voice-replay" class="button button-outline" aria-label="{{ tr('nav_voice_replay') }}">🔊 <span id="voice-status">{{ tr('nav_voice_on') }}</span></button>
         <a class="button button-outline" href="{{ url_for('patient_settings') }}">{{ tr('settings') }}</a>
         <a class="button button-outline auth-account-link" href="{{ url_for('account_security') }}">Account security</a>

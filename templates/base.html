@@ -1,5 +1,6 @@
 {% set orbit_home = me and me.role == 'patient' and request.endpoint == 'dashboard' %}
 {% set patient_space = me and me.role == 'patient' %}
+{% set neon_space = me or request.endpoint in ('login', 'register', 'auth_complete') %}
 <!doctype html>
 <html lang="{{ (patient_prefs.language if patient_prefs else 'en-IN') }}">
 <head>
@@ -21,12 +22,15 @@
   {% if me %}<script src="{{ url_for('static', filename='calls.js') }}" defer></script>{% endif %}
   {% if patient_space %}<link rel="stylesheet" href="{{ url_for('static', filename='patient-orbit.css', v='2') }}"><script src="{{ url_for('static', filename='patient-orbit.js', v='2') }}" defer></script>{% endif %}
   {% if orbit_home %}<script src="{{ url_for('static', filename='patient-atmosphere.js', v='1') }}" defer></script>{% endif %}
+  {% if neon_space %}<link rel="stylesheet" href="{{ url_for('static', filename='neon-glyphs.css', v='1') }}"><script src="{{ url_for('static', filename='neon-glyphs.js', v='1') }}" defer></script>{% endif %}
   {% block head %}{% endblock %}
   <link rel="stylesheet" href="{{ url_for('static', filename='accessibility.css') }}">
 </head>
-<body class="{{ 'patient-cosmos' if patient_space else '' }} {{ 'patient-orbit-home' if orbit_home else '' }} {% block body_class %}{% endblock %} {{ ('mc-app-shell mc-app-patient' if me.role == 'patient' else 'mc-app-shell mc-app-caregiver') if me else '' }} {{ 'large-text' if patient_prefs and patient_prefs.large_text else '' }} {{ 'high-contrast' if patient_prefs and patient_prefs.high_contrast else '' }} {{ 'reduced-motion' if patient_prefs and patient_prefs.reduced_motion else '' }} {{ 'simple-view' if simple_view else '' }}" data-cinema-route="{{ request.endpoint }}" data-patient="{{ '1' if me and me.role == 'patient' else '0' }}">
+<body class="{{ 'neon-space' if neon_space else '' }} {{ 'patient-cosmos' if patient_space else '' }} {{ 'patient-orbit-home' if orbit_home else '' }} {% block body_class %}{% endblock %} {{ ('mc-app-shell mc-app-patient' if me.role == 'patient' else 'mc-app-shell mc-app-caregiver') if me else '' }} {{ 'large-text' if patient_prefs and patient_prefs.large_text else '' }} {{ 'high-contrast' if patient_prefs and patient_prefs.high_contrast else '' }} {{ 'reduced-motion' if patient_prefs and patient_prefs.reduced_motion else '' }} {{ 'simple-view' if simple_view else '' }}" data-cinema-route="{{ request.endpoint }}" data-patient="{{ '1' if me and me.role == 'patient' else '0' }}">
+  {% if neon_space %}<div class="mc-neon-glyphs" data-neon-glyphs aria-hidden="true"><div class="mc-neon-fallback"></div><canvas aria-hidden="true"></canvas></div>{% endif %}
   <a class="skip" href="#main">Skip to content</a>
   <div class="site-shell">
+    {% if neon_space and not orbit_home %}<button type="button" class="mc-neon-toggle" data-neon-toggle hidden>Pause background</button>{% endif %}
     {% if patient_space and not orbit_home %}
     <header class="cosmos-section-nav"><a href="{{ url_for('dashboard') }}" class="cosmos-back">← {{ tr('overview') }}</a><div><a href="{{ url_for('patient_settings') }}">{{ tr('settings') }}</a> <form method="post" action="{{ url_for('logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button type="submit">{{ tr('nav_signout') }}</button></form></div></header>
     {% elif not orbit_home and request.endpoint != 'home' %}
