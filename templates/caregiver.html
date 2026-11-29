@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 {% block title %}Caregiver dashboard{% endblock %}
 {% block head %}<script defer src="{{ url_for('static', filename='caregiver-dashboard.js') }}"></script>{% endblock %}
-{% block content %}
+{% block content %}{% if editorial %}{% include "studio/caregiver.html" %}{% else %}
 <section class="caregiver-v2" aria-labelledby="caregiver-title">
   <header class="caregiver-hero">
     <div class="caregiver-hero-copy">
@@ -148,4 +148,4 @@
   </section>
   <p class="caregiver-disclaimer">MindCare is a non-medical support tool. Entries reflect voluntary patient check-ins and self-reported reminders. This page updates when opened or refreshed; it does not send emergency or push alerts.</p>
 </section>
-{% endblock %}
+{% endif %}{% endblock %}

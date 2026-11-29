@@ -1,3 +1,4 @@
+{% set editorial = request.endpoint != 'home' and not simple_view and not (patient_prefs and (patient_prefs.high_contrast or patient_prefs.large_text)) and (request.args.get('ascend') == '1' or (request.args.get('ascend') != '0' and request.args.get('cinema') not in ('0','1') and request.cookies.get('mcLayout') != 'classic')) %}
 <!doctype html>
 <html lang="{{ (patient_prefs.language if patient_prefs else 'en-IN') }}">
 <head>
@@ -17,7 +18,7 @@
   {% if me and me.role == 'patient' %}<script src="{{ url_for('static', filename='patient-notifications.js') }}" defer></script>{% endif %}
   <script src="{{ url_for('static', filename='voice.js') }}" defer></script>
   {% if me %}<script src="{{ url_for('static', filename='calls.js') }}" defer></script>{% endif %}
-  <script src="{{ url_for('static', filename='ascend/preference.js', v='earth3') }}"></script>
+  <script src="{{ url_for('static', filename='ascend/preference.js', v='editorial2') }}"></script>
   {% block head %}{% endblock %}
   <script src="{{ url_for('static', filename='cinema-preference.js') }}"{% if request.endpoint in ('games','play_game','family_page','reminders_page') and me and not simple_view and not (patient_prefs and (patient_prefs.reduced_motion or patient_prefs.high_contrast or patient_prefs.large_text)) %} data-transition-css="{{ url_for('static', filename='cinema-navigation.css') }}"{% endif %}></script>
   {% if request.endpoint != 'home' or request.args.get('cinema') == '1' %}
@@ -28,10 +29,14 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='cinema-interior.css') }}">
   {% endif %}
   <link rel="stylesheet" href="{{ url_for('static', filename='ascend/page.css', v='earth3') }}">
-  <script type="module" src="{{ url_for('static', filename='ascend/page.js', v='earth3') }}"></script>
+  <script type="module" src="{{ url_for('static', filename='ascend/page.js', v='studio1') }}"></script>
+  {% if request.endpoint != 'home' %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='ascend/studio.css', v='editorial3') }}">
+  <script type="module" src="{{ url_for('static', filename='ascend/studio.js', v='1') }}"></script>
+  {% endif %}
   <link rel="stylesheet" href="{{ url_for('static', filename='accessibility.css') }}">
 </head>
-<body class="{% block body_class %}{% endblock %} {{ ('mc-app-shell mc-app-patient' if me.role == 'patient' else 'mc-app-shell mc-app-caregiver') if me else '' }} {{ 'large-text' if patient_prefs and patient_prefs.large_text else '' }} {{ 'high-contrast' if patient_prefs and patient_prefs.high_contrast else '' }} {{ 'reduced-motion' if patient_prefs and patient_prefs.reduced_motion else '' }} {{ 'simple-view' if simple_view else '' }}" data-cinema-route="{{ request.endpoint }}" data-patient="{{ '1' if me and me.role == 'patient' else '0' }}">
+<body class="{% block body_class %}{% endblock %} {{ 'mc-studio-interior' if request.endpoint != 'home' else '' }} {{ 'mc-editorial' if editorial else '' }} {{ ('mc-app-shell mc-app-patient' if me.role == 'patient' else 'mc-app-shell mc-app-caregiver') if me else '' }} {{ 'large-text' if patient_prefs and patient_prefs.large_text else '' }} {{ 'high-contrast' if patient_prefs and patient_prefs.high_contrast else '' }} {{ 'reduced-motion' if patient_prefs and patient_prefs.reduced_motion else '' }} {{ 'simple-view' if simple_view else '' }}" data-cinema-route="{{ request.endpoint }}" data-patient="{{ '1' if me and me.role == 'patient' else '0' }}">
   {% block scene_backdrop %}{% endblock %}
   <a class="skip" href="#main">Skip to content</a>
   <div class="site-shell">
@@ -40,6 +45,7 @@
       <div class="nav-container">
         <a class="brand" href="{{ url_for('dashboard') if me else url_for('home') }}" aria-label="MindCare AI home"><span class="brand-mark">✦</span><span>mindcare<span class="brand-ai">.ai</span><small>Every memory matters</small></span></a>
         <nav class="main-nav" aria-label="Main navigation">
+        {% if me %}<span class="studio-nav-caption" aria-hidden="true">WORKSPACE</span>{% endif %}
         {% if me %}
           <a class="{{ 'active' if request.endpoint in ['dashboard','caregiver_detail'] else '' }}" href="{{ url_for('dashboard') }}">{{ tr('overview') if me.role == 'patient' else 'Overview' }}</a>
           {% if me.role == 'patient' %}<a class="{{ 'active' if request.endpoint in ['games','play_game'] else '' }}" href="{{ url_for('games') }}">{{ tr('games') }}</a>{% endif %}
@@ -51,6 +57,7 @@
         {% endif %}
         </nav>
         <div class="nav-right">
+        {% if me %}<span class="studio-nav-caption" aria-hidden="true">YOUR ACCOUNT</span>{% endif %}
         <button type="button" class="ascend-mode-control" data-ascend-toggle hidden>Classic view</button>
         <button type="button" class="ascend-mode-control" data-ascend-motion hidden>Pause motion</button>
         <button type="button" class="cinema-mode-toggle" data-cinema-toggle hidden>Classic view</button>

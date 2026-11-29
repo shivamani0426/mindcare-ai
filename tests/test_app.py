@@ -1100,6 +1100,7 @@ def test_dark_landing_does_not_replace_private_patient_caregiver_or_auth_ui(clie
     ("caregiver",'class="caregiver-v2"')
 ])
 def test_real_logged_in_application_receives_new_visual_design_without_changing_roles(client,role,main_marker):
+    client.set_cookie('mcLayout', 'classic')
     register(client,f"World {role}",f"world-{role}@example.org",role)
     response=client.get("/dashboard")
     assert response.status_code == 200
@@ -1333,3 +1334,15 @@ def test_ascend_default_landing_has_bottom_only_auth_links(client):
     assert 'href="/login?ascend=1"' in bottom and 'href="/register?ascend=1"' in bottom
     assert html.count('href="/login?ascend=1"') == 1
     assert html.count('href="/register?ascend=1"') == 1
+
+
+def test_editorial_overview_preserves_functional_sections(client):
+    register(client, "Editorial Patient", "editorial-release@example.org", "patient")
+    html = client.get("/dashboard").get_data(as_text=True)
+    assert 'editorial-journal' in html
+    assert 'patient-top-tiles' not in html and 'dashboard-grid' not in html
+    assert 'data-quick-support-button' in html and 'id="voice-enable"' in html
+    assert 'id="invite-code"' in html and 'call-contact-panel' in html
+    assert 'editorial-activities' in client.get("/games").get_data(as_text=True)
+    classic = client.get("/dashboard?ascend=0").get_data(as_text=True)
+    assert 'class="welcome-banner"' in classic

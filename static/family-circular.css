@@ -73,3 +73,10 @@ body.mc-app-shell.reduced-motion .family-circular-gallery .family-card,
 body.mc-app-shell.high-contrast .family-circular-gallery .family-card{
   transform:none!important;opacity:1!important;transition:none!important
 }
+
+/* Match scroll padding to the actual gallery width and card width. Each end
+   must have sufficient space to center its photo, including with a sidebar. */
+body.mc-app-shell .family-gallery-wrap{container-type:inline-size}
+body.mc-app-shell .family-circular-gallery{--photo-width:clamp(186px,27vw,264px);box-sizing:border-box;padding-inline:max(12px,calc((100cqw - var(--photo-width))/2));scroll-padding-inline:0}
+body.mc-app-shell .family-circular-gallery .family-card{flex:0 0 var(--photo-width)!important;width:var(--photo-width)!important;min-width:var(--photo-width)!important;max-width:var(--photo-width)!important}
+@media(max-width:600px){body.mc-app-shell .family-circular-gallery{--photo-width:190px}}

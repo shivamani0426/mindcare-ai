@@ -92,6 +92,14 @@ with tempfile.TemporaryDirectory(prefix="mc-ascend-") as tmp:
             expect(page.locator("#auth-email")).to_be_visible()
             expect(page.locator("body")).to_have_attribute("data-ascend-scene","ready",timeout=90000)
             assert page.locator(".auth-v2-story").evaluate("el=>getComputedStyle(el).backgroundImage==='none'")
+            expect(page.frame_locator(".ascend-planet").locator("canvas")).to_have_attribute("data-progress","0.3200",timeout=30000)
+            assert page.locator(".auth-v2-form-panel").evaluate("el=>getComputedStyle(el).boxShadow==='none'")
+            expect(page.locator(".studio-auth-title")).to_be_visible()
+            assert page.locator(".auth-v2-story").bounding_box()["x"] < page.locator(".auth-v2-form-panel").bounding_box()["x"]
+            page.set_viewport_size({"width":390,"height":844})
+            assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+3")
+            page.screenshot(path=str(out/"login-mobile.png"),full_page=True)
+            page.set_viewport_size({"width":1366,"height":768})
             page.screenshot(path=str(out/"login.png"),full_page=True)
             page.goto(base+"/register?ascend=1")
             expect(page.locator("#auth-email")).to_be_visible()
@@ -103,6 +111,9 @@ with tempfile.TemporaryDirectory(prefix="mc-ascend-") as tmp:
             expect(page.locator("[data-quick-support-button]")).to_be_visible()
             expect(page.locator(".ascend-planet")).to_have_count(1)
             expect(page.locator("body")).to_have_attribute("data-ascend-scene","ready",timeout=90000)
+            expect(page.locator(".editorial-journal")).to_be_visible()
+            expect(page.locator(".patient-top-tiles,.dashboard-grid,.mc-app-hero-art")).to_have_count(0)
+            assert page.locator(".patient-today").evaluate("el=>getComputedStyle(el).boxShadow==='none'")
             page.screenshot(path=str(out/"patient.png"))
             expect(page.locator("#milo-roamer")).to_have_count(0)
             for route in ("/games","/family","/reminders","/help","/settings"):
@@ -110,7 +121,27 @@ with tempfile.TemporaryDirectory(prefix="mc-ascend-") as tmp:
                 expect(page.locator("main")).to_be_visible()
                 assert page.evaluate("document.documentElement.classList.contains('mc-ascend')")
                 expect(page.locator("body")).to_have_attribute("data-ascend-scene","ready",timeout=90000)
+                if route=="/help":
+                    assert page.locator(".sos-callout h2").evaluate("el=>getComputedStyle(el).color")=="rgb(255, 180, 181)"
+                    assert page.locator(".sos-callout").evaluate("el=>getComputedStyle(el).backgroundColor")=="rgb(36, 23, 30)"
+                    expect(page.locator(".sos-callout a[href='tel:112']")).to_be_visible()
+                if route=="/settings":
+                    assert page.locator(".settings-options").evaluate("el=>getComputedStyle(el).backgroundColor")=="rgba(0, 0, 0, 0)"
                 page.screenshot(path=str(out/(route[1:]+".png")))
+                if route in ("/help","/settings","/reminders","/games","/family"):
+                    page.set_viewport_size({"width":390,"height":844})
+                    assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+3"),route
+                    page.set_viewport_size({"width":1366,"height":768})
+            for slug in ("cards","words","numbers","pictures","puzzle","family"):
+                response=page.goto(base+"/games/"+slug)
+                assert response.status==200
+                expect(page.locator("main")).to_be_visible()
+                page.screenshot(path=str(out/("play-"+slug+".png")))
+            page.goto(base+"/dashboard")
+            page.set_viewport_size({"width":390,"height":844})
+            assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+3")
+            page.screenshot(path=str(out/"patient-mobile.png"),full_page=True)
+            page.set_viewport_size({"width":1366,"height":768})
             caregiver=browser.new_page(viewport={"width":1366,"height":768},reduced_motion="reduce")
             caregiver.on("pageerror",lambda e:errors.append(str(e)))
             caregiver.on("console",console)
@@ -118,7 +149,8 @@ with tempfile.TemporaryDirectory(prefix="mc-ascend-") as tmp:
             caregiver.locator("#auth-full-name").fill("Ascend Caregiver")
             caregiver.locator("#auth-email").fill("ascend-caregiver@example.test")
             caregiver.locator("#auth-password").fill("ascend-caregiver-password-123")
-            caregiver.locator('input[name="role"][value="caregiver"]').check()
+            caregiver.locator('label.auth-role-choice:has(input[value="caregiver"])').click()
+            expect(caregiver.locator('input[name="role"][value="caregiver"]')).to_be_checked()
             caregiver.locator(".auth-submit-button").click()
             caregiver.wait_for_url("**/dashboard")
             expect(caregiver.locator(".caregiver-v2")).to_be_visible()
