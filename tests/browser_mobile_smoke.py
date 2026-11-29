@@ -33,9 +33,12 @@ with tempfile.TemporaryDirectory(prefix="mindcare-mobile-") as tmp:
                 page.goto(base + "/")
                 page.evaluate("document.fonts.ready")
                 expect(page.locator(".ascend-hero-title")).to_be_visible(timeout=20000)
+                assert page.locator("[data-neon-glyphs]").count()==0
                 assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 3")
                 page.locator("#cta a[href^='/login']").click()
                 assert page.locator("#auth-email").is_visible()
+                assert page.locator("[data-neon-glyphs]").count()==1
+                assert page.locator("[data-neon-glyphs]").is_hidden()
                 page.goto(base + "/register")
                 assert page.locator("#main").get_attribute("tabindex") == "-1"
                 assert page.locator(".skip").count() == 1
@@ -55,6 +58,8 @@ with tempfile.TemporaryDirectory(prefix="mindcare-mobile-") as tmp:
                     assert response.status == 200, (engine, path, response.status)
                     page.wait_for_load_state("domcontentloaded")
                     assert page.locator("#main").is_visible()
+                    assert page.locator("[data-neon-glyphs]").count()==1
+                    assert page.locator("[data-neon-glyphs]").is_hidden()
                     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 3"), (engine, path)
                     assert page.evaluate("matchMedia('(prefers-reduced-motion: reduce)').matches")
                 assert not errors, (engine, errors)

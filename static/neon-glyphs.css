@@ -1,0 +1,19 @@
+/* One decorative viewport layer across auth and authenticated application routes. */
+body.neon-space{isolation:isolate}
+body.neon-space .site-shell{position:relative;z-index:1;background:transparent}
+.mc-neon-glyphs{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;opacity:.65}
+.mc-neon-glyphs canvas,.mc-neon-fallback{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.mc-neon-glyphs canvas{display:block}
+.mc-neon-glyphs[data-glyph-renderer="webgl2"] .mc-neon-fallback{display:none}
+.mc-neon-glyphs[data-glyph-renderer="fallback"]>canvas{display:none}
+.mc-neon-fallback canvas{display:block;width:100%;height:100%;opacity:.9}
+.mc-neon-fallback{background:radial-gradient(ellipse at 25% 65%,#6fd6f713,transparent 60%),radial-gradient(ellipse at 80% 30%,#ea6fe016,transparent 50%);opacity:.85}
+body.neon-space.patient-orbit-home .cosmos-home{background:transparent}
+body.neon-space.patient-orbit-home .mc-neon-glyphs{opacity:.88}
+body.neon-space.mindcare-auth-route .auth-v2{background:#141519b8}
+body.neon-space.mindcare-auth-route .auth-v2-form-panel{background:#17191deb}
+.mc-neon-toggle{position:fixed;bottom:12px;left:12px;z-index:40;min-height:44px;border:1px solid #748397;background:#151923ed;color:#fff;border-radius:99px;padding:8px 14px;font-size:12px}
+.mc-neon-toggle:focus-visible{outline:2px solid white;outline-offset:3px}
+.mc-neon-glyphs[hidden],.mc-neon-toggle[hidden]{display:none!important}
+body.neon-space:is(.high-contrast,.large-text,.reduced-motion,.simple-view) .mc-neon-glyphs{display:none!important}
+@media(prefers-reduced-motion:reduce),(forced-colors:active){.mc-neon-glyphs,.mc-neon-toggle{display:none!important}}

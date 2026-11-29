@@ -181,6 +181,8 @@ try:
         page.wait_for_url("**/dashboard")
         verify(page.locator("[data-orbit-item]").count() == 4, "Exactly four patient actions")
         verify(page.locator("#invite-code").is_visible(), "Connection code visible")
+        verify(page.locator("[data-neon-glyphs]").count()==1, "Shared NeonGlyphs layer on patient dashboard")
+        verify(page.locator("[data-neon-glyphs]").is_hidden(), "Reduced motion hides NeonGlyphs")
         verify(page.locator(".cosmos-logout").is_visible(), "Visible corner logout")
         verify(page.locator(".cosmos-atmosphere").is_hidden(), "Reduced motion hides moving wind and particles")
         verify(page.locator("[data-quick-support-button], .patient-checkin, .patient-top-tiles, .mc-app-hero-art").count() == 0, "Old dashboard clutter removed")
@@ -188,6 +190,8 @@ try:
         page.reload()
         page.wait_for_selector("[data-cosmos-orbit][data-ready]")
         verify(page.locator(".cosmos-atmosphere").is_visible(), "Cinematic atmospheric layer visible")
+        verify(page.locator("[data-neon-glyphs]").is_visible(), "Animated glyph background visible")
+        verify(page.locator("[data-neon-glyphs]").evaluate("(el)=>getComputedStyle(el).pointerEvents")=="none", "Glyph layer cannot intercept navigation")
         verify(page.locator(".cosmos-atmosphere").evaluate("(el)=>getComputedStyle(el).pointerEvents")=="none", "Wind and particles cannot intercept controls")
         tile=page.locator("[data-orbit-item]").first
         before=tile.evaluate("el => el.style.transform")
@@ -197,9 +201,19 @@ try:
         before=tile.evaluate("el => el.style.transform")
         page.wait_for_timeout(250)
         verify(tile.evaluate("el => el.style.transform") == before, "Keyboard focus stops motion")
+        # Observe the real transition synchronously, before navigation can remove its DOM.
+        page.evaluate("""() => {
+          sessionStorage.removeItem('qa-orbit-expansion');
+          const observer=new MutationObserver(() => {
+            if(document.querySelector('.cosmos-expansion')){
+              sessionStorage.setItem('qa-orbit-expansion','seen');observer.disconnect();
+            }
+          });
+          observer.observe(document.body,{childList:true});
+        }""")
         page.keyboard.press("Enter")
-        page.wait_for_selector(".cosmos-expansion", timeout=2000)
         page.wait_for_url("**/games")
+        verify(page.evaluate("sessionStorage.getItem('qa-orbit-expansion')")=="seen", "Expanding overlay appeared before navigation")
         verify(page.locator(".games-catalog > .catalog-card").count() == 6, "Expanding Games action opens all actual games")
         page.emulate_media(reduced_motion="reduce")
         page.goto(base + "/dashboard")
