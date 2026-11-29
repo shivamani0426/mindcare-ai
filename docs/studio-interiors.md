@@ -18,3 +18,5 @@ Approved boundary: do not modify public landing HTML, Earth scene, asset prepara
 - Reduced motion, high contrast, large text, simplified mode and forced colors remain available. Motion is non-blocking and never hides emergency actions. No paid runtime dependency.
 
 Release gate: inspect actual desktop/mobile screenshots; run full CI; do not merge draft until reviewed. This first implementation is not a claim that every pixel is final.
+
+Authentication scene uses the left-hand Earth stop rather than placing the globe behind the password fields. The scene renderer, model, animation entrance, and public stop values are untouched. All private layout rules are scoped to the interior theme; explicit Classic and accessibility modes remain unchanged.

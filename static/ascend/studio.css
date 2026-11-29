@@ -83,11 +83,11 @@ html.mc-ascend body.mc-studio-interior:not(.simple-view):not(.high-contrast):not
 html.mc-ascend body.mc-studio-interior:not(.simple-view):not(.high-contrast):not(.large-text) .game-root{min-height:420px;padding:28px 0!important;border-top:1px solid var(--studio-line)!important}
 html.mc-ascend body.mc-studio-interior:not(.simple-view):not(.high-contrast):not(.large-text) .play-header{display:flex;flex-wrap:wrap;gap:20px}
 html.mc-ascend body.mc-studio-interior:not(.simple-view):not(.high-contrast):not(.large-text) .game-start{padding:32px 0}
-html.mc-ascend body.mc-studio-interior:not(.simple-view):not(.high-contrast):not(.large-text) .family-layout,.reminders-layout{grid-template-columns:minmax(0,1.6fr) minmax(220px,.85fr);gap:36px}
+html.mc-ascend body.mc-studio-interior:not(.simple-view):not(.high-contrast):not(.large-text) .family-layout,html.mc-ascend body.mc-studio-interior:not(.simple-view):not(.high-contrast):not(.large-text) .reminders-layout{grid-template-columns:minmax(0,1.6fr) minmax(220px,.85fr);gap:36px}
 html.mc-ascend body.mc-studio-interior:not(.simple-view):not(.high-contrast):not(.large-text) .family-gallery-wrap{background:transparent!important;border:0!important;box-shadow:none!important;padding:0}
 html.mc-ascend body.mc-studio-interior:not(.simple-view):not(.high-contrast):not(.large-text) .family-card{border:0!important;box-shadow:none!important}
 html.mc-ascend body.mc-studio-interior:not(.simple-view):not(.high-contrast):not(.large-text) .family-photo-trigger{border-radius:8px!important;overflow:hidden}
-html.mc-ascend body.mc-studio-interior:not(.simple-view):not(.high-contrast):not(.large-text) .family-help,.add-panel{padding-left:22px!important;border-left:1px solid var(--studio-line)!important;border-top:0!important}
+html.mc-ascend body.mc-studio-interior:not(.simple-view):not(.high-contrast):not(.large-text) .family-help,html.mc-ascend body.mc-studio-interior:not(.simple-view):not(.high-contrast):not(.large-text) .add-panel{padding-left:22px!important;border-left:1px solid var(--studio-line)!important;border-top:0!important}
 html.mc-ascend body.mc-studio-interior:not(.simple-view):not(.high-contrast):not(.large-text) .reminder-cards{margin-top:10px}
 html.mc-ascend body.mc-studio-interior:not(.simple-view):not(.high-contrast):not(.large-text) .reminder-row{flex-wrap:wrap;gap:14px}
 html.mc-ascend body.mc-studio-interior:not(.simple-view):not(.high-contrast):not(.large-text) .reminder-row .reminder-description{min-width:0;flex:1 1 150px}
@@ -153,3 +153,22 @@ html.mc-ascend body.mc-studio-interior:not(.simple-view):not(.high-contrast):not
 @media(prefers-reduced-motion:reduce){html.mc-ascend body.mc-studio-interior:not(.simple-view):not(.high-contrast):not(.large-text) *,html.mc-ascend body.mc-studio-interior:not(.simple-view):not(.high-contrast):not(.large-text) *::before,html.mc-ascend body.mc-studio-interior:not(.simple-view):not(.high-contrast):not(.large-text) *::after{animation-duration:0s!important;transition-duration:0s!important;scroll-behavior:auto!important}}
 html.mc-ascend body.mc-studio-interior:not(.simple-view):not(.high-contrast):not(.large-text).reduced-motion *,html.mc-ascend body.mc-studio-interior:not(.simple-view):not(.high-contrast):not(.large-text).reduced-motion *::before,html.mc-ascend body.mc-studio-interior:not(.simple-view):not(.high-contrast):not(.large-text).reduced-motion *::after{animation-duration:0s!important;transition-duration:0s!important}
 @media(forced-colors:active){html.mc-ascend body.mc-studio-interior:not(.simple-view):not(.high-contrast):not(.large-text) .site-header{border:1px solid CanvasText!important}}
+
+/* Authentication remains a cinematic space: Earth visible on the left, form readable on the right. */
+html.mc-ascend body.mc-studio-interior:not(.simple-view):not(.high-contrast):not(.large-text).mindcare-auth-route .site-shell{background:linear-gradient(90deg,rgba(8,12,22,.16) 0%,rgba(8,12,22,.38) 32%,rgba(8,12,22,.96) 61%,#080c16 100%)}
+html.mc-ascend body.mc-studio-interior:not(.simple-view):not(.high-contrast):not(.large-text).mindcare-auth-route .ascend-planet{opacity:.92}
+html.mc-ascend body.mc-studio-interior:not(.simple-view):not(.high-contrast):not(.large-text).mindcare-auth-route .auth-story-main{position:relative;z-index:2;text-shadow:0 2px 18px #04060f}
+html.mc-ascend body.mc-studio-interior:not(.simple-view):not(.high-contrast):not(.large-text).mindcare-auth-route .auth-story-main>p{text-shadow:0 2px 18px #04060f!important}
+html.mc-ascend body.mc-studio-interior:not(.simple-view):not(.high-contrast):not(.large-text).mindcare-auth-route .auth-story-overline{display:block;text-shadow:0 2px 12px #04060f}
+html.mc-ascend body.mc-studio-interior:not(.simple-view):not(.high-contrast):not(.large-text) .family-gallery-wrap .family-card{background:transparent!important}
+html.mc-ascend body.mc-studio-interior:not(.simple-view):not(.high-contrast):not(.large-text) .caregiver-directory-tools{min-width:0;gap:14px}
+html.mc-ascend body.mc-studio-interior:not(.simple-view):not(.high-contrast):not(.large-text) :is(.caregiver-patient-status,.caregiver-soft-count,.soft-label){box-shadow:none!important}
+html.mc-ascend body.mc-studio-interior:not(.simple-view):not(.high-contrast):not(.large-text) :is(.caregiver-connect-controls,.patient-support-quick-actions,.patient-support-quick-content,.welcome-actions){flex-wrap:wrap}
+html.mc-ascend body.mc-studio-interior:not(.simple-view):not(.high-contrast):not(.large-text) .auth-onboard-form{max-width:620px}
+html.mc-ascend body.mc-studio-interior:not(.simple-view):not(.high-contrast):not(.large-text) .empty-state{border-top:1px dashed var(--studio-line)!important;text-align:left;padding:28px 0!important}
+html.mc-ascend body.mc-studio-interior:not(.simple-view):not(.high-contrast):not(.large-text) .error-page{max-width:650px;margin:10vh auto;text-align:left}
+html.mc-ascend body.mc-studio-interior:not(.simple-view):not(.high-contrast):not(.large-text) .error-page>span{display:none}
+html.mc-ascend body.mc-studio-interior:not(.simple-view):not(.high-contrast):not(.large-text) .settings-options{gap:0}
+html.mc-ascend body.mc-studio-interior:not(.simple-view):not(.high-contrast):not(.large-text) .form-grid{min-width:0}
+html.mc-ascend body.mc-studio-interior:not(.simple-view):not(.high-contrast):not(.large-text) .studio-nav-caption{user-select:none}
+@media(max-width:850px){html.mc-ascend body.mc-studio-interior:not(.simple-view):not(.high-contrast):not(.large-text).mindcare-auth-route .site-shell{background:linear-gradient(180deg,rgba(8,12,22,.36),rgba(8,12,22,.96) 380px,#080c16 100%)}html.mc-ascend body.mc-studio-interior:not(.simple-view):not(.high-contrast):not(.large-text).mindcare-auth-route .ascend-planet{opacity:.6}html.mc-ascend body.mc-studio-interior:not(.simple-view):not(.high-contrast):not(.large-text).mindcare-auth-route .auth-story-main>p{max-width:30ch}}

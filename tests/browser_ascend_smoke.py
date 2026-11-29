@@ -92,6 +92,7 @@ with tempfile.TemporaryDirectory(prefix="mc-ascend-") as tmp:
             expect(page.locator("#auth-email")).to_be_visible()
             expect(page.locator("body")).to_have_attribute("data-ascend-scene","ready",timeout=90000)
             assert page.locator(".auth-v2-story").evaluate("el=>getComputedStyle(el).backgroundImage==='none'")
+            expect(page.frame_locator(".ascend-planet").locator("canvas")).to_have_attribute("data-progress","0.3200",timeout=30000)
             assert page.locator(".auth-v2-form-panel").evaluate("el=>getComputedStyle(el).boxShadow==='none'")
             expect(page.locator(".studio-auth-title")).to_be_visible()
             page.screenshot(path=str(out/"login.png"),full_page=True)
