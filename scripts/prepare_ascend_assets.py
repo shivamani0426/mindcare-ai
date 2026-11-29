@@ -57,7 +57,7 @@ def main():
             manifest[name]={"bytes":len(data),"source":BASE+"/"+name}
         # Google Inter, same font family and requested weights; no runtime Google requests.
         css_url="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"
-        with urlopen(Request(css_url, headers={"User-Agent":"Mozilla/5.0 Chrome/125.0.0.0 Safari/537.36"}),timeout=45) as res:
+        with urlopen(Request(css_url, headers={"User-Agent":"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36"}),timeout=45) as res:
             css=res.read(1000000).decode()
         urls=list(dict.fromkeys(re.findall(r"url\((https://fonts.gstatic.com/[^)]+)\)",css)))
         if not urls: raise ValueError("Inter font CSS missing")

@@ -72,7 +72,7 @@ async function main(){
  vec3 bg=uBg*(1.-.4*length(uv));vec3 halo=texture2D(haloTexture,vUv).xyz;
  gl_FragColor=vec4(bg+flame*uFlameAmt+texture2D(bloomTexture,vUv).xyz+texture2D(torusTexture,vUv).xyz+texture2D(tDiffuse,vUv).xyz+halo,1.);}
  `};
- const final=new EffectComposer(renderer);final.addPass(new RenderPass(scene,camera));const finalPass=new ShaderPass(FinalPass);final.addPass(finalPass);
+ const final=new EffectComposer(renderer);final.addPass(new RenderPass(scene,camera));const finalPass=new ShaderPass(FinalPass);final.addPass(finalPass);finalPass.uniforms.torusTexture.value=torus.renderTarget1.texture;finalPass.uniforms.bloomTexture.value=bloom.renderTarget1.texture;finalPass.uniforms.haloTexture.value=black;
  const worldGroup=new THREE.Group(),planetGroup=new THREE.Group(),cloudGroup=new THREE.Group();scene.add(worldGroup);worldGroup.add(planetGroup,cloudGroup);planetGroup.rotation.z=cloudGroup.rotation.z=CONFIG.tilt;cloudGroup.visible=false;
  const assignLayer=(o,layer)=>{o.layers.set(layer);return o};
  const glowMesh=assignLayer(new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.ShaderMaterial({transparent:true,side:THREE.DoubleSide,depthWrite:false,blending:THREE.AdditiveBlending,uniforms:{uGlow:value(hexToVec3(CONFIG.glowColor)),uIntensity:value(CONFIG.glowIntensity)},vertexShader:`varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`,fragmentShader:`uniform vec3 uGlow;uniform float uIntensity;varying vec2 vUv;void main(){float d=length(vUv-.5)*2.;float a=pow(clamp(1.-d,0.,1.),2.2);gl_FragColor=vec4(uGlow*a*uIntensity,a);}`})),LAYERS.TORUS_SCENE);
@@ -100,7 +100,7 @@ async function main(){
  mesh.material=mesh.material.clone();Object.assign(mesh.material,{metalness:0,roughness:1,envMapIntensity:0});mesh.material.extensions={derivatives:true};
  mesh.material.onBeforeCompile=shader=>{
  Object.assign(shader.uniforms,{time:planetTime,noiseScale:value(30),speedX:value(1.5),speedY:value(2),speedZ:value(2.5),rimColor:value(hexToVec3(CONFIG.rimColor)),rimPower:value(CONFIG.rimPower),nightBlendTexture:value(nightTex),nightLights:value(CONFIG.nightLights),terrainDepth:value(CONFIG.terrainDepth),terrainShade:value(CONFIG.terrainShade),oceanGlint:value(CONFIG.oceanGlint),oceanDeep:value(CONFIG.oceanDeep),oceanFlow:value(CONFIG.oceanFlow),oceanFlowSpeed:value(CONFIG.oceanFlowSpeed),oceanFlowScale:value(CONFIG.oceanFlowScale)});
- shader.vertexShader='varying vec2 vCustomUv;\n'+shader.vertexShader.replace('void main() {','void main() { vCustomUv = uv;');
+ shader.vertexShader='varying vec2 vCustomUv;\n'+shader.vertexShader.replace(/void main\s*\(\s*\)\s*\{/,'void main() { vCustomUv = uv;');
  shader.fragmentShader=`varying vec2 vCustomUv;uniform float time,noiseScale,speedX,speedY,speedZ,rimPower,nightLights,terrainDepth,terrainShade,oceanGlint,oceanDeep,oceanFlow,oceanFlowSpeed,oceanFlowScale;uniform vec3 rimColor;uniform sampler2D nightBlendTexture;
  ${SNOISE}\n`+shader.fragmentShader.replace('#include <dithering_fragment>',`
  #include <dithering_fragment>
@@ -127,7 +127,7 @@ async function main(){
  for(const [h,o,s,ry,phase] of [[CONFIG.cloud1Height,CONFIG.cloud1Opacity,CONFIG.cloud1Spin,0,0],[CONFIG.cloud2Height,CONFIG.cloud2Opacity,CONFIG.cloud2Spin,2.2,13],[CONFIG.cloud3Height,CONFIG.cloud3Opacity,CONFIG.cloud3Spin,4.3,27]]){
  const m=new THREE.MeshStandardMaterial({map:tex,transparent:true,depthWrite:false});
  m.onBeforeCompile=shader=>{Object.assign(shader.uniforms,{uTime:cloudTime,noiseScale:value(20),uSpeedX:value(1),uSpeedY:value(2),uSpeedZ:value(2),uOpacity:value(o),uPhase:value(phase)});
- shader.vertexShader='varying vec2 vCloudUv;\n'+shader.vertexShader.replace('void main() {','void main() {vCloudUv=uv;');
+ shader.vertexShader='varying vec2 vCloudUv;\n'+shader.vertexShader.replace(/void main\s*\(\s*\)\s*\{/,'void main() {vCloudUv=uv;');
  shader.fragmentShader=`varying vec2 vCloudUv;uniform float uTime,noiseScale,uSpeedX,uSpeedY,uSpeedZ,uOpacity,uPhase;\n${SNOISE}\n`+shader.fragmentShader.replace('#include <dithering_fragment>',`
  #include <dithering_fragment>
  gl_FragColor.rgb=vec3(1.0);

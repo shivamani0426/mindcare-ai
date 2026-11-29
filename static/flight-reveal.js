@@ -4,6 +4,7 @@
 (() => {
   'use strict';
   if (!document.body.classList.contains('mc-app-shell')) return;
+  if (document.documentElement.classList.contains('mc-ascend')) return;
   if (document.documentElement.classList.contains('mc-cinema') && matchMedia('(min-width:900px)').matches) return;
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
   const disabled = () => reduced.matches ||

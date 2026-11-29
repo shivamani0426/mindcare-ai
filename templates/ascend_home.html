@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% block title %}Care smarter, stay connected{% endblock %}
+{% block body_class %}ascend-landing{% endblock %}
+{% block content %}
+{% set icons = [
+'<rect x="3" y="3" width="6" height="6" rx="2"/><rect x="15" y="15" width="6" height="6" rx="2"/><path d="M6 9v3a3 3 0 0 0 3 3h3"/>',
+'<path d="M4 19V5 M4 19h16 M8 16v-4 M13 16V8 M18 16v-7"/>',
+'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2 M22 21v-2a4 4 0 0 0-3-3.87 M16 3.13a4 4 0 0 1 0 7.75"/><circle cx="9" cy="7" r="4"/>',
+'<path d="M13 2 3 14h9l-1 8 10-12h-9l1-8Z"/>',
+'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z m-3-10 2 2 4-4"/>',
+'<circle cx="12" cy="12" r="10"/><path d="M2 12h20 M12 2a15 15 0 0 1 0 20 15 15 0 0 1 0-20Z"/>'
+] %}
+{% macro arrow() %}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14 M12 5l7 7-7 7"/></svg>{% endmacro %}
+<div class="ascend-page" id="top">
+<header class="ascend-hero">
+ <nav class="ascend-nav" aria-label="Main navigation">
+  <a class="ascend-brand" href="#top"><span aria-hidden="true">▲</span> MindCare AI</a>
+  <div class="ascend-nav-links"><a href="#features">Features</a><a href="#solutions">Care</a><a href="#cta">Get started</a><a href="#learning">Learning</a></div>
+  <a class="ascend-btn ascend-ghost" href="{{ url_for('register', ascend=1) }}">Sign Up</a>
+ </nav>
+ <div class="ascend-hero-inner">
+  <h1 class="ascend-hero-title" data-reveal data-delay="60">Care Smarter,<br>Stay <em>Connected</em></h1>
+  <p class="ascend-hero-sub" data-reveal data-delay="180">Support your memory, build comforting daily routines, and stay close to the people who care — all in one thoughtful space.</p>
+  <div class="ascend-actions" data-reveal data-delay="300"><a class="ascend-btn ascend-primary" href="{{ url_for('register', ascend=1) }}">Get Started Right Now {{ arrow() }}</a><a class="ascend-btn ascend-outline" href="{{ url_for('login', ascend=1) }}">Sign In</a></div>
+ </div>
+ <div class="ascend-logos" data-reveal data-delay="420"><p>Designed around everyday care</p><div class="ascend-logos-row"><span>Memory</span><span>Routine</span><span>Family</span><span>Connection</span><span>Wellbeing</span><span>Support</span></div></div>
+</header>
+<section class="ascend-section" id="features">
+ <div class="ascend-section-head"><span class="ascend-eyebrow" data-reveal>Everything in orbit</span><h2 data-reveal data-delay="80">One platform to support your everyday care</h2><p data-reveal data-delay="160">Bring cognitive activities, helpful reminders and meaningful connections together in one easy-to-use space.</p></div>
+ <div class="ascend-feature-grid">
+ {% for title,desc in [('Cognitive games','Enjoy six gentle activities designed for memory, words, numbers, pictures and familiar faces.'),('Daily activity','See your own activity and voluntary wellbeing check-ins in your dashboard.'),('Family memories','Revisit familiar faces and share meaningful moments with your loved ones.'),('Daily reminders','Make daily routines easier to follow with reminders and voice support.'),('Trusted caregivers','Choose who can support you. Approve or revoke caregiver access when you wish.'),('Stay connected','Make video calls with approved loved ones, and find support when you need it.')] %}
+ <article class="ascend-card" data-reveal data-delay="{{ loop.index0 * 90 }}"><span class="ascend-card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{{ icons[loop.index0]|safe }}</svg></span><h3>{{ title }}</h3><p>{{ desc }}</p></article>
+ {% endfor %}
+ </div>
+</section>
+<section class="ascend-section ascend-showcase" id="solutions">
+ <div class="ascend-showcase-grid"><div class="ascend-showcase-copy"><span class="ascend-eyebrow" data-reveal>Built for connection</span><h2 data-reveal data-delay="90">See your daily care come together</h2><p data-reveal data-delay="180">From your daily routines to your favorite activities, MindCare brings the small steps and familiar connections that matter into one space.</p><a class="ascend-btn ascend-primary" data-reveal data-delay="270" href="{{ url_for('register', ascend=1) }}">Explore MindCare {{ arrow() }}</a></div>
+ <div class="ascend-dashboard" data-reveal data-delay="160" aria-label="Illustrative activity preview, not live patient data"><div class="ascend-dash-top"><strong>Daily care · Example</strong><span class="ascend-live"><i></i> Preview</span></div><div class="ascend-dash-bars" aria-hidden="true">{% for h in [62,88,47,95,71,80,58] %}<div class="ascend-bar bar-{{ loop.index0 }}"></div>{% endfor %}</div><div class="ascend-dash-rows">{% for name in ['Daily routine','Brain games','Family time','Wellbeing'] %}<div class="ascend-dash-row"><span>{{ name }}</span><span class="ascend-track"><i class="fill-{{ loop.index0 }}"></i></span></div>{% endfor %}</div></div></div>
+ <div class="ascend-stats" id="learning">{% for value,label in [('6','Cognitive games'),('2','Patient and caregiver roles'),('1','Connected care space'),('112','Emergency number in India')] %}<div class="ascend-stat" data-reveal data-delay="{{ loop.index0*80 }}"><strong>{{ value }}</strong><p>{{ label }}</p></div>{% endfor %}</div>
+</section>
+<section class="ascend-section ascend-cta" id="cta">
+ <div class="ascend-cta-card"><span class="ascend-eyebrow" data-reveal data-delay="60">Ready when you are</span><h2 data-reveal data-delay="140">Put your care on a brighter trajectory</h2><p data-reveal data-delay="220">Create your space for daily care, cognitive activities, and staying connected with family. MindCare offers supportive, non-diagnostic care.</p><div class="ascend-actions" data-reveal data-delay="300"><a class="ascend-btn ascend-primary" href="{{ url_for('register', ascend=1) }}">Get Started Right Now {{ arrow() }}</a><a class="ascend-btn ascend-outline" href="{{ url_for('login', ascend=1) }}">Sign In</a></div></div>
+ <footer class="ascend-footer"><div class="ascend-footer-brand"><a class="ascend-brand" href="#top"><span aria-hidden="true">▲</span> MindCare AI</a><p>A thoughtful space for everyday care.</p></div><div class="ascend-footer-cols"><div><h3>Product</h3><a href="#features">Features</a><a href="#solutions">Care</a><a href="#learning">Learning</a></div><div><h3>Access</h3><a href="{{ url_for('register', ascend=1) }}">Create account</a><a href="{{ url_for('login', ascend=1) }}">Sign in</a><a href="{{ url_for('home', ascend=0, cinema=0) }}">Classic view</a></div><div><h3>Support</h3><a href="tel:112">Emergency 112</a><button type="button" data-ascend-motion>Pause motion</button><span>Not a medical or emergency service.</span></div></div></footer>
+ <p class="ascend-copyright">© <span data-ascend-year></span> MindCare AI — Every memory matters.</p>
+</section>
+</div>
+{% endblock %}

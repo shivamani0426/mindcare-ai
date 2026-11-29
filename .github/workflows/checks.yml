@@ -38,6 +38,9 @@ jobs:
           node --check static/mindcare-gravity.js
           node --check static/mindcare-vortex.js
           node --check static/mindcare-vortex-arrival.js
+          node --check static/ascend/preference.js
+          node --input-type=module --check < static/ascend/page.js
+          node --input-type=module --check < static/ascend/scene.js
           node --check static/cinema-preference.js
           node --input-type=module --check < static/cinema-scene.js
           node --input-type=module --check < static/cinema-renderer.js
@@ -122,3 +125,22 @@ jobs:
       - run: pip install -r requirements.txt playwright
       - run: python -m playwright install --with-deps chromium
       - run: python tests/browser_gravity_smoke.py
+
+  ascend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt playwright
+      - run: python scripts/prepare_ascend_assets.py
+      - run: python -m playwright install --with-deps chromium
+      - run: python tests/browser_ascend_smoke.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ascend-browser-screenshots
+          path: ascend-screenshots/
+          if-no-files-found: ignore
