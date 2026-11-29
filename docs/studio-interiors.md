@@ -1,0 +1,20 @@
+# MindCare Studio — interior redesign
+
+Approved boundary: do not modify public landing HTML, Earth scene, asset preparation, original scroll choreography, authentication routes, permissions, database, caregiver approval, or call signalling. New interior-only stylesheet and motion module, default Ascend on direct private/auth URLs unless explicit legacy opt-out. Preserve Classic recovery and accessibility modes.
+
+## References reviewed
+- React Bits: https://reactbits.dev/get-started/index — catalog and Animated Content; independently adapt slide/reveal and staggered lists to the existing server-rendered Jinja application using native Web Animations. No React runtime migration.
+- MotionSites: https://motionsites.ai/ — public motion-design guidance, cinematic hierarchy, restrained coordinated transitions. No premium prompt or video asset copied.
+- Unsloth Studio: https://github.com/unslothai/unsloth/tree/main/studio/frontend — inspected login-page.tsx, app-sidebar.tsx and dashboard-layout.tsx. Separate studio/LICENSE.AGPL-3.0; independently implement persistent navigation, centered readable content, functional list layouts and typography, without copying source.
+
+## Page treatments
+- Login/registration: open editorial split, same Earth, form separated by a hairline instead of glass card; original input IDs, role selection and OAuth link.
+- Overview: persistent desktop sidebar, readable two-column daily agenda and activity, flat list shortcuts; support remains exposed.
+- Caregiver: flat KPI strip, full-width directory rows, visible support and approval workflows.
+- Games: numbered editorial activity list; existing game runtime and controls unchanged, no decorative game objects. Game boards retain necessary tile boundaries.
+- Family: actual approved photographs and existing interactive gallery, upload and lightbox remain; no invented images.
+- Reminders: chronological line-separated rows, original edit/add/done actions.
+- Help, settings, security, onboarding, detail, error and calls: coherent typography, open sections, functional fields, preserved emergency affordances and privacy; video surfaces retain boundaries.
+- Reduced motion, high contrast, large text, simplified mode and forced colors remain available. Motion is non-blocking and never hides emergency actions. No paid runtime dependency.
+
+Release gate: inspect actual desktop/mobile screenshots; run full CI; do not merge draft until reviewed. This first implementation is not a claim that every pixel is final.

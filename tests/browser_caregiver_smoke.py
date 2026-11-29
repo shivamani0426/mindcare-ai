@@ -41,7 +41,7 @@ def verify(condition, message):
 
 
 def register(page, role, name, email):
-    page.goto(url + "/register")
+    page.goto(url + "/register?ascend=0")
     page.locator('input[name="name"]').fill(name)
     page.locator('input[name="email"]').fill(email)
     page.locator('input[name="password"]').fill("safe-e2e-only-test-password-1234")
